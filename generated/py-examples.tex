@@ -323,11 +323,13 @@ ram.endSim()
 
 \begin{docsnote}{Note}
 
-The analysis needs \texttt{\$OMEGA\_REF\ SYN\ ;} and \texttt{\$SCHEME\ DE\ ;}. \texttt{ssa.run()} supplies
-both itself, in a generated file read after the case's own data files, so a case
-of your own needs no edit. A run driven by hand still needs them: \texttt{EIG} refuses
-without them, exiting 78 with the reason in the log, and the \texttt{JAC} export skips
-with a warning under COI. See \hyperref[doc:eigenanalysis]{Eigenanalysis} and the
+The analysis needs \texttt{\$SCHEME\ DE\ ;}. \texttt{ssa.run()} supplies it itself, in a
+generated file read after the case's own data files, so a case of your own needs
+no edit. A run driven by hand still needs it: \texttt{EIG} refuses without it, exiting
+78 with the reason in the log. Both reference frames, \texttt{\$OMEGA\_REF\ SYN} and
+\texttt{\$OMEGA\_REF\ COI}, are accepted and give the same spectrum, and the matrices
+\texttt{getJac()} returns carry the centre-of-inertia speed equation of each island as
+their last rows and columns. See \hyperref[doc:eigenanalysis]{Eigenanalysis} and the
 \hyperref[doc:py-api]{\texttt{stepss.ssa} reference}.
 
 \end{docsnote}

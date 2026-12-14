@@ -236,11 +236,19 @@ model, it can be used to simulate a load increase.
 
 time(s) JAC 'name\_of\_filename' 
 
-Also, make sure to add these to your settings:
+Under {\tt \$SCHEME DE} the export works in both reference frames, and the
+matrix written is the linearised model that {\tt EIG} (next section) reduces.
+Its last rows and columns are the centre-of-inertia speed equations, one per
+island: the linearised model carries $\omega_{coi}$ of each island as an
+algebraic variable with its own equation, under {\tt \$OMEGA\_REF SYN} and
+{\tt \$OMEGA\_REF COI} alike. These rows are labelled {\tt COI} in
+{\tt <name>\_eqs.dat} and {\tt <name>\_var.dat}. Up to RAMSES 3.87 they were
+missing under {\tt SYN}, and under {\tt COI} the export was skipped with a
+warning.
 
-\$OMEGA\_REF SYN ;
-	
-\$SCHEME IN;
+Under {\tt \$SCHEME IN} the export is the older one: it has no
+centre-of-inertia equations, and under {\tt \$OMEGA\_REF COI} RAMSES logs a
+warning and writes nothing.
 
 
 \section{\index{EIG}Small-signal stability analysis}
@@ -251,11 +259,13 @@ Reduces the linearised differential-algebraic model to a state matrix, solves
 the eigenproblem, and writes the modes, participation factors and mode shapes.
 The analysis runs inside RAMSES; no external tool is required.
 
-Required settings:
-
-\$OMEGA\_REF SYN ;
+Required setting:
 
 \$SCHEME DE ;
+
+Both reference frames, {\tt \$OMEGA\_REF SYN} and {\tt \$OMEGA\_REF COI}, are
+accepted and give the same spectrum. Up to RAMSES 3.87 the analysis was refused
+under {\tt COI}.
 
 Three files are written, named from the given basename:
 

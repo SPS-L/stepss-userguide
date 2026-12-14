@@ -193,9 +193,11 @@ The rotor equations are transformed by substituting the expressions (\ref{if-rot
 The equations of the rotor motion are:
 \begin{eqnarray}
 \frac{1}{\omega_N} \frac{d\delta}{dt} & = & \omega - \omega_{ref} \label{rotmot1} \\
-2 H \frac{d\omega}{dt} & = & K_m T_m - T_e - D ( \omega - \omega_{ref} ) \label{rotmot2}
+2 H \frac{d\omega}{dt} & = & K_m T_m - T_e - D ( \omega - \omega_{coi} ) \label{rotmot2}
 \end{eqnarray}
 where $H$ is the inertia constant (in s), $\omega_{ref}$ the angular speed of the reference axes, $T_e$ is the electromagnetic torque, $T_m$ is the mechanical torque produced by the turbine and $K_m$ a coefficient to pass from per unit values of the turbine to per unit values of the machine.
+
+The reference frame decides the angle equation (\ref{rotmot1}) only. The damping torque in (\ref{rotmot2}) is referred to $\omega_{coi}$, the centre-of-inertia speed of the island of the machine, in both reference frames: $D$ stands for the damper windings that are not represented, so it acts on the speed of the machine relative to the rest of its island and leaves the common motion of the machines alone. In an island with an infinite bus $\omega_{coi} = 1$~pu. Up to RAMSES 3.87 the term was $D ( \omega - 1 )$ under {\tt \$OMEGA\_REF SYN}, so time-domain results in that frame change for any machine with $D \neq 0$.
 
 The expression of $T_e$ is obtained as follows:
 \begin{eqnarray}

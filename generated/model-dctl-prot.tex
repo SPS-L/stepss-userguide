@@ -42,7 +42,7 @@ Field & Working variable & Description \\
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{bus\_name} & \texttt{w(1)} & Monitored bus name \\
-\texttt{gen\_name} & \texttt{w(2)} & Generator/injector to trip \\
+\texttt{gen\_name} & \texttt{w(2)} & Synchronous machine to trip \\
 \texttt{Vmin} & \texttt{w(3)} & Under-voltage pickup threshold (pu) \\
 \texttt{T\_delay} & \texttt{w(4)} & Time delay before tripping (s) \\
 \end{longtable}\end{small}
@@ -55,7 +55,7 @@ Internal variables: \texttt{w(5)} = measured voltage, \texttt{w(6)} = start time
 DCTL  UVPROT  UV_GEN1
       # bus: monitored bus
       BUS_HV
-      # generator: must name an existing synchronous machine; RAMSES 3.84 does not use it to pick the tripped unit
+      # generator: synchronous machine tripped by the relay
       GEN1
       # Vmin: voltage threshold, 0 < Vmin <= 1 (pu)
       0.85
@@ -159,36 +159,36 @@ DCTL  UVLS  UVLS1
 
 \subsection{Description}\label{model-dctl-prot:description-2}
 
-Implements a \textbf{piecewise-linear voltage--time FRT envelope} for an inverter-based generator (IBG). It monitors the bus voltage of the controlled injector and trips the unit if the voltage stays below the FRT envelope longer than allowed by the characteristic.
-
-The FRT envelope is defined by four (voltage, time) breakpoints: \((V_1, t_1), (V_2, t_2), (V_3, t_3), (V_4)\). If the voltage is above the envelope at all times, no action is taken. If it falls below the envelope for more than the corresponding time limit, the unit is tripped.
+Trips an inverter-based generator (IBG) that cannot ride through a voltage dip. It monitors the voltage of the bus the injector is connected to and runs two timers against four voltage thresholds.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-2}
 
-The FRT curve defines the minimum voltage \(V(t)\) that must be sustained:
+Timer 1 covers deep dips and timer 2 covers shallow ones. Let \(V\) be the monitored voltage and \(\tau_1\), \(\tau_2\) the time elapsed on each timer.
 
 \begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Segment & Condition \\
+Condition & Action \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\(V \ge V_1\) & Always ride-through \\
-\(V_2 \le V < V_1\) & Must recover within \(t_1\) s \\
-\(V_3 \le V < V_2\) & Must recover within \(t_2\) s \\
-\(V_4 \le V < V_3\) & Must recover within \(t_3\) s \\
-\(V < V_4\) & Immediate trip \\
+\(V < V_{al3}\), timer 1 not running & Start timer 1 \\
+\(\tau_1 < t_1\) & No trip \\
+\(t_1 \le \tau_1 < t_2\) and \(V < V_{al1}\) & Trip \\
+\(\tau_1 \ge t_2\) and \(V < V_{al2}\) & Trip \\
+\(V < V_{al4}\), neither timer running & Start timer 2 \\
+\(\tau_2 \ge t_3\) and \(V < V_{al4}\) & Trip \\
+\(V > V_{al4}\) & Clear both timers \\
 \end{longtable}\end{small}
 
-Two internal timers (\texttt{w(8)}, \texttt{w(9)}) track time spent in violation zones.
+Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only \(V_{al1}\) and \(V_{al2}\) can trip the unit until the voltage rises above \(V_{al4}\) and both timers are cleared. The thresholds must satisfy \(V_{al3} < V_{al4}\). The timers are held in \texttt{w(8)} and \texttt{w(9)}, and the trip is latched.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-2}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2057}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2434}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5509}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1821}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2155}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6024}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -203,13 +203,13 @@ Description
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{inj\_name} & \texttt{w(10)} & Controlled injector \\
-\texttt{Val1} & \texttt{w(1)} & Voltage threshold 1 (pu), upper FRT boundary \\
-\texttt{t1} & \texttt{w(2)} & Time limit for zone 1 (s) \\
-\texttt{Val2} & \texttt{w(3)} & Voltage threshold 2 (pu) \\
-\texttt{t2} & \texttt{w(4)} & Time limit for zone 2 (s) \\
-\texttt{Val3} & \texttt{w(5)} & Voltage threshold 3 (pu) \\
-\texttt{t3} & \texttt{w(6)} & Time limit for zone 3 (s) \\
-\texttt{Val4} & \texttt{w(7)} & Voltage threshold 4 (pu), below this: trip immediately \\
+\texttt{Val1} & \texttt{w(1)} & Trip voltage on timer 1 between \texttt{t1} and \texttt{t2} (pu) \\
+\texttt{t1} & \texttt{w(2)} & End of the no-trip period of timer 1 (s) \\
+\texttt{Val2} & \texttt{w(3)} & Trip voltage on timer 1 after \texttt{t2} (pu) \\
+\texttt{t2} & \texttt{w(4)} & Time on timer 1 from which \texttt{Val2} applies (s) \\
+\texttt{Val3} & \texttt{w(5)} & Voltage below which timer 1 starts (pu) \\
+\texttt{t3} & \texttt{w(6)} & Time on timer 2 after which the unit trips if the voltage is still below \texttt{Val4} (s) \\
+\texttt{Val4} & \texttt{w(7)} & Voltage below which timer 2 starts; both timers clear above it (pu) \\
 \end{longtable}\end{small}
 
 8 fields required. Field 1 is the injector name, fields 2--8 map to \texttt{Val1,\ t1,\ Val2,\ t2,\ Val3,\ t3,\ Val4}.
@@ -230,7 +230,7 @@ DCTL  FRT  FRT_WTG1
       0.5
       # Val3: voltage below which timer 1 starts; must be below Val4 (pu)
       0.50
-      # t3: time on timer 2 from which Val4 applies (s)
+      # t3: time on timer 2 after which the unit trips if the voltage is still below Val4 (s)
       1.5
       # Val4: voltage below which timer 2 starts; both timers reset when the voltage rises above it (pu)
       0.90
@@ -303,7 +303,7 @@ DCTL  injprot  PROT_WTG1
       0.85
       # upper_bound: upper bound on the observable
       1.15
-      # T_trip: read but not used in RAMSES 3.84, where the trip delay is fixed at 1 s (s)
+      # T_trip: time out of bounds before tripping (s)
       1.0
 ;
 \end{Verbatim}
@@ -423,7 +423,7 @@ DCTL  line_prot  LINEPROT1
 
 \subsection{Description}\label{model-dctl-prot:description-6}
 
-Controls the phase angle (and thus the \textbf{active power flow}) of a phase-shifting transformer (PST) to regulate power flow on a monitored branch. It is structurally identical to \texttt{dctl\_ltc} but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
+Controls the phase angle of a phase-shifting transformer (PST) to hold the \textbf{active power flow} on a monitored branch, which may be the PST itself or another branch. It is structurally identical to \texttt{dctl\_ltc} but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-6}
 
@@ -436,15 +436,25 @@ The direction parameter defines whether increasing the tap increases or decrease
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-6}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2949}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2148}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4903}}
+@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Working variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{pst\_branch} & \texttt{w(1)} & PST branch name (must be type \texttt{trfo}) \\
-\texttt{mon\_branch} & \texttt{w(2)} & Monitored branch for power flow \\
+\texttt{mon\_branch} & \texttt{w(2)} & Branch whose active power flow is held at the setpoint \\
 \texttt{direction} & \texttt{w(3)} & Sign convention for power vs.~Angle \\
 \texttt{ratio\_min} & \texttt{w(4)} & Minimum PST ratio (pu) \\
 \texttt{ratio\_max} & \texttt{w(5)} & Maximum PST ratio (pu) \\
@@ -460,9 +470,9 @@ Field & Working variable & Description \\
 
 \begin{Verbatim}
 DCTL  PST  PST_L1
-      # branch: phase-shifting transformer, which is also the branch whose power is controlled
+      # branch: phase-shifting transformer whose phase is moved
       PST-TR1
-      # mon_branch: not read by RAMSES 3.84: any name
+      # mon_branch: branch whose active power flow is held at its initial value; may be the PST itself
       LINE-MON
       # direction: sign of the phase change that raises the power (only the sign is used, 0 is refused)
       1

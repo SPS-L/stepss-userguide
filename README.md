@@ -139,5 +139,7 @@ Developed and maintained by the [Sustainable Power Systems Laboratory (SPS-L)](h
 
 The guide is authored by:
 
-- **Dr. Petros Aristidou**: petros.aristidou@cut.ac.cy
-- **Dr. Thierry Van Cutsem**: thierry.h.van.cutsem@gmail.com
+- **Dr. Petros Aristidou**
+- **Dr. Thierry Van Cutsem**
+
+Contact: stepss@sps-lab.org

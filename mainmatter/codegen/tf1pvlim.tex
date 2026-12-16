@@ -37,17 +37,17 @@ Discrete transitions :
 \hspace*{20ex}\begin{minipage}[t]{15cm}
 \begin{algorithmic} 
 \IF {$z = 0$}
-  \IF {$x_j > x_{max}$} 
+  \IF {$x_j > x_{max} + \epsilon$} 
     \STATE $z \gets 1$
-  \ELSIF {$x_j < x_{min}$}
+  \ELSIF {$x_j < x_{min} - \epsilon$}
     \STATE $z \gets -1$
   \ENDIF
 \ELSIF {$z = 1$}
-  \IF {$G \: x_i - x_j < 0$}
+  \IF {$G \: x_i - x_j < -\epsilon$}
     \STATE $z \gets 0$
   \ENDIF
 \ELSIF {$z = -1$}
-  \IF {$G \: x_i - x_j > 0$}
+  \IF {$G \: x_i - x_j > \epsilon$}
     \STATE $z \gets 0$
   \ENDIF
 \ENDIF
@@ -61,14 +61,16 @@ The time constant $T$ can be zero. In this case:
 \item the limits $x_{min}$ and $x_{max}$ remain in effect.
 \end{itemize}
 
+In the discrete transitions, $\epsilon$ is the second value of the {\tt \$NEWTON\_TOLER} solver setting (default $5 \cdot 10^{-4}$). Every switch is made with that margin, so an input resting exactly on a limit does not toggle the limiter on solver noise.
+
 \vspace{2ex}
 Initialization of discrete variables :
 
 \hspace*{20ex}\begin{minipage}[t]{15cm}
 \begin{algorithmic} 
-\IF {$x_j \ge x_{max}$}
+\IF {$x_j > x_{max}$}
    \STATE $z \gets 1$
-\ELSIF {$x_j \le x_{min}$}
+\ELSIF {$x_j < x_{min}$}
    \STATE $z \gets -1$
 \ELSE
    \STATE $z \gets 0$

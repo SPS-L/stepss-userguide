@@ -66,6 +66,8 @@ If this entails exceeding the generator upper reactive power limit {\tt QMAX}, t
 
 Similarly, if the generator lower reactive power limit {\tt QMIN} is exceeded, the bus switches to PQ type, the {\tt QMIN} limit is enforced, and Newton iterations continue. If subsequently the bus voltage gets smaller than {\tt VIMP}, the bus switches back to PV type with the voltage imposed at the {\tt VIMP} value.
 
+When the solved case is dumped to a data file ({\tt write\_dump()} in the Python API), each {\tt GENER} record gets the solved {\tt P} and {\tt Q}, and {\tt VIMP} is kept as read. A PQ unit keeps {\tt VIMP} = 0 and its {\tt Q}. A PV unit keeps its voltage set-point, also when it ended at {\tt QMIN} or {\tt QMAX}; its {\tt Q} field then holds that limit, and the unit switches to the limit again when the dumped file is solved. The dumped file can therefore be edited and solved again with each generator under the same control as in the original case.
+
 Only one generator is allowed per bus.
 
 All generators are memorized, even those which are disconnected. A disconnected generator is not involved  (it appears in the output results with a zero power output) but it can be put into service in the

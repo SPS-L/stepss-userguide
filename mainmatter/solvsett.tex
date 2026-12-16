@@ -1,3 +1,7 @@
+Every setting starts from its default for each case. A setting written for one
+case does not carry over to the next when several cases run one after another
+in one Python process.
+
 \section{\index{PLOTSTEP@PLOT\_STEP}Sampling time for observed variables}
 
 \$PLOT\_STEP time(s) ;
@@ -147,10 +151,10 @@ affects the Newton iterations only, not the converged solution.
 
  \$CALL\_GP T/F ;
 
-Whether RAMSES drives Gnuplot itself through a pipe. With F it writes the
-observables and the {\tt .plt} script beside them and calls nothing, which is
-what the STEPSS interfaces read. With T it pipes to Gnuplot, which must then be
-on the {\tt PATH}; STEPSS does not ship it. Default: F.
+Accepted and ignored, so that settings files carrying it still load. RAMSES
+writes the observables and the {\tt .plt} script beside them and never runs
+Gnuplot; the STEPSS interfaces draw the curves themselves. Up to RAMSES 3.88,
+T piped the curves to Gnuplot.
 
 
 \section{\index{GPMODE@GP\_MODE}Gnuplot output mode}

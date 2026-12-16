@@ -275,8 +275,8 @@ $x_i$ is either an input or an internal state, while $x_j$ is either an internal
 
 CODEGEN generates the following equations:
 \begin{eqnarray}
-\dot{x_1} & = & G \: x_i - x_j \label{tf1p1z-1} \\
-0 & = & T_p \: x_j - G \: T_z \: x_i - \: x_1 \label{tf1p1z-2}
+\dot{x_1} & = & G \: x_i - x_j \label{ex-tf1p1z-1} \\
+0 & = & T_p \: x_j - G \: T_z \: x_i - \: x_1 \label{ex-tf1p1z-2}
 \end{eqnarray}
 where $x_1$ is an internal state. The latter is automatically initialized to :
 \[ x_1(0) = G \: (T_p - T_z ) x_i(0) \]

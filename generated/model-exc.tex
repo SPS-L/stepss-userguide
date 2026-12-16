@@ -38,8 +38,8 @@ The \hyperref[doc:model-index]{Model Reference index} carries the same informati
 The models are documented by family, one page each.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4333}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4281}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5719}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -52,7 +52,7 @@ Models
 \bottomrule\noalign{}
 \endlastfoot
 \hyperref[doc:model-exc-ieee-acdc]{IEEE AC and DC Exciters} & \hyperref[doc:model-exc-ieee-acdc]{\texttt{AC1A}}, \hyperref[doc:model-exc-ieee-acdc]{\texttt{AC4A}}, \hyperref[doc:model-exc-ieee-acdc]{\texttt{AC8B}}, \hyperref[doc:model-exc-ieee-acdc]{\texttt{DC3A}} \\
-\hyperref[doc:model-exc-ieee-st]{IEEE ST and Other Exciters} & \hyperref[doc:model-exc-ieee-st]{\texttt{ST1A}}, \hyperref[doc:model-exc-ieee-st]{\texttt{ST2A}}, \hyperref[doc:model-exc-ieee-st]{\texttt{IEEET5}}, \hyperref[doc:model-exc-ieee-st]{\texttt{SEXS}}, \hyperref[doc:model-exc-ieee-st]{\texttt{ENTSOE\_simp}} \\
+\hyperref[doc:model-exc-ieee-st]{IEEE ST and Other Exciters} & \hyperref[doc:model-exc-ieee-st]{\texttt{ST1A}}, \hyperref[doc:model-exc-ieee-st]{\texttt{ST2A}}, \hyperref[doc:model-exc-ieee-st]{\texttt{EXPIC1}}, \hyperref[doc:model-exc-ieee-st]{\texttt{IEEET5}}, \hyperref[doc:model-exc-ieee-st]{\texttt{SEXS}}, \hyperref[doc:model-exc-ieee-st]{\texttt{ENTSOE\_simp}} \\
 \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} & \hyperref[doc:model-exc-pss]{\texttt{PSS2B}}, \hyperref[doc:model-exc-pss]{\texttt{PSS3B}}, \hyperref[doc:model-exc-pss]{\texttt{PSS4B}}, \hyperref[doc:model-exc-pss]{\texttt{IEEEST}}, \hyperref[doc:model-exc-pss]{\texttt{STAB3}}, \hyperref[doc:model-exc-pss]{\texttt{MAXEX2}}, \hyperref[doc:model-exc-pss]{integral OEL} \\
 \hyperref[doc:model-exc-basic]{Basic Exciters} & \hyperref[doc:model-exc-basic]{\texttt{CONSTANT}}, \hyperref[doc:model-exc-basic]{\texttt{1ST\_ORDER}}, \hyperref[doc:model-exc-basic]{\texttt{kundur}} \\
 \hyperref[doc:model-exc-generic]{Generic Exciters} & \hyperref[doc:model-exc-generic]{\texttt{GENERIC1}}, \hyperref[doc:model-exc-generic]{\texttt{AVR\_DG}}, \hyperref[doc:model-exc-generic]{\texttt{GENERIC2}}, \hyperref[doc:model-exc-generic]{\texttt{GENERIC}} \\
@@ -64,11 +64,11 @@ Models
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2433}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1605}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1750}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1053}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1145}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2013}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1612}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1757}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1058}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1150}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1991}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -115,7 +115,7 @@ IEEE Reference
 \texttt{ST1A\_PSS4B} & Registered & ST type 1 & PSS4B & & IEEE 421.5 Type ST1A \\
 \texttt{ST1A\_PSS4B\_MAXEX2} & Registered & ST type 1 & PSS4B & MAXEX2 & IEEE 421.5 Type ST1A \\
 \texttt{ST1A\_lim} & Registered & ST type 1 & & Integral OEL + SCL & IEEE 421.5 Type ST1A \\
-\texttt{ST2A} & Registered & ST type 2 & & & IEEE 421.5 Type ST2A (via EXPIC1) \\
+\texttt{ST2A} & Registered & ST type 2 & & & IEEE 421.5 Type ST2A \\
 \end{longtable}\end{small}
 
 A variant combines a base exciter with the stabilizer and limiter named in its row. The base types are on the two IEEE pages above, and the stabilizer and limiter blocks on \hyperref[doc:model-exc-pss]{Stabilizers and Limiters}.

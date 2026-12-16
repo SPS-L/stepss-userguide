@@ -237,9 +237,9 @@ The valve demand passes through:
 \textbf{Parameters from Fortran source (prm array):}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1465}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2305}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6230}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1352}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2127}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6520}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -260,7 +260,7 @@ Description
 5 & \texttt{V0} & Maximum valve opening rate, upper limit on the governor integrator rate (pu/s) \\
 6 & \texttt{VFN} & Minimum valve rate, applied directly as the lower bound, so normally negative (pu/s) \\
 7 & \texttt{TFV} & Valve actuator time constant (s) \\
-8 & \texttt{VFR} & Fuel flow rate limit (pu/s) \\
+8 & \texttt{VFR} & Fast-valving rate: replaces the governor integrator rate while fast valving is active. Never applied: the model fixes the fast-valving flag at its normal value and has no logic that sets it, so the value read here has no effect (pu/s) \\
 9 & \texttt{MAXINT} & Maximum integral output (pu) \\
 10 & \texttt{ALPHA} & Integral controller gain \\
 11 & \texttt{TRES} & Integral reset time (s) \\
@@ -651,9 +651,9 @@ The steam-valve rate is held inside \([VFN,\, V0]\), then passes the valve actua
 \textbf{Parameters from Fortran source:}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1410}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2284}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6306}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1246}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2018}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6736}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -677,7 +677,7 @@ Description
 8 & \texttt{V0} & Maximum valve opening rate, upper limit on the steam-valve rate (pu/s) \\
 9 & \texttt{VFN} & Minimum valve rate, applied directly as the lower bound, so normally negative (pu/s) \\
 10 & \texttt{TFV} & Valve actuator time constant (s) \\
-11 & \texttt{VFR} & Valve rate limit (pu/s) \\
+11 & \texttt{VFR} & Fast-valving rate: replaces the steam-valve rate while fast valving is active. Never applied: the model resets the fast-valving flag to its normal value at every update and has no logic that clears it, so the value read here has no effect (pu/s) \\
 12 & \texttt{ALPHA} & Integral gain \\
 13 & \texttt{TRES} & Reset time constant (s) \\
 14 & \texttt{GOMP} & Output power gain \\

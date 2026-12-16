@@ -43,46 +43,49 @@ T \: \dot{x}_j & =  x_1 \;\;\;\;\;\;\;\;\;\; \mbox{if} \;\; z_2 = 0  \\
 \vspace{2ex}
 $\dot{x}_{max}$ (resp. $\dot{x}_{min}$) is the maximum (resp. minimum) rate of change of $x$ with time.
 
-The time constant $T$ can be zero. In this case:
+The time constant $T$ can be zero. When $T < 0.001$:
 \begin{itemize}
-\item $x_1=0$ throughout the whole simulation
+\item the output equation is algebraic and $x_1=0$ throughout the whole simulation
 \item the block behaves like a gain: $x_j = G x_i$
-\item both limiters are ignored: $x_{max} \rightarrow \infty, \; x_{min} \rightarrow -\infty, T \dot{x}_{max} \rightarrow \infty, \; T \dot{x}_{min} \rightarrow -\infty$.
+\item neither limiter is ever entered: $z_1$ and $z_2$ stay at 0.
 \end{itemize}
+The limits and rate limits are only read, never modified, so any of them may be a number or an expression, and a parameter shared with another block keeps its value.
+
+In the discrete transitions, $\epsilon$ is the second value of the {\tt \$NEWTON\_TOLER} solver setting (default $5 \cdot 10^{-4}$). Every switch is made with that margin, so an input resting exactly on a limit does not toggle the limiter on solver noise.
 
 Discrete transitions : 
 
 \hspace*{20ex}\begin{minipage}[t]{6cm}
 \begin{algorithmic} 
 \IF {$z_1 = 0$}
-  \IF {$x_1 > T \: \dot{x}_{max}$} 
+  \IF {$x_1 > T \: \dot{x}_{max} + \epsilon$} 
     \STATE $z_1 \gets 1$
-  \ELSIF {$x_1 < T \: \dot{x}_{min}$}
+  \ELSIF {$x_1 < T \: \dot{x}_{min} - \epsilon$}
     \STATE $z_1 \gets -1$
   \ENDIF
 \ELSIF {$z_1 = 1$}
-  \IF {$G x_i - x_j < T \: \dot{x}_{max}$}
+  \IF {$G x_i - x_j < T \: \dot{x}_{max} - \epsilon$}
     \STATE $z_1 \gets 0$
   \ENDIF
 \ELSIF {$z_1 = -1$}
-  \IF {$G x_i - x_j > T \: \dot{x}_{min}$}
+  \IF {$G x_i - x_j > T \: \dot{x}_{min} + \epsilon$}
     \STATE $z_1 \gets 0$
   \ENDIF
 \ENDIF
 \end{algorithmic}
 \begin{algorithmic} 
 \IF {$z_2 = 0$}
-  \IF {$x_j > x_{max}$} 
+  \IF {$x_j > x_{max} + \epsilon$} 
     \STATE $z_2 \gets 1$
-  \ELSIF {$x_j < x_{min}$}
+  \ELSIF {$x_j < x_{min} - \epsilon$}
     \STATE $z_2 \gets -1$
   \ENDIF
 \ELSIF {$z_2 = 1$}
-  \IF {$x_1 < 0$}
+  \IF {$x_1 < -\epsilon$}
     \STATE $z_2 \gets 0$
   \ENDIF
 \ELSIF {$z_2 = -1$}
-  \IF {$x_1 > 0$}
+  \IF {$x_1 > \epsilon$}
     \STATE $z_2 \gets 0$
   \ENDIF
 \ENDIF

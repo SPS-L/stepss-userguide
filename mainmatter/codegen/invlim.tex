@@ -31,6 +31,8 @@ T \dot{x}_j & = & x_i \;\;\;\;\;\;\;\;\;\; \mbox{if} \;\; z = 0  \label{invlim-1
 \pagebreak
 Discrete transitions :
 
+$\varepsilon$ is the second value of {\tt \$NEWTON\_TOLER} (default $5\cdot10^{-4}$), as explained in Section~\ref{sec-limit-switching}.
+
 \hspace*{20ex}\begin{minipage}[t]{15cm}
 \begin{algorithmic} 
 \IF {$z = 0$}
@@ -40,11 +42,11 @@ Discrete transitions :
     \STATE $z \leftarrow -1$
   \ENDIF
 \ELSIF {$z = 1$}
-  \IF {$x_i < 0$}
+  \IF {$x_i < -\varepsilon$}
     \STATE $z \gets 0$
   \ENDIF
 \ELSIF {$z = -1$}
-  \IF {$x_i > 0$}
+  \IF {$x_i > \varepsilon$}
     \STATE $z \gets 0$
   \ENDIF
 \ENDIF
@@ -66,4 +68,4 @@ Initialization of discrete variables :
 \end{minipage} 
 
 \vspace*{4ex}
-A zero value for $T$ is not allowed. If too small a value is specified for $T$, the solver may encounter a singularity and the simulation may not proceed.
+With $T < 0.005$ the block is a limiter on its input rather than an integrator: $0 = x_i - x_j$ when $z = 0$, with the same limits, and a limit is released when $x_i < x_{max} - \varepsilon$ (or $x_i > x_{min} + \varepsilon$), as in {\tt limvb}.

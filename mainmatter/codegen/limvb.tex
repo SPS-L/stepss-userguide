@@ -33,6 +33,8 @@ x_j - x_{min} \;\;\;\;\;\;\;\;\;\; \mbox{if} \;\; z = -1
 \pagebreak
 Discrete transitions : 
 
+$\varepsilon$ is the second value of {\tt \$NEWTON\_TOLER} (default $5\cdot10^{-4}$), as explained in Section~\ref{sec-limit-switching}.
+
 \hspace*{20ex}\begin{minipage}[t]{15cm}
 \begin{algorithmic} 
 \IF {$z = 0$}
@@ -42,11 +44,11 @@ Discrete transitions :
     \STATE $z \leftarrow -1$
   \ENDIF
 \ELSIF {$z = 1$}
-  \IF {$x_i < x_{max}$}
+  \IF {$x_i < x_{max} - \varepsilon$}
     \STATE $z \gets 0$
   \ENDIF
 \ELSIF {$z = -1$}
-  \IF {$x_i > x_{min}$}
+  \IF {$x_i > x_{min} + \varepsilon$}
     \STATE $z \gets 0$
   \ENDIF
 \ENDIF

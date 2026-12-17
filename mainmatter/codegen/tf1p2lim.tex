@@ -52,6 +52,8 @@ The time constant $T$ can be zero. In this case:
 
 Discrete transitions : 
 
+$\varepsilon$ is the second value of {\tt \$NEWTON\_TOLER} (default $5\cdot10^{-4}$), as explained in Section~\ref{sec-limit-switching}.
+
 \hspace*{20ex}\begin{minipage}[t]{6cm}
 \begin{algorithmic} 
 \IF {$z_1 = 0$}
@@ -61,11 +63,11 @@ Discrete transitions :
     \STATE $z_1 \gets -1$
   \ENDIF
 \ELSIF {$z_1 = 1$}
-  \IF {$G x_i - x_j < T \: \dot{x}_{max}$}
+  \IF {$G x_i - x_j < T \: \dot{x}_{max} - \varepsilon$}
     \STATE $z_1 \gets 0$
   \ENDIF
 \ELSIF {$z_1 = -1$}
-  \IF {$G x_i - x_j > T \: \dot{x}_{min}$}
+  \IF {$G x_i - x_j > T \: \dot{x}_{min} + \varepsilon$}
     \STATE $z_1 \gets 0$
   \ENDIF
 \ENDIF
@@ -78,11 +80,11 @@ Discrete transitions :
     \STATE $z_2 \gets -1$
   \ENDIF
 \ELSIF {$z_2 = 1$}
-  \IF {$x_1 < 0$}
+  \IF {$x_1 < -\varepsilon$}
     \STATE $z_2 \gets 0$
   \ENDIF
 \ELSIF {$z_2 = -1$}
-  \IF {$x_1 > 0$}
+  \IF {$x_1 > \varepsilon$}
     \STATE $z_2 \gets 0$
   \ENDIF
 \ENDIF

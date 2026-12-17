@@ -1,0 +1,33 @@
+\hypertarget{link_to_washout}{}{\Large \bf washout}
+
+{\it Washout (high-pass filter) with gain and bypass, IEEE Std 421.5-2016, clause E.7, Figure E.11}
+
+\[ x_j = \frac{K \, s T_W}{1 + s T_W} \, x_i \]
+
+Syntax : \hspace*{10ex}\parbox[t]{\textwidth}{\sf 
+\& washout\\
+name of variable $x_i$\\
+name of variable $x_j$\\
+data name, parameter name or math expression for $K$\\
+data name, parameter name or math expression for $T_W$
+}
+
+~ \hrule ~
+
+Internal state : $x_1$
+
+Discrete variables : none
+
+Equations :
+\begin{equation*}
+\begin{cases}
+T_W \, \dot{x}_1 = x_i - x_1 \\
+0 = K \, (x_i - x_1) - x_j & \mbox{if} \;\; T_W \neq 0 \\
+0 = K \, x_i - x_j & \mbox{if} \;\; T_W = 0
+\end{cases}
+\end{equation*}
+
+Initialization of internal state : $x_1 = x_i$. The output $x_j$ is initialized by the model: $0$, or $K x_i$ when $T_W = 0$.
+
+\vspace{2ex}
+With $T_W = 0$ the block is bypassed, $x_j = K x_i$, as the standard requires for an unused washout (the washouts of PSS2C, for example), and the first equation becomes the algebraic $x_1 = x_i$. The block {\tt tfder1p} keeps its own role, a derivative $sG/(1+sT)$, which with $T = 0$ gives zero rather than a gain.

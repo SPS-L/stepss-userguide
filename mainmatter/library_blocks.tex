@@ -8,6 +8,7 @@ The list of modelling blocks is given in the table below, together with a brief 
 \begin{tabular}{|rl|} \hline
 \hyperlink{link_to_abs}{abs} & Absolute value of input \\
 \hyperlink{link_to_algeq}{algeq} & Algebraic equation \\
+\hyperlink{link_to_backlash}{backlash} & Backlash (play) with a servo lag \\
 \hyperlink{link_to_db}{db}& Deadband \\
 \hyperlink{link_to_finj}{f\_inj} & Estimate of frequency at bus of injector \\
 \hyperlink{link_to_ftwop1}{ftwop\_bus1} & Estimate of frequency at first bus of two-port \\
@@ -27,8 +28,9 @@ The list of modelling blocks is given in the table below, together with a brief 
 \hyperlink{link_to_pictl}{pictl} & Proportional-Integral (PI) controller \\
 \hyperlink{link_to_pictllim}{pictllim} & Proportional-Integral (PI) controller with non-windup limit on integral term \\
 \hyperlink{link_to_pictl2lim}{pictl2lim} & PI controller with non-windup limit on integral term and limit on proportional term \\
-\hyperlink{link_to_pictlieee}{pictlieee} & PI controller with non-windup limit on integral term, compliant with IEEE standards \\
-\hyperlink{link_to_pwlin}{pwlin} & Piece-wise linear function of input \\
+\hyperlink{link_to_pidlim}{pidlim} & PID controller with non-windup limits (IEEE Std 421.5-2016, Figure E.9) \\
+\hyperlink{link_to_pidlim2}{pidlim2} & PID controller with non-windup limits (IEEE Std 421.5-2016, Figure E.10) \\
+\hyperlink{link_to_pwlin}{pwlin} & Piece-wise linear function of input, 3 to 10 points \\
 \hyperlink{link_to_switch}{switch} & Set output to one among $n$ inputs, based on value of a controlling state \\
 \hyperlink{link_to_swsign}{swsign} & Switch between two input states, based on sign of a third input state \\
 \hyperlink{link_to_tf1p}{tf1p} & Transfer function between input and output: one time constant \\
@@ -37,10 +39,12 @@ The list of modelling blocks is given in the table below, together with a brief 
 \hyperlink{link_to_tf1p2lim}{tf1p2lim} & same as tf1p with limits on rate of change of output and non-windup limits on output \\
 \hyperlink{link_to_tfder1p}{tfder1p} & Transfer function: derivative with one time constant \\
 \hyperlink{link_to_tf1p1z}{tf1p1z} & Transfer function between input and output: one zero and one pole \\
-\hyperlink{link_to_tf2p2z}{tf2p2z} & Transfer function between input and output: two real zeros and two real poles \\
+\hyperlink{link_to_tf1p1zlim}{tf1p1zlim} & same as tf1p1z with non-windup limits on output \\
+\hyperlink{link_to_tf2p2z}{tf2p2z} & Transfer function between input and output: two zeros and two poles \\
 \hyperlink{link_to_timer}{timer} & Timer with delay varying piecewise linearly with monitored variable \\
 \hyperlink{link_to_timersc}{timersc} & Timer with delay varying as a staircase function of monitored variable  \\
 \hyperlink{link_to_tsa}{tsa} & Two-state automaton with transitions based on signs of two inputs \\
+\hyperlink{link_to_washout}{washout} & Washout with gain and bypass \\
 \hline
 \end{tabular}
 \end{table}
@@ -59,6 +63,31 @@ Most (but not all) blocks require parameters. Each of them is either a data (enc
 \item[] 1/\{omegac\}
 \end{itemize}
 \end{quote}
+
+\section{Limit switching}\label{sec-limit-switching}
+
+Every block with limits switches its discrete variable by the same rule. A limit is entered as soon as the output passes it, with no margin, so the output never exceeds it. It is released only once the quantity that decides it has moved back inside by more than $\varepsilon$, the second value of {\tt \$NEWTON\_TOLER} (default $5\cdot10^{-4}$), so that an input resting on a limit does not toggle the discrete variable on solver noise. The conditions for an upper limit are below; the lower limit is symmetric.
+
+\begin{table}[h!]
+\centering
+\caption{Entry and release of an upper limit}
+\begin{tabular}{|lll|} \hline
+Block & Enter when & Release when \\ \hline
+tf1plim, tf1pvlim & $x_j > x_{max}$ & $G x_i - x_j < -\varepsilon$ \\
+tf1p2lim (rate) & $x_1 > T \dot{x}_{max}$ & $G x_i - x_j < T \dot{x}_{max} - \varepsilon$ \\
+tf1p2lim (output) & $x_j > x_{max}$ & $x_1 < -\varepsilon$ \\
+tf1p1zlim, pidlim2 & $x_j > B$ & unlimited output $< B - \varepsilon$ \\
+pidlim (integrator) & $x_1 > B$ & $K_I x_i < -\varepsilon$ \\
+pidlim (output) & $x_j > B$ & unlimited output $< B - \varepsilon$ \\
+lim, limvb & $x_i > x_{max}$ & $x_i < x_{max} - \varepsilon$ \\
+inlim, invlim & $x_j > x_{max}$ & $x_i < -\varepsilon$ \\
+invlim, $T < 0.005$ & $x_j > x_{max}$ & $x_i < x_{max} - \varepsilon$ \\
+backlash & $x_i - x_j > DB/2$ & $x_i - x_j - DB/2 < -\varepsilon$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The selectors (max1v1c, max2v, min1v1c, min2v), db, hyst, pictllim and pictl2lim compare exactly, with no margin either way.
 
 %--------------------------------------------------------------------------------------------------
 \section{Library}

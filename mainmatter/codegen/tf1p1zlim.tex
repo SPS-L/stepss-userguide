@@ -1,0 +1,78 @@
+\hypertarget{link_to_tf1p1zlim}{}{\Large \bf tf1p1zlim}
+
+{\it Lead-lag with non-windup limits on output, IEEE Std 421.5-2016, clause E.4, Figure E.6}
+
+\[ x_j = K \, \frac{1 + s T_1}{1 + s T_2} \, x_i, \quad \mbox{limited to } [A, B] \]
+
+Syntax : \hspace*{10ex}\parbox[t]{\textwidth}{\sf 
+\& tf1p1zlim\\
+name of variable $x_i$\\
+name of variable $x_j$\\
+data name, parameter name or math expression for $K$\\
+data name, parameter name or math expression for $T_1$\\
+data name, parameter name or math expression for $T_2$\\
+data name, parameter name or math expression for $A$ (lower limit)\\
+data name, parameter name or math expression for $B$ (upper limit)
+}
+
+~ \hrule ~
+
+Internal state : $x_1$
+
+Discrete variables : $z \in \{-1,0,1\}$
+
+The state $x_1$ follows the limited output with time constant $T_1$, and the unlimited output is
+\[ y = \frac{T_1 \, K \, x_i + (T_2 - T_1) \, x_1}{T_2} \]
+so that $x_j = y = K(1+sT_1)/(1+sT_2) \, x_i$ while no limit acts, and the output leaves a limit as soon as $y$ re-enters the range. This is the realization the standard considers closest to digital lead-lag functions.
+
+Equations, for $T_1 > 0$, $T_2 > 0$, $T_1 \ne T_2$ :
+\begin{equation*}
+T_1 \, \dot{x}_1 = x_j - x_1, \qquad
+\begin{cases}
+0 = y - x_j & \mbox{if} \;\; z = 0\\
+0 = x_j - B & \mbox{if} \;\; z = 1\\
+0 = x_j - A & \mbox{if} \;\; z = -1
+\end{cases}
+\end{equation*}
+
+With $T_1 = 0$ and $T_2 > 0$ the block is the lag $K/(1+sT_2)$ with the non-windup limits of Figure E.4: the state is the output, $T_2 \, \dot{x}_1 = K x_i - x_1$ when $z = 0$, $x_1$ is held on the limit otherwise, and $x_j = x_1$. With $T_1 = T_2$, or $T_2 = 0$, the lead-lag is bypassed: $x_j = \max(A, \min(B, K x_i))$.
+
+\pagebreak
+Discrete transitions : $y$ is replaced by $K x_i$ in the lag and bypassed forms.
+
+$\varepsilon$ is the second value of {\tt \$NEWTON\_TOLER} (default $5\cdot10^{-4}$), as explained in Section~\ref{sec-limit-switching}.
+
+\hspace*{20ex}\begin{minipage}[t]{15cm}
+\begin{algorithmic}
+\IF {$z = 0$}
+  \IF {$x_j > B$}
+    \STATE $z \gets 1$
+  \ELSIF {$x_j < A$}
+    \STATE $z \gets -1$
+  \ENDIF
+\ELSIF {$z = 1$}
+  \IF {$y < B - \varepsilon$}
+    \STATE $z \gets 0$
+  \ENDIF
+\ELSIF {$z = -1$}
+  \IF {$y > A + \varepsilon$}
+    \STATE $z \gets 0$
+  \ENDIF
+\ENDIF
+\end{algorithmic}
+\end{minipage}
+
+Initialization : $x_1 = x_j$. At equilibrium the unlimited output is $K x_i$:
+
+\hspace*{20ex}\begin{minipage}[t]{15cm}
+\begin{algorithmic}
+\IF {$K x_i > B$}
+   \STATE $z \gets 1$
+\ELSIF {$K x_i < A$}
+   \STATE $z \gets -1$
+\ELSE
+   \STATE $z \gets 0$
+\ENDIF
+\end{algorithmic}
+\end{minipage}
+

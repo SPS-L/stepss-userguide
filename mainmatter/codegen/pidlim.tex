@@ -1,0 +1,111 @@
+\hypertarget{link_to_pidlim}{}{\Large \bf pidlim}
+
+{\it PID controller with non-windup limits, IEEE Std 421.5-2016, clause E.6, Figure E.9; with $K_D = 0$, the non-windup PI of clause E.5}
+
+\[ K_P + \frac{K_I}{s} + \frac{s K_D}{1 + s T_D}, \quad \mbox{output limited to } [A, B] \]
+
+Syntax : \hspace*{10ex}\parbox[t]{\textwidth}{\sf 
+\& pidlim\\
+name of variable $x_i$\\
+name of variable $x_j$\\
+data name, parameter name or math expression for $K_P$\\
+data name, parameter name or math expression for $K_I$\\
+data name, parameter name or math expression for $K_D$\\
+data name, parameter name or math expression for $T_D$\\
+data name, parameter name or math expression for $A$ (lower limit)\\
+data name, parameter name or math expression for $B$ (upper limit)
+}
+
+~ \hrule ~
+
+$A$ and $B$ may be expressions of data, parameters and states, as the ST and AC exciters need.
+
+Internal states : $x_1$ (integrator) ~ and ~ $x_2$ (derivative filter)
+
+Discrete variables : $z_1 \in \{-1,0,1\}$ (integrator limit) ~ and ~ $z_2 \in \{-1,0,1\}$ (output limit)
+
+The unlimited output is $y = K_P x_i + x_1 + K_D (x_i - x_2)/T_D$, the derivative term following Figure E.12; with $T_D = 0$ it is absent.
+
+Equations :
+\begin{equation*}
+T_D \, \dot{x}_2 = x_i - x_2, \qquad
+\begin{cases}
+\dot{x}_1 = K_I \, x_i & \mbox{if} \;\; z_1 = 0\\
+0 = x_1 - B & \mbox{if} \;\; z_1 = 1\\
+0 = x_1 - A & \mbox{if} \;\; z_1 = -1
+\end{cases}
+\qquad
+\begin{cases}
+0 = y - x_j & \mbox{if} \;\; z_2 = 0\\
+0 = B - x_j & \mbox{if} \;\; z_2 = 1\\
+0 = A - x_j & \mbox{if} \;\; z_2 = -1
+\end{cases}
+\end{equation*}
+
+\pagebreak
+Discrete transitions : the integrator limit $z_1$ acts only when $K_I \neq 0$.
+
+$\varepsilon$ is the second value of {\tt \$NEWTON\_TOLER} (default $5\cdot10^{-4}$), as explained in Section~\ref{sec-limit-switching}.
+
+\hspace*{20ex}\begin{minipage}[t]{15cm}
+\begin{algorithmic}
+\IF {$z_1 = 0$}
+  \IF {$x_1 > B$}
+    \STATE $z_1 \gets 1$
+  \ELSIF {$x_1 < A$}
+    \STATE $z_1 \gets -1$
+  \ENDIF
+\ELSIF {$z_1 = 1$}
+  \IF {$K_I x_i < -\varepsilon$}
+    \STATE $z_1 \gets 0$
+  \ENDIF
+\ELSIF {$z_1 = -1$}
+  \IF {$K_I x_i > \varepsilon$}
+    \STATE $z_1 \gets 0$
+  \ENDIF
+\ENDIF
+\end{algorithmic}
+\end{minipage}
+
+\hspace*{20ex}\begin{minipage}[t]{15cm}
+\begin{algorithmic}
+\IF {$z_2 = 0$}
+  \IF {$x_j > B$}
+    \STATE $z_2 \gets 1$
+  \ELSIF {$x_j < A$}
+    \STATE $z_2 \gets -1$
+  \ENDIF
+\ELSIF {$z_2 = 1$}
+  \IF {$y < B - \varepsilon$}
+    \STATE $z_2 \gets 0$
+  \ENDIF
+\ELSIF {$z_2 = -1$}
+  \IF {$y > A + \varepsilon$}
+    \STATE $z_2 \gets 0$
+  \ENDIF
+\ENDIF
+\end{algorithmic}
+\end{minipage}
+
+Initialization : $x_2 = x_i$, and
+
+\hspace*{20ex}\begin{minipage}[t]{15cm}
+\begin{algorithmic}
+\IF {$K_I \neq 0$ and ($x_j > B$ or ($x_j \ge B$ and $K_I x_i > 0$))}
+   \STATE $z_1 \gets 1$, $x_1 \gets B$
+\ELSIF {$K_I \neq 0$ and ($x_j < A$ or ($x_j \le A$ and $K_I x_i < 0$))}
+   \STATE $z_1 \gets -1$, $x_1 \gets A$
+\ELSE
+   \STATE $z_1 \gets 0$, $x_1 \gets x_j - K_P x_i$
+\ENDIF
+\IF {$x_j \ge B$ and $y \ge B$}
+   \STATE $z_2 \gets 1$
+\ELSIF {$x_j \le A$ and $y \le A$}
+   \STATE $z_2 \gets -1$
+\ELSE
+   \STATE $z_2 \gets 0$
+\ENDIF
+\end{algorithmic}
+\end{minipage}
+
+The integrator is clamped to $[A, B]$: it stops on a limit as long as $K_I x_i$ pushes it further out, and runs back as soon as $K_I x_i$ turns inward. The output is $y$ clipped to $[A, B]$. While the input pushes outward the output therefore stays on the limit whatever the proportional term does, and a step of the input while it is held passes to the output only through $K_P$, from the limit. This is the behaviour of the alternative PI of Figure E.8, whose state follows the limited output. With $K_P = K_D = 0$ the block is the non-windup integrator of Figure E.5; with $K_I = 0$ there is no integrator to clamp and $x_1$ keeps its initial value.

@@ -30,13 +30,23 @@ Description
 
 \section{HYGOV}\label{model-tor-ieee-hydro:hygov}
 
-Source: IEEE PES-TR1, HYGOV combines the governor of Figure 4-3 with the turbine and water column of Figures 4-10a and 4-15; governor drawn in the IEEE PES report ``Test Systems for Voltage Stability Analysis and Security Assessment'', Figure 6.18.
+Source: IEEE PES-TR1, governor of Figure 4-3 with the turbine and water column of Figures 4-10a and 4-15.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-hygov-light}
 \caption{HYGOV block diagram, drawn from the RAMSES model source.}
 \end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  q is the water flow and h the head at the turbine.
+\item
+  The gate position c has non-windup limits Gmin, Gmax; its velocity is limited to \ensuremath{\pm}VELM.
+\item
+  Po is the gate opening at the operating point. The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-hydro:record}
 
@@ -75,7 +85,7 @@ Model description: download \texttt{tor\_HYGOV.txt}.
 
 \section{HGOV\_MH}\label{model-tor-ieee-hydro:hgov_mh}
 
-Source: IEEE PES-TR1, Figure 4-3, Figures 4-10b and 4-15. Mechanical-hydraulic governor, permanent droop Rp and temporary droop Rt*s*Tr/(1+s*Tr) on the gate. The turbine is the nonlinear inelastic water column of Figure 4-10b (beta = 0 gives Figure 4-10a), with the gate entering through the curve of Figure 4-15 between the gate and the effective gate, five points in increasing order extended linearly beyond the first and the last; points on the line gv = g leave the curve out. The curve accounts for the no-load flow and the turbine gain, so PES-TR1 leaves qnl and At out when it is used (qnl = 0, At = 1). The damping Dt multiplies the speed deviation by the gate, as in Figure 4-15. The backlash db2 is followed by a servo lag Tbl so that it can be computed; db2 = 0 leaves it out. Speed deviations are per unit of the nominal speed, and every per unit value is on the base of the machine.
+Source: IEEE PES-TR1, Figure 4-3, Figures 4-10b and 4-15.
 
 \begin{figure}[htbp]
 \centering
@@ -83,11 +93,39 @@ Source: IEEE PES-TR1, Figure 4-3, Figures 4-10b and 4-15. Mechanical-hydraulic g
 \caption{HGOV\_MH block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+Mechanical-hydraulic governor: permanent droop \texttt{Rp} and temporary droop \texttt{Rt}\ensuremath{\cdot}s\texttt{Tr}/(1 + s\texttt{Tr}) on the gate.
+
+\begin{itemize}
+\tightlist
+\item
+  Turbine: nonlinear inelastic water column; \texttt{beta} = 0 drops the nonlinearity.
+\item
+  The gate curve includes the no-load flow and the turbine gain, so set \texttt{qnl} = 0 and \texttt{At} = 1 when you use it.
+\item
+  The damping \texttt{Dt} multiplies the speed deviation by the gate.
+\item
+  \texttt{db2} = 0 removes the backlash; the servo lag \texttt{Tbl} follows it.
+\item
+  q is the water flow and h the head at the turbine.
+\item
+  The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.
+\item
+  The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.
+\item
+  Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\item
+  Speed deviations are per unit of nominal speed; every other per unit value is on the machine base.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-hydro:record-1}
 
 \begin{Verbatim}
-TOR HGOV_MH db1 Rp Rt Tr Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At qnl Dt beta g1 gv1 g2 gv2 g3
-            gv3 g4 gv4 g5 gv5
+TOR HGOV_MH db1 Rp Rt Tr Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At qnl Dt beta
+            g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-tor-ieee-hydro:parameters-1}
@@ -149,7 +187,7 @@ Model description: download \texttt{tor\_HGOV\_MH.txt}.
 
 \section{HGOV\_PID}\label{model-tor-ieee-hydro:hgov_pid}
 
-Source: IEEE PES-TR1, Figure 4-4, Figures 4-10b and 4-15. PID governor with the permanent droop on the electrical power or on the gate command. The integral term has no limits, as drawn. The turbine is the nonlinear inelastic water column of Figure 4-10b (beta = 0 gives Figure 4-10a), with the gate entering through the curve of Figure 4-15 between the gate and the effective gate, five points in increasing order extended linearly beyond the first and the last; points on the line gv = g leave the curve out. The curve accounts for the no-load flow and the turbine gain, so PES-TR1 leaves qnl and At out when it is used (qnl = 0, At = 1). The damping Dt multiplies the speed deviation by the gate, as in Figure 4-15. The backlash db2 is followed by a servo lag Tbl so that it can be computed; db2 = 0 leaves it out. Speed deviations are per unit of the nominal speed, and every per unit value is on the base of the machine.
+Source: IEEE PES-TR1, Figure 4-4, Figures 4-10b and 4-15.
 
 \begin{figure}[htbp]
 \centering
@@ -157,11 +195,39 @@ Source: IEEE PES-TR1, Figure 4-4, Figures 4-10b and 4-15. PID governor with the 
 \caption{HGOV\_PID block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+PID governor, with the permanent droop on the electrical power or on the gate command. The integral term has no limits.
+
+\begin{itemize}
+\tightlist
+\item
+  Turbine: nonlinear inelastic water column; \texttt{beta} = 0 drops the nonlinearity.
+\item
+  The gate curve includes the no-load flow and the turbine gain, so set \texttt{qnl} = 0 and \texttt{At} = 1 when you use it.
+\item
+  The damping \texttt{Dt} multiplies the speed deviation by the gate.
+\item
+  \texttt{db2} = 0 removes the backlash; the servo lag \texttt{Tbl} follows it.
+\item
+  q is the water flow and h the head at the turbine.
+\item
+  The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.
+\item
+  The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.
+\item
+  Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\item
+  Speed deviations are per unit of nominal speed; every other per unit value is on the machine base.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-hydro:record-2}
 
 \begin{Verbatim}
-TOR HGOV_PID db1 Td Tt Fpe Rp Kp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At qnl Dt beta
-             g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
+TOR HGOV_PID db1 Td Tt Fpe Rp Kp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho
+             At qnl Dt beta g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-tor-ieee-hydro:parameters-2}
@@ -228,7 +294,7 @@ Model description: download \texttt{tor\_HGOV\_PID.txt}.
 
 \section{HGOV\_DD}\label{model-tor-ieee-hydro:hgov_dd}
 
-Source: IEEE PES-TR1, Figure 4-5, Figures 4-10b and 4-15. Double-derivative governor. The speed path is 1 + s*Kd/(1+s*Tf) + s**2*Kd/(1+s*Tf)**2, with the one gain Kd on both derivatives as drawn, written as one second-order block; Tf = 0 leaves both derivatives out. The turbine is the nonlinear inelastic water column of Figure 4-10b (beta = 0 gives Figure 4-10a), with the gate entering through the curve of Figure 4-15 between the gate and the effective gate, five points in increasing order extended linearly beyond the first and the last; points on the line gv = g leave the curve out. The curve accounts for the no-load flow and the turbine gain, so PES-TR1 leaves qnl and At out when it is used (qnl = 0, At = 1). The damping Dt multiplies the speed deviation by the gate, as in Figure 4-15. The backlash db2 is followed by a servo lag Tbl so that it can be computed; db2 = 0 leaves it out. Speed deviations are per unit of the nominal speed, and every per unit value is on the base of the machine.
+Source: IEEE PES-TR1, Figure 4-5, Figures 4-10b and 4-15.
 
 \begin{figure}[htbp]
 \centering
@@ -236,11 +302,39 @@ Source: IEEE PES-TR1, Figure 4-5, Figures 4-10b and 4-15. Double-derivative gove
 \caption{HGOV\_DD block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+Double-derivative governor: the speed path is 1 + s\texttt{Kd}/(1 + s\texttt{Tf}) + s\ensuremath{^2}\texttt{Kd}/(1 + s\texttt{Tf})\ensuremath{^2}, the one gain \texttt{Kd} on both derivatives. \texttt{Tf} = 0 removes both derivatives.
+
+\begin{itemize}
+\tightlist
+\item
+  Turbine: nonlinear inelastic water column; \texttt{beta} = 0 drops the nonlinearity.
+\item
+  The gate curve includes the no-load flow and the turbine gain, so set \texttt{qnl} = 0 and \texttt{At} = 1 when you use it.
+\item
+  The damping \texttt{Dt} multiplies the speed deviation by the gate.
+\item
+  \texttt{db2} = 0 removes the backlash; the servo lag \texttt{Tbl} follows it.
+\item
+  q is the water flow and h the head at the turbine.
+\item
+  The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.
+\item
+  The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.
+\item
+  Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\item
+  Speed deviations are per unit of nominal speed; every other per unit value is on the machine base.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-hydro:record-3}
 
 \begin{Verbatim}
-TOR HGOV_DD db1 Td Tt Fpe Rp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At qnl Dt beta g1
-            gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
+TOR HGOV_DD db1 Td Tt Fpe Rp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At
+            qnl Dt beta g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-tor-ieee-hydro:parameters-3}
@@ -306,7 +400,7 @@ Model description: download \texttt{tor\_HGOV\_DD.txt}.
 
 \section{HGOV\_LL}\label{model-tor-ieee-hydro:hgov_ll}
 
-Source: IEEE PES-TR1, Figure 4-6, Figures 4-10b and 4-15. Lead-lag governor, three lead-lag stages on the speed and an integral controller. The turbine is the nonlinear inelastic water column of Figure 4-10b (beta = 0 gives Figure 4-10a), with the gate entering through the curve of Figure 4-15 between the gate and the effective gate, five points in increasing order extended linearly beyond the first and the last; points on the line gv = g leave the curve out. The curve accounts for the no-load flow and the turbine gain, so PES-TR1 leaves qnl and At out when it is used (qnl = 0, At = 1). The damping Dt multiplies the speed deviation by the gate, as in Figure 4-15. The backlash db2 is followed by a servo lag Tbl so that it can be computed; db2 = 0 leaves it out. Speed deviations are per unit of the nominal speed, and every per unit value is on the base of the machine.
+Source: IEEE PES-TR1, Figure 4-6, Figures 4-10b and 4-15.
 
 \begin{figure}[htbp]
 \centering
@@ -314,11 +408,39 @@ Source: IEEE PES-TR1, Figure 4-6, Figures 4-10b and 4-15. Lead-lag governor, thr
 \caption{HGOV\_LL block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+Lead-lag governor: three lead-lag stages on the speed and an integral controller.
+
+\begin{itemize}
+\tightlist
+\item
+  Turbine: nonlinear inelastic water column; \texttt{beta} = 0 drops the nonlinearity.
+\item
+  The gate curve includes the no-load flow and the turbine gain, so set \texttt{qnl} = 0 and \texttt{At} = 1 when you use it.
+\item
+  The damping \texttt{Dt} multiplies the speed deviation by the gate.
+\item
+  \texttt{db2} = 0 removes the backlash; the servo lag \texttt{Tbl} follows it.
+\item
+  q is the water flow and h the head at the turbine.
+\item
+  The gate curve gv(g) has five points and is extended linearly beyond them; on the line gv = g it has no effect.
+\item
+  The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.
+\item
+  Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\item
+  Speed deviations are per unit of nominal speed; every other per unit value is on the machine base.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-hydro:record-4}
 
 \begin{Verbatim}
-TOR HGOV_LL db1 Td T1 T2 T3 T4 T5 T6 Tt Fpe Rp Ki Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho At qnl
-            Dt beta g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
+TOR HGOV_LL db1 Td T1 T2 T3 T4 T5 T6 Tt Fpe Rp Ki Tg Tp VELop VELcl Pmax Pmin
+            db2 Tw Ho At qnl Dt beta g1 gv1 g2 gv2 g3 gv3 g4 gv4 g5 gv5
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-tor-ieee-hydro:parameters-4}
@@ -388,7 +510,7 @@ Model description: download \texttt{tor\_HGOV\_LL.txt}.
 
 \section{HGOV\_PID\_KAPLAN}\label{model-tor-ieee-hydro:hgov_pid_kaplan}
 
-Source: IEEE PES-TR1, Figure 4-4, Figure 4-17. PID governor with the permanent droop on the electrical power or on the gate command, driving the variable pitch Kaplan turbine. PES-TR1 draws Figure 4-17 without equations; this model reads it as follows. The gate g gives a flow coefficient qg(g), and the gate command u, sent to the blade controller too, gives a blade setting bs(u) reached through the lag Tblade, b. The effective gate qg*b enters the inelastic water column of Figure 4-10a with no-load flow and turbine gain left out, h = (q/(qg*b))**2, Tw dq/dt = Ho - h. The efficiency is eff(g) - Keff*(bs - b)**2, lowered while the blade lags its setting, and the turbine power is q*h*efficiency - Dt*dw*g. Each curve has five points in increasing order and is extended linearly beyond the first and the last; the product qg*bs*eff must increase with the gate, so that the initial gate is defined. The backlash db2 is followed by a servo lag Tbl so that it can be computed; db2 = 0 leaves it out. The integral term has no limits, as drawn in Figure 4-4. Speed deviations are per unit of the nominal speed, and every per unit value is on the base of the machine.
+Source: IEEE PES-TR1, Figure 4-4, Figure 4-17.
 
 \begin{figure}[htbp]
 \centering
@@ -396,12 +518,43 @@ Source: IEEE PES-TR1, Figure 4-4, Figure 4-17. PID governor with the permanent d
 \caption{HGOV\_PID\_KAPLAN block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+PID governor, with the permanent droop on the electrical power or on the gate command, driving a variable-pitch Kaplan turbine. The integral term has no limits.
+
+\begin{itemize}
+\tightlist
+\item
+  The gate g sets a flow coefficient qg(g). The gate command u also sets the blade setting bs(u), which the blade b follows through the lag \texttt{Tblade}.
+\item
+  Water column: inelastic, h = (q/(qg\ensuremath{\cdot}b))\ensuremath{^2}, \texttt{Tw}\ensuremath{\cdot}dq/dt = \texttt{Ho} \ensuremath{-} h.
+\item
+  Turbine power q\ensuremath{\cdot}h\ensuremath{\cdot}(eff(g) \ensuremath{-} \texttt{Keff}\ensuremath{\cdot}(bs \ensuremath{-} b)\ensuremath{^2}) \ensuremath{-} \texttt{Dt}\ensuremath{\cdot}\ensuremath{\Delta}\ensuremath{\omega}\ensuremath{\cdot}g.
+\item
+  qg\ensuremath{\cdot}bs\ensuremath{\cdot}eff must increase with the gate, so that the initial gate is defined.
+\item
+  \texttt{db2} = 0 removes the backlash; the servo lag \texttt{Tbl} follows it.
+\item
+  q is the water flow and h the head at the turbine. qg(g), bs(u) and eff(g) are five-point curves, extended linearly beyond their first and last points.
+\item
+  The efficiency drops by Keff\ensuremath{\cdot}(bs \ensuremath{-} b)\ensuremath{^2} while the blades lag their setting.
+\item
+  Backlash: g holds while its input stays within db2/2 of it, and follows the input at a distance db2/2 when pushed beyond.
+\item
+  The gate position has non-windup limits Pmin, Pmax and its velocity is limited to VELcl, VELop.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\item
+  Speed deviations are per unit of nominal speed; every other per unit value is on the machine base.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-hydro:record-5}
 
 \begin{Verbatim}
-TOR HGOV_PID_KAPLAN db1 Td Tt Fpe Rp Kp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin db2 Tw Ho Dt
-                    Tblade Keff qx1 qy1 qx2 qy2 qx3 qy3 qx4 qy4 qx5 qy5 bx1 by1 bx2 by2 bx3 by3
-                    bx4 by4 bx5 by5 ex1 ey1 ex2 ey2 ex3 ey3 ex4 ey4 ex5 ey5
+TOR HGOV_PID_KAPLAN db1 Td Tt Fpe Rp Kp Ki Kd Tf Tg Tp VELop VELcl Pmax Pmin
+                    db2 Tw Ho Dt Tblade Keff qx1 qy1 qx2 qy2 qx3 qy3 qx4 qy4
+                    qx5 qy5 bx1 by1 bx2 by2 bx3 by3 bx4 by4 bx5 by5 ex1 ey1 ex2
+                    ey2 ex3 ey3 ex4 ey4 ex5 ey5
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-tor-ieee-hydro:parameters-5}

@@ -4,7 +4,19 @@
 
 \chapter{IEEE ST exciters}\label{doc:model-exc-ieee-st}
 
-The static exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+The static exciters of IEEE Std 421.5-2016.
+
+\begin{itemize}
+\tightlist
+\item
+  The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}). Unless a model says otherwise, the stabilizer output enters the voltage error.
+\item
+  In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them.
+\item
+  A lead-lag with a lag time constant below 0.005 s acts as a gain.
+\item
+  The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+\end{itemize}
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2214}}
@@ -42,13 +54,23 @@ Type ST1C potential-source controlled rectifier exciter. Source: IEEE Std 421.5-
 \caption{ST1C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 regulator output (b); OEL\_LOC, UEL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the regulator output (c); SCL\_LOC 1 summation point (a), 2 take-over at the regulator input (b), 3 take-over at the inner-loop output (c). TF = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 voltage error (a), 2 regulator output (b).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC} = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the regulator output (c); \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the regulator input (b), 3 take-over at the inner-loop output (c).
+\item
+  \texttt{TF} = 0 removes the rate feedback.
+\item
+  VLR = KLR\ensuremath{\cdot}max(IFD \ensuremath{-} ILR, 0), the field current limiter.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record}
 
 \begin{Verbatim}
-EXC ST1C RC XC TR KA TA TB TC TB1 TC1 VRMAX VRMIN VAMAX VAMIN VIMAX VIMIN KF TF KC KLR ILR
-         PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+EXC ST1C RC XC TR KA TA TB TC TB1 TC1 VRMAX VRMIN VAMAX VAMIN VIMAX VIMIN KF TF
+         KC KLR ILR PSS_LOC OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters}
@@ -122,13 +144,21 @@ Type ST2C compound-source rectifier exciter. Source: IEEE Std 421.5-2016, Figure
 \caption{ST2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b). Power source VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP. TF = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage regulator input (b).
+\item
+  \texttt{TF} = 0 removes the rate feedback.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC\ensuremath{\cdot}IFD/VE), VBMAX), VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} (KP of angle THETAP).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-1}
 
 \begin{Verbatim}
-EXC ST2C RC XC TR KA TA VRMAX VRMIN KF TF KC KE TE EFDMAX KP KI XL THETAP VBMAX KPR KIR VPIMAX
-         VPIMIN OEL_LOC UEL_LOC SCL_LOC
+EXC ST2C RC XC TR KA TA VRMAX VRMIN KF TF KC KE TE EFDMAX KP KI XL THETAP VBMAX
+         KPR KIR VPIMAX VPIMIN OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-1}
@@ -200,13 +230,22 @@ Type ST3C potential or compound source-controlled rectifier exciter with field v
 \caption{ST3C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b). SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP. KPR = 1, KIR = 0 and VPIMAX, VPIMIN = +-99 remove the PI regulator.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage regulator input (b).
+\item
+  \texttt{KPR} = 1, \texttt{KIR} = 0 and \texttt{VPIMAX}, \texttt{VPIMIN} = \ensuremath{\pm}99 remove the PI regulator.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC\ensuremath{\cdot}IFD/VE), VBMAX). VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-2}
 
 \begin{Verbatim}
-EXC ST3C RC XC TR VIMAX VIMIN KPR KIR VPIMAX VPIMIN TC TB KA VRMAX VRMIN KM TM VMMAX VMMIN KG
-         VGMAX SW1 KC KP KI XL THETAP VBMAX OEL_LOC UEL_LOC SCL_LOC
+EXC ST3C RC XC TR VIMAX VIMIN KPR KIR VPIMAX VPIMIN TC TB KA VRMAX VRMIN KM TM
+         VMMAX VMMIN KG VGMAX SW1 KC KP KI XL THETAP VBMAX OEL_LOC UEL_LOC
+         SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-2}
@@ -294,13 +333,23 @@ Type ST4C potential, compound, or independent source-controlled rectifier static
 \caption{ST4C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 summation point before the take-over UEL (a), 2 summation point after it (b); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b), 3 take-over at the inner loop output (c). SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 summation point before the take-over UEL (a), 2 after it (b).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage regulator input (b), 3 take-over at the inner loop output (c).
+\item
+  VG = min(KG\ensuremath{\cdot}EFD / (1 + sTG), VGMAX), the field voltage feedback.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC\ensuremath{\cdot}IFD/VE), VBMAX). VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-3}
 
 \begin{Verbatim}
-EXC ST4C RC XC TR KPR KIR TA VRMAX VRMIN KPM KIM VMMAX VMMIN VAMAX VAMIN KG TG VGMAX SW1 KC KP
-         KI XL THETAP VBMAX PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+EXC ST4C RC XC TR KPR KIR TA VRMAX VRMIN KPM KIM VMMAX VMMIN VAMAX VAMIN KG TG
+         VGMAX SW1 KC KP KI XL THETAP VBMAX PSS_LOC OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-3}
@@ -382,13 +431,23 @@ Type ST5C static potential source excitation system. Source: IEEE Std 421.5-2016
 \caption{ST5C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The stabilizer output enters after the take-over limits. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). The first lead-lag of each path is limited to {[}VRMIN/KR, VRMAX/KR{]}.
+The stabilizer output enters after the take-over limits.
+
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage regulator input (b).
+\item
+  Limiter paths: while the UEL acts at (b) its own lead-lags replace those of the AVR, and likewise for the OEL.
+\item
+  The first lead-lag of each path is limited to {[}\texttt{VRMIN}/\texttt{KR}, \texttt{VRMAX}/\texttt{KR}{]}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-4}
 
 \begin{Verbatim}
-EXC ST5C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2 VRMAX VRMIN KC T1
-         OEL_LOC UEL_LOC SCL_LOC
+EXC ST5C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2
+         VRMAX VRMIN KC T1 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-4}
@@ -458,13 +517,25 @@ Type ST6C static potential and compound source excitation system with field curr
 \caption{ST6C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The stabilizer output enters at the input of the PI voltage regulator. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point at the voltage error (a), 2 take-over at the voltage regulator input (b), 3 summation point at the PI regulator input (c), 4 take-over at the inner loop output (d). The field current limiter output VFCL = max(KLR.(KCI.ILR - IFD), VRMIN) is the upper limit of the PI regulator when below VAMAX, and enters the LV gate at the bridge input. SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+The stabilizer output enters at the input of the PI voltage regulator.
+
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point at the voltage error (a), 2 take-over at the voltage regulator input (b), 3 summation point at the PI regulator input (c), 4 take-over at the inner loop output (d).
+\item
+  The field current limiter output VFCL caps the PI regulator when it is below \texttt{VAMAX}, and also enters the LV gate before the bridge.
+\item
+  VG = KG\ensuremath{\cdot}EFD / (1 + sTG). VFCL = max(KLR\ensuremath{\cdot}(KCI\ensuremath{\cdot}ILR \ensuremath{-} IFD), VRMIN), the field current limiter.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC\ensuremath{\cdot}IFD/VE), VBMAX). VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-5}
 
 \begin{Verbatim}
-EXC ST6C RC XC TR KPA KIA KFF KM KG TG VAMAX VAMIN VRMAX VRMIN VMMAX VMMIN TA KLR KCI ILR SW1
-         KC KP KI XL THETAP VBMAX OEL_LOC UEL_LOC SCL_LOC
+EXC ST6C RC XC TR KPA KIA KFF KM KG TG VAMAX VAMIN VRMAX VRMIN VMMAX VMMIN TA
+         KLR KCI ILR SW1 KC KP KI XL THETAP VBMAX OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-5}
@@ -536,13 +607,27 @@ Type ST7C static potential source excitation system. Source: IEEE Std 421.5-2016
 \caption{ST7C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The stabilizer output enters at the voltage regulator input. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point at the voltage reference (a), 2 take-over at the voltage reference (b), 3 take-over at the voltage regulator output (c). The limited voltage reference VFB is the observable VFB. The field voltage feedback FB = KIA/(1+sTIA).EFD is subtracted from the lead-lag output and sets the limits of the gates after KPA: VT.VRMIN - KH.FB for the HV gate and VT.VRMAX - KL.FB for the LV gate.
+The stabilizer output enters at the voltage regulator input.
+
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point at the voltage reference (a), 2 take-over at the voltage reference (b), 3 take-over at the voltage regulator output (c).
+\item
+  The limited voltage reference is available as the observable \texttt{VFB}.
+\item
+  The field voltage feedback FB is subtracted after the lead-lag and also moves the limits of the two gates after \texttt{KPA}.
+\item
+  VCF = VC\ensuremath{\cdot}(1 + sTG) / (1 + sTF), the measured voltage VC after load compensation and 1 / (1 + sTR).
+\item
+  FB = KIA\ensuremath{\cdot}EFD / (1 + sTIA), the field voltage feedback.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-6}
 
 \begin{Verbatim}
-EXC ST7C RC XC TR TG TF VMAX VMIN KPA TB TC TA VRMAX VRMIN KL KH KIA TIA OEL_LOC UEL_LOC
-         SCL_LOC
+EXC ST7C RC XC TR TG TF VMAX VMIN KPA TB TC TA VRMAX VRMIN KL KH KIA TIA
+         OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-6}
@@ -609,13 +694,28 @@ Type ST8C static potential-compound source excitation system. Source: IEEE Std 4
 \caption{ST8C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The stabilizer output enters at the voltage error. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the field current regulator input (b). EFD = VR.VB1 + VB2. SW1 1 is position A, VE = \textbar KP.VT + j(KI1 + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, VE = KP. VB1 = VE.FEX(KC1.IFD/VE) not above VB1MAX. VB2 = VI.FEX(KC2.IFD/VI) not above VB2MAX, with VI = \textbar KI2.IT\textbar{} not below 0.001; KI2 = KC2 = VB2MAX = 0 removes it.
+The stabilizer output enters the voltage error.
+
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the field current regulator input (b).
+\item
+  EFD = VR\ensuremath{\cdot}VB1 + VB2. \texttt{KI2} = \texttt{KC2} = \texttt{VB2MAX} = 0 removes the second source VB2.
+\item
+  IFDF = KF\ensuremath{\cdot}IFD / (1 + sTF), the field current feedback.
+\item
+  VB1 = min(VE\ensuremath{\cdot}FEX(KC1\ensuremath{\cdot}IFD/VE), VB1MAX). VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\item
+  VB2 = min(VI\ensuremath{\cdot}FEX(KC2\ensuremath{\cdot}IFD/VI), VB2MAX), VI = \textbar KI2\ensuremath{\cdot}IT\textbar{} not below 0.001.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-7}
 
 \begin{Verbatim}
-EXC ST8C RC XC TR KPR KIR VPIMAX VPIMIN KPA KIA VAMAX VAMIN KA TA VRMAX VRMIN KF TF SW1 KC1 KP
-         KI1 XL THETAP VB1MAX KC2 KI2 VB2MAX OEL_LOC UEL_LOC SCL_LOC
+EXC ST8C RC XC TR KPR KIR VPIMAX VPIMIN KPA KIA VAMAX VAMIN KA TA VRMAX VRMIN
+         KF TF SW1 KC1 KP KI1 XL THETAP VB1MAX KC2 KI2 VB2MAX OEL_LOC UEL_LOC
+         SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-7}
@@ -688,13 +788,27 @@ Type ST9C static potential-compound source excitation system. Source: IEEE Std 4
 \caption{ST9C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The stabilizer output enters at the voltage error. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point at the voltage error (a), 2 take-over (b). The differential stage sTCD/(1+sTBD).VC acts through a dead band of +-ZA. The voltage regulator output is VHV + Z, with VHV the output of the HV gate after the gain KA and Z the state of the integral path, which follows the output of the LV gate with time constant TA, or TAUEL while the UEL acts at the HV gate: the weight W = KU.(VHV - KA.VERR), limited to {[}0, 1{]}, selects 1/TAUEL against 1/TA. SW1 1 is position A, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, VE = KP.
+The stabilizer output enters the voltage error.
+
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point at the voltage error (a), 2 take-over (b).
+\item
+  The regulator output is \texttt{KA} times the HV gate output plus Z; \texttt{KU} sets how sharply Z switches between \texttt{TA} and \texttt{TAUEL}.
+\item
+  VD = VC\ensuremath{\cdot}sTCD / (1 + sTBD), the differential stage; only its part outside the dead band \ensuremath{\pm}ZA reaches the voltage error.
+\item
+  Z follows the LV gate output with time constant TA, or TAUEL while the UEL acts at the HV gate.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC\ensuremath{\cdot}IFD/VE), VBMAX). VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-8}
 
 \begin{Verbatim}
-EXC ST9C RC XC TR TCD TBD ZA KA KU TA TAUEL VRMIN VRMAX KAS TAS KP THETAP KI XL SW1 KC VBMAX
-         OEL_LOC UEL_LOC SCL_LOC
+EXC ST9C RC XC TR TCD TBD ZA KA KU TA TAUEL VRMIN VRMAX KAS TAS KP THETAP KI XL
+         SW1 KC VBMAX OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-8}
@@ -761,13 +875,26 @@ Type ST10C static potential-compound source excitation system. Source: IEEE Std 
 \caption{ST10C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 output of the AVR (c); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). With the stabilizer at (b), it enters the voltage error while no limiter is active and the stabilizer path at (c) while one is (SWLIM logic). The second lead-lag of each path is limited to +-(VRMAX-VRMIN).TB1/(KR.TC1), with TUB1, TUC1 or TOB1, TOC1 in the limiter paths and VRSMAX-VRSMIN in the stabilizer path; TC1, TUC1 and TOC1 are not zero. SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 stabilizer path at the AVR output (c).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
+\item
+  Limiter paths: while the UEL acts at (b) its own path replaces the AVR path, and likewise for the OEL. With \texttt{PSS\_LOC} = 2 the stabilizer enters the voltage error while no limiter acts, and the stabilizer path (c) while one does.
+\item
+  The second lead-lag of each path is limited to \ensuremath{\pm}(\texttt{VRMAX} \ensuremath{-} \texttt{VRMIN})\ensuremath{\cdot}\texttt{TB1}/(\texttt{KR}\ensuremath{\cdot}\texttt{TC1}), with the UEL and OEL time constants in their paths and \texttt{VRSMAX} \ensuremath{-} \texttt{VRSMIN} in the stabilizer path. \texttt{TC1}, \texttt{TUC1} and \texttt{TOC1} must not be zero.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC\ensuremath{\cdot}IFD/VE), VBMAX). VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-st:record-9}
 
 \begin{Verbatim}
-EXC ST10C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2 VRSMAX VRSMIN
-          VRMAX VRMIN KC T1 SW1 KP KI XL THETAP VBMAX PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+EXC ST10C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2
+          VRSMAX VRSMIN VRMAX VRMIN KC T1 SW1 KP KI XL THETAP VBMAX PSS_LOC
+          OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-9}

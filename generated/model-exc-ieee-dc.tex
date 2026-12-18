@@ -4,7 +4,19 @@
 
 \chapter{IEEE DC exciters}\label{doc:model-exc-ieee-dc}
 
-The dc commutator exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+The dc commutator exciters of IEEE Std 421.5-2016.
+
+\begin{itemize}
+\tightlist
+\item
+  The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}). Unless a model says otherwise, the stabilizer output enters the voltage error.
+\item
+  In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them.
+\item
+  A lead-lag with a lag time constant below 0.005 s acts as a gain.
+\item
+  The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+\end{itemize}
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2530}}
@@ -36,13 +48,21 @@ Type DC1C dc commutator exciter. Source: IEEE Std 421.5-2016, Figure 4.
 \caption{DC1C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). KE = 0 is replaced by the value that makes the regulator output zero in the initial operating point, a self-excited field with its rheostat trimmed. TF = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  \texttt{KE} = 0 stands for a self-excited field with its rheostat trimmed: RAMSES replaces it with the value that makes the regulator output zero at the initial operating point.
+\item
+  \texttt{TF} = 0 removes the rate feedback.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-dc:record}
 
 \begin{Verbatim}
-EXC DC1C RC XC TR KA TA TB TC KF TF VRMAX VRMIN KE TE EFDMIN EFD1 SEEFD1 EFD2 SEEFD2 OEL_LOC
-         UEL_LOC SCL_LOC
+EXC DC1C RC XC TR KA TA TB TC KF TF VRMAX VRMIN KE TE EFDMIN EFD1 SEEFD1 EFD2
+         SEEFD2 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-dc:parameters}
@@ -110,13 +130,23 @@ Type DC2C dc commutator exciter with bus-fed regulator. Source: IEEE Std 421.5-2
 \caption{DC2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). The regulator output limits are proportional to the terminal voltage, VT.VRMAX and VT.VRMIN. KE = 0 is replaced by the value that makes the regulator output zero in the initial operating point, a self-excited field with its rheostat trimmed. TF = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  The regulator output limits scale with the terminal voltage: VT\ensuremath{\cdot}\texttt{VRMAX}, VT\ensuremath{\cdot}\texttt{VRMIN}.
+\item
+  \texttt{KE} = 0 stands for a self-excited field with its rheostat trimmed: RAMSES replaces it with the value that makes the regulator output zero at the initial operating point.
+\item
+  \texttt{TF} = 0 removes the rate feedback.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-dc:record-1}
 
 \begin{Verbatim}
-EXC DC2C RC XC TR KA TA TB TC KF TF VRMAX VRMIN KE TE EFDMIN EFD1 SEEFD1 EFD2 SEEFD2 OEL_LOC
-         UEL_LOC SCL_LOC
+EXC DC2C RC XC TR KA TA TB TC KF TF VRMAX VRMIN KE TE EFDMIN EFD1 SEEFD1 EFD2
+         SEEFD2 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-dc:parameters-1}
@@ -184,7 +214,13 @@ Type DC3A dc commutator exciter with non-continuously acting regulators. Source:
 \caption{DC3A block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The model has no stabilizer and no limiter inputs. Exciter input VR = VRMAX when VERR \textgreater{} KV, VRH when \textbar VERR\textbar{} \textless{} KV, VRMIN when VERR \textless{} -KV, where VRH is the rheostat setting. KE = 0 is replaced by the value that makes the exciter input zero in the initial operating point, a self-excited field with its rheostat trimmed.
+The model has no stabilizer or limiter inputs. The regulator is a rheostat with three positions: the exciter input is \texttt{VRMAX} when the voltage error exceeds \texttt{KV}, \texttt{VRMIN} when it is below \ensuremath{-}\texttt{KV}, and the rheostat setting VRH in between.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{KE} = 0 stands for a self-excited field with its rheostat trimmed: RAMSES replaces it with the value that makes the regulator output zero at the initial operating point.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-dc:record-2}
 
@@ -248,13 +284,27 @@ Type DC4C dc commutator exciter with PID style regulator. Source: IEEE Std 421.5
 \caption{DC4C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP. The rectifier regulation of the power source takes IN1 = KC1.VFE/VE. KE = 0 is replaced by the value that makes the regulator output zero in the initial operating point, a self-excited field with its rheostat trimmed. TDR = 0 removes the derivative channel of the PID controller and TF = 0 the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  \texttt{KE} = 0 stands for a self-excited field with its rheostat trimmed: RAMSES replaces it with the value that makes the regulator output zero at the initial operating point.
+\item
+  \texttt{TDR} = 0 removes the derivative channel of the PID and \texttt{TF} = 0 the rate feedback.
+\item
+  VB = min(VE\ensuremath{\cdot}FEX(KC1\ensuremath{\cdot}VFE/VE), VBMAX), the power source after its rectifier regulation.
+\item
+  VE = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE = KP with SW1 = 2.
+\item
+  PID: KPR + KIR/s + s\ensuremath{\cdot}KDR / (1 + s\ensuremath{\cdot}TDR), its output held within the limits shown.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-dc:record-3}
 
 \begin{Verbatim}
-EXC DC4C RC XC TR KPR KIR KDR TDR VRMAX VRMIN KA TA KP THETAP KI XL KC1 VBMAX SW1 KF TF KE TE
-         EFDMIN EFD1 SEEFD1 EFD2 SEEFD2 OEL_LOC UEL_LOC SCL_LOC
+EXC DC4C RC XC TR KPR KIR KDR TDR VRMAX VRMIN KA TA KP THETAP KI XL KC1 VBMAX
+         SW1 KF TF KE TE EFDMIN EFD1 SEEFD1 EFD2 SEEFD2 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-dc:parameters-3}

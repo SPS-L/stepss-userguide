@@ -4,7 +4,15 @@
 
 \chapter{Stabilizers and limiters}\label{doc:model-exc-pss}
 
-The power system stabilizers, overexcitation limiters, underexcitation limiters and stator current limiters of IEEE Std 421.5-2016. Each is a model of its own, entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} or \texttt{SCL} slot of a \texttt{SYNC\_MACH} record; the exciter decides where its output enters, through its location selectors (see \hyperref[doc:model-exc]{Exciter Models}). The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+The power system stabilizers, overexcitation limiters, underexcitation limiters and stator current limiters of IEEE Std 421.5-2016.
+
+\begin{itemize}
+\tightlist
+\item
+  Each is a model of its own, entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} or \texttt{SCL} slot of a \texttt{SYNC\_MACH} record; the exciter decides where its output enters, through its location selectors (see \hyperref[doc:model-exc]{Exciter Models}).
+\item
+  The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+\end{itemize}
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2797}}
@@ -46,7 +54,7 @@ Type PSS1A single-input power system stabilizer. Source: IEEE Std 421.5-2016, Fi
 \caption{PSS1A block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signals, chosen by IC: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine MVA rating), any other value = no signal. A washout with T5 = 0 is bypassed.
+Input chosen by \texttt{IC}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal. \texttt{T5} = 0 bypasses the washout.
 
 \subsection{Record}\label{model-exc-pss:record}
 
@@ -93,13 +101,24 @@ Type PSS2C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \caption{PSS2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine MVA rating), any other value = no signal. Ramp-tracking filter {[}(1+sT8)/(1+sT9)\textsuperscript{M{]}}N with M from 1 to 5 and N from 0 to 4. A washout with TW1, TW2, TW3 or TW4 = 0 is bypassed. PSS output logic: the output is switched on above PPSSon and off below PPSSoff; PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff \textless{} PPSSon.
+Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+
+\begin{itemize}
+\tightlist
+\item
+  Ramp-tracking filter {[}(1 + sT8)/(1 + sT9)\^{}M{]}\^{}N, \texttt{M} from 1 to 5, \texttt{N} from 0 to 4 (\texttt{N} = 0 bypasses it).
+\item
+  A washout time constant of 0 (\texttt{TW1} to \texttt{TW4}) bypasses that washout.
+\item
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-1}
 
 \begin{Verbatim}
-PSS PSS2C IC1 VSI1max VSI1min TW1 TW2 T6 IC2 VSI2max VSI2min TW3 TW4 T7 KS2 KS3 T8 T9 M N KS1
-          T1 T2 T3 T4 T10 T11 T12 T13 VSTmax VSTmin PPSSon PPSSoff
+PSS PSS2C IC1 VSI1max VSI1min TW1 TW2 T6 IC2 VSI2max VSI2min TW3 TW4 T7 KS2 KS3
+          T8 T9 M N KS1 T1 T2 T3 T4 T10 T11 T12 T13 VSTmax VSTmin PPSSon
+          PPSSoff
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-1}
@@ -177,13 +196,21 @@ Type PSS3C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \caption{PSS3C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine MVA rating), any other value = no signal. A washout with TW1, TW2 or TW3 = 0 is bypassed. PSS output logic: the output is switched on above PPSSon and off below PPSSoff; PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff \textless{} PPSSon.
+Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+
+\begin{itemize}
+\tightlist
+\item
+  A washout time constant of 0 (\texttt{TW1} to \texttt{TW3}) bypasses that washout.
+\item
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-2}
 
 \begin{Verbatim}
-PSS PSS3C IC1 KS1 T1 TW1 IC2 KS2 T2 TW2 TW3 A1 A2 A3 A4 A5 A6 A7 A8 VSTmax VSTmin PPSSon
-          PPSSoff
+PSS PSS3C IC1 KS1 T1 TW1 IC2 KS2 T2 TW2 TW3 A1 A2 A3 A4 A5 A6 A7 A8 VSTmax
+          VSTmin PPSSon PPSSoff
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-2}
@@ -251,16 +278,25 @@ Type PSS4C multi-band power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \caption{PSS4C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Speed deviation transducers of Figure 34: the very low, low and intermediate bands receive the rotor speed deviation through the digital transducer, the high band the electrical power through 80 s2/(s3+82 s2+161 s+80) and 1/(1+2Hs), with a negative sign. The same two optional notch filters follow each transducer. First block of each branch: (K11 + s T1)/(1 + s T2), and likewise with K17, T7, T8.
+Four bands, each the difference of two branches, act on the rotor speed deviation: the very low, low and intermediate bands through the speed transducer, the high band through the electrical power transducer, with a negative sign. Each transducer is followed by the same two optional notch filters.
+
+\begin{itemize}
+\tightlist
+\item
+  \ensuremath{\Delta}\ensuremath{\omega}: rotor speed deviation (pu); PE: electrical power (pu). The two transducers give \ensuremath{\omega}LI and \ensuremath{\omega}H.
+\item
+  Each notch filter is (s\ensuremath{^2} + WN\ensuremath{^2}) / (s\ensuremath{^2} + BW\ensuremath{\cdot}s + WN\ensuremath{^2}), WN and BW in rad/s; WN = 0 removes it.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-3}
 
 \begin{Verbatim}
-PSS PSS4C H WN1 BW1 WN2 BW2 KVL1 KVL11 TVL1 TVL2 TVL3 TVL4 TVL5 TVL6 KVL2 KVL17 TVL7 TVL8 TVL9
-          TVL10 TVL11 TVL12 KVL VVLmax VVLmin KL1 KL11 TL1 TL2 TL3 TL4 TL5 TL6 KL2 KL17 TL7 TL8
-          TL9 TL10 TL11 TL12 KL VLmax VLmin KI1 KI11 TI1 TI2 TI3 TI4 TI5 TI6 KI2 KI17 TI7 TI8
-          TI9 TI10 TI11 TI12 KI VImax VImin KH1 KH11 TH1 TH2 TH3 TH4 TH5 TH6 KH2 KH17 TH7 TH8
-          TH9 TH10 TH11 TH12 KH VHmax VHmin VSTmax VSTmin
+PSS PSS4C H WN1 BW1 WN2 BW2 KVL1 KVL11 TVL1 TVL2 TVL3 TVL4 TVL5 TVL6 KVL2 KVL17
+          TVL7 TVL8 TVL9 TVL10 TVL11 TVL12 KVL VVLmax VVLmin KL1 KL11 TL1 TL2
+          TL3 TL4 TL5 TL6 KL2 KL17 TL7 TL8 TL9 TL10 TL11 TL12 KL VLmax VLmin
+          KI1 KI11 TI1 TI2 TI3 TI4 TI5 TI6 KI2 KI17 TI7 TI8 TI9 TI10 TI11 TI12
+          KI VImax VImin KH1 KH11 TH1 TH2 TH3 TH4 TH5 TH6 KH2 KH17 TH7 TH8 TH9
+          TH10 TH11 TH12 KH VHmax VHmin VSTmax VSTmin
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-3}
@@ -390,13 +426,19 @@ Type PSS5C multi-band power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \caption{PSS5C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Single input, the rotor speed deviation, through the two transducers of the figure and the gain 66. Each band x is the difference of (1+s/(k3 Fx))/(1+s/(k2 Fx)) and (1+s/(k2 Fx))/(1+s/(k1 Fx)), with R = 1.2, k1 = 2 pi/sqrt(R), k2 = 2 pi sqrt(R) and k3 = 2 pi R sqrt(R).
+A single input, the rotor speed deviation, reaches the four bands through the two transducers and the gain 66. Each band is set by its centre frequency and gain only.
+
+\begin{itemize}
+\tightlist
+\item
+  Band with centre frequency F: G1 = (1 + s/(k3\ensuremath{\cdot}F)) / (1 + s/(k2\ensuremath{\cdot}F)), G2 = (1 + s/(k2\ensuremath{\cdot}F)) / (1 + s/(k1\ensuremath{\cdot}F)), k1 = 2pi/\ensuremath{\surd}1.2, k2 = 2pi\ensuremath{\cdot}\ensuremath{\surd}1.2, k3 = 2pi\ensuremath{\cdot}1.2\ensuremath{\cdot}\ensuremath{\surd}1.2.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-4}
 
 \begin{Verbatim}
-PSS PSS5C FVL KVL VVLmax VVLmin FL KL VLmax VLmin FI KI VImax VImin FH KH VHmax VHmin VSTmax
-          VSTmin
+PSS PSS5C FVL KVL VVLmax VVLmin FL KL VLmax VLmin FI KI VImax VImin FH KH VHmax
+          VHmin VSTmax VSTmin
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-4}
@@ -457,13 +499,26 @@ Type PSS6C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \caption{PSS6C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine MVA rating), any other value = no signal. A washout with TD = 0 is bypassed. T4 = 0 removes the derivative path of input 2, whose transfer function s Macc/(1+s T4) is improper there. Phase compensation in canonical form: four integrators 1/(s Ti1), 1/(s Ti2), Ki3/(s Ti3), Ki4/(s Ti4) with unity feedback of their sum. Ki3 and Ki4 are 1 or 0; Ki3 = 0 or Ki4 = 0 makes the state algebraic and zero, and Ki4 = 0 when Ki3 = 0. PSS output logic: the output is switched on above PPSSon and off below PPSSoff; PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff \textless{} PPSSon.
+Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{TD} = 0 bypasses the washout.
+\item
+  \texttt{T4} = 0 removes the derivative path of input 2.
+\item
+  Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) fed back through their sum. \texttt{Ki3}, \texttt{Ki4} = 1 keeps that integrator, 0 removes it; \texttt{Ki4} must be 0 when \texttt{Ki3} is.
+\item
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-5}
 
 \begin{Verbatim}
-PSS PSS6C IC1 VSI1max VSI1min T1 KS1 T3 IC2 VSI2max VSI2min KS2 T2 Macc T4 TD K0 Ti1 K1 Ti2 K2
-          Ti3 K3 Ti4 K4 Ki3 Ki4 KS VSTmax VSTmin PPSSon PPSSoff
+PSS PSS6C IC1 VSI1max VSI1min T1 KS1 T3 IC2 VSI2max VSI2min KS2 T2 Macc T4 TD
+          K0 Ti1 K1 Ti2 K2 Ti3 K3 Ti4 K4 Ki3 Ki4 KS VSTmax VSTmin PPSSon
+          PPSSoff
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-5}
@@ -536,13 +591,26 @@ Type PSS7C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \caption{PSS7C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signals, chosen by IC1 and IC2: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine MVA rating), any other value = no signal. Ramp-tracking filter {[}(1+sT8)/(1+sT9)\textsuperscript{M{]}}N with M from 1 to 5 and N from 0 to 4. A washout with TW1, TW2, TW3 or TW4 = 0 is bypassed. Phase compensation in canonical form: four integrators 1/(s Ti1), 1/(s Ti2), Ki3/(s Ti3), Ki4/(s Ti4) with unity feedback of their sum. Ki3 and Ki4 are 1 or 0; Ki3 = 0 or Ki4 = 0 makes the state algebraic and zero, and Ki4 = 0 when Ki3 = 0. PSS output logic: the output is switched on above PPSSon and off below PPSSoff; PPSSon = PPSSoff = 0 keeps it on at any power, otherwise PPSSoff \textless{} PPSSon.
+Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+
+\begin{itemize}
+\tightlist
+\item
+  Ramp-tracking filter {[}(1 + sT8)/(1 + sT9)\^{}M{]}\^{}N, \texttt{M} from 1 to 5, \texttt{N} from 0 to 4 (\texttt{N} = 0 bypasses it).
+\item
+  A washout time constant of 0 (\texttt{TW1} to \texttt{TW4}) bypasses that washout.
+\item
+  Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) fed back through their sum. \texttt{Ki3}, \texttt{Ki4} = 1 keeps that integrator, 0 removes it; \texttt{Ki4} must be 0 when \texttt{Ki3} is.
+\item
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-6}
 
 \begin{Verbatim}
-PSS PSS7C IC1 VSI1max VSI1min TW1 TW2 T6 IC2 VSI2max VSI2min TW3 TW4 T7 KS2 KS3 T8 T9 M N KS1
-          K0 Ti1 K1 Ti2 K2 Ti3 K3 Ti4 K4 Ki3 Ki4 VSTmax VSTmin PPSSon PPSSoff
+PSS PSS7C IC1 VSI1max VSI1min TW1 TW2 T6 IC2 VSI2max VSI2min TW3 TW4 T7 KS2 KS3
+          T8 T9 M N KS1 K0 Ti1 K1 Ti2 K2 Ti3 K3 Ti4 K4 Ki3 Ki4 VSTmax VSTmin
+          PPSSon PPSSoff
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-6}
@@ -619,14 +687,37 @@ Type OEL2C takeover or summation point overexcitation limiter. Source: IEEE Std 
 \caption{OEL2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signal, chosen by IN: 1 = field current, 2 = field voltage, both in the per unit system RAMSES gives to the exciter. The exciter field current VFE, the third input of Figure 41, is not available to the limiter. A negative input counts as zero in the two inverse-time characteristics K*{[}(Ipu/ITFpu)\^{}c - 1{]}. As a summation point limiter VOELmax1 = 0 and VOELmin1 \textless{} 0; as a takeover limiter VOELmax1 is above the exciter signal it competes with at the LV gate. Footnote (a), activation logic: Ibias = 0 (OEL enabled) once Terr \textless= 0 or once Iact \textgreater{} Iref has lasted Ten (Ten = 0: at once), and Ibias = Ireset (OEL reset) once Iref = Iinst and Iref - Iact \textgreater{} ITHoff have lasted Toff. Footnote (c), timer logic: W = Fixedrd + IERRinv2 while Ipu \textless= ITFpu, and W = Fixedru + IERRinv2 otherwise. The footnote writes the condition the other way round; the clause text and Table H.46 make Fixedrd the cooling-down rate, which with the sample data (Fixedru = 0, Fixedrd = -0.001, VINVmin = 0) is the only way the timer runs down. Footnote (f), ramp rate logic: the rates C (up) and D (down) are KRU and KRD when SW1 = 0 and both IERRinv1 otherwise; Iref ramps up while Terr \textgreater= KZRU*TFCL, down while Terr \textless= 0, within 1e-6, and holds in between. The tolerances of 1e-6 here and in the reset condition make the tests of Terr = 0 and Iref = Iinst, which hold when the timer and the reference rest on a limit, independent of the solver's convergence. The timer starts at Tmin, Iref at Iinst and the OEL reset, which assumes the input below ITFpu at the operating point.
+The limiter lets the field current (or voltage) exceed its continuous rating \texttt{ITFpu} for a time that shortens as the overload grows, then ramps its reference down to the continuous value. Terr is the time left before it acts.
+
+\begin{itemize}
+\tightlist
+\item
+  Input chosen by \texttt{IN}: 1 field current, 2 field voltage, in the exciter's per unit. A negative input counts as zero in the inverse-time terms.
+\item
+  Summation point use: \texttt{VOELmax1} = 0 and \texttt{VOELmin1} \textless{} 0. Take-over use: \texttt{VOELmax1} above the exciter signal it competes with at the LV gate.
+\item
+  \texttt{Fixedrd} \textless{} 0 runs the timer back while the input is below \texttt{ITFpu}. \texttt{Ten} = 0 enables the limiter at once.
+\item
+  Timer logic: the timer integrates W = Fixedrd + IERRinv2 while Ipu \ensuremath{\le} ITFpu and W = Fixedru + IERRinv2 above, less KFB times the timer. Terr = TFCL \ensuremath{-} timer.
+\item
+  IERRinv1 = K1\ensuremath{\cdot}((Ipu/ITFpu)\^{}c1 \ensuremath{-} 1) and IERRinv2 = K2\ensuremath{\cdot}((Ipu/ITFpu)\^{}c2 \ensuremath{-} 1), the latter limited to {[}VINVmin, VINVmax{]}.
+\item
+  Ramp rate logic: Iref rises at KRU (SW1 = 0) or IERRinv1 while Terr \ensuremath{\ge} KZRU\ensuremath{\cdot}TFCL, falls at KRD or IERRinv1 while Terr \ensuremath{\le} 0, and holds in between.
+\item
+  Activation logic: Ibias = 0 (enabled) once Terr \ensuremath{\le} 0 or Iact \textgreater{} Iref has lasted Ten; Ibias = Ireset (reset) once Iref = Iinst and Iref \ensuremath{-} Iact \textgreater{} ITHoff have lasted Toff.
+\item
+  PID: KPoel + KIoel/s + s\ensuremath{\cdot}KDoel / (1 + s\ensuremath{\cdot}TDoel), its output held within the limits shown.
+\item
+  Initial operating point: the input must be below \texttt{ITFpu}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-7}
 
 \begin{Verbatim}
-OEL OEL2C IN TC1oel TB1oel TC2oel TB2oel KPoel KIoel KDoel TDoel VOELmax3 VOELmin3 VOELmax2
-          VOELmin2 VOELmax1 VOELmin1 Ireset Ten Toff ITHoff KSCALE TRoel Kact ITFpu Iinst Ilim
-          TAoel c1 K1 c2 K2 VINVmax VINVmin Fixedru Fixedrd TFCL Tmax Tmin KFB KRD KRU KZRU SW1
+OEL OEL2C IN TC1oel TB1oel TC2oel TB2oel KPoel KIoel KDoel TDoel VOELmax3
+          VOELmin3 VOELmax2 VOELmin2 VOELmax1 VOELmin1 Ireset Ten Toff ITHoff
+          KSCALE TRoel Kact ITFpu Iinst Ilim TAoel c1 K1 c2 K2 VINVmax VINVmin
+          Fixedru Fixedrd TFCL Tmax Tmin KFB KRD KRU KZRU SW1
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-7}
@@ -727,12 +818,23 @@ Type OEL3C summation point overexcitation limiter. Source: IEEE Std 421.5-2016, 
 \caption{OEL3C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Input signal, chosen by IN: 1 = field current, 2 = field voltage, both in the per unit system RAMSES gives to the exciter; KSCALE converts it to per unit of its rated value. K1 = 1 gives a linear characteristic, K1 = 2 a quadratic one. The integrator starts at VOELmax1, which assumes the input below ITFpu at the operating point. The KPOEL path is active while the integrator output is negative.
+\begin{itemize}
+\tightlist
+\item
+  Input chosen by \texttt{IN}: 1 field current, 2 field voltage, in the exciter's per unit; \texttt{KSCALE} converts it to per unit of its rated value.
+\item
+  \texttt{K1} = 1 gives a linear characteristic, \texttt{K1} = 2 a quadratic one.
+\item
+  The \texttt{KPOEL} path acts while the integrator output is negative.
+\item
+  Initial operating point: the input must be below \texttt{ITFpu}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-8}
 
 \begin{Verbatim}
-OEL OEL3C IN KSCALE TF K1 ITFpu KOEL TOEL VOELmax1 VOELmin1 KPOEL VOELmax2 VOELmin2
+OEL OEL3C IN KSCALE TF K1 ITFpu KOEL TOEL VOELmax1 VOELmin1 KPOEL VOELmax2
+          VOELmin2
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-8}
@@ -787,7 +889,13 @@ Type OEL4C summation point overexcitation limiter. Source: IEEE Std 421.5-2016, 
 \caption{OEL4C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Reactive power QT in per unit on the machine MVA rating. The control logic of footnote (a) passes QERR = QREF - QT when it is positive, and when it is negative only after QT has stayed above QREF for Tdelay, the time counter being reset as soon as QT drops below QREF: VERR = max(QERR,0) + TMR*min(QERR,0), TMR being 1 once the delay has elapsed and 0 otherwise. The PI, with limits Vmin and 0, starts at 0, which assumes QT below QREF at the operating point.
+The limiter acts on the reactive power QT (pu on the machine rating). It passes the error \texttt{QREF} \ensuremath{-} QT at once when positive; when negative, only after QT has stayed above \texttt{QREF} for \texttt{Tdelay}, the count restarting whenever QT drops below \texttt{QREF}. The PI output stays within {[}\texttt{Vmin}, 0{]}.
+
+\begin{itemize}
+\tightlist
+\item
+  Initial operating point: QT must be below \texttt{QREF}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-9}
 
@@ -827,12 +935,23 @@ Type UEL1 circular characteristic underexcitation limiter. Source: IEEE Std 421.
 \caption{UEL1 block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-With the terminal voltage phasor on the real axis, the current phasor is IT = (P - jQ)/VT, so \textbar KUC*VT - j*IT\textbar{} = sqrt((KUC*VT - Q/VT)\^{}2 + (P/VT)\^{}2), all in per unit on the machine MVA rating. The stabilizing signal VF of the voltage regulator is not an input of a slot model, so the KUF path of Figure 45 is not represented. The PI starts at VUImin when KUI is not zero, which assumes the operating point inside the limit; with KUI = 0 it is the gain KUL.
+The limit is a circle in the P--Q plane: \textbar{}\texttt{KUC}\ensuremath{\cdot}VT \ensuremath{-} j\ensuremath{\cdot}IT\textbar{} = \ensuremath{\surd}((\texttt{KUC}\ensuremath{\cdot}VT \ensuremath{-} Q/VT)\ensuremath{^2} + (P/VT)\ensuremath{^2}), compared with the radius \texttt{KUR}\ensuremath{\cdot}VT, all in pu on the machine rating. The two sides are capped at \texttt{VUCmax} and \texttt{VURmax}.
+
+\begin{itemize}
+\tightlist
+\item
+  The \texttt{KUF} path of the standard, fed by the voltage regulator's stabilizing signal, is not represented.
+\item
+  IT = (P \ensuremath{-} jQ) / VT, with P and Q in per unit on the machine rating.
+\item
+  Initial operating point: inside the limit. With \texttt{KUI} = 0 the PI reduces to the gain \texttt{KUL}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-10}
 
 \begin{Verbatim}
-UEL UEL1 KUC KUR VURmax VUCmax KUI KUL VUImax VUImin TU1 TU2 TU3 TU4 VUELmax VUELmin
+UEL UEL1 KUC KUR VURmax VUCmax KUI KUL VUImax VUImin TU1 TU2 TU3 TU4 VUELmax
+         VUELmin
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-10}
@@ -876,13 +995,30 @@ Type UEL2C underexcitation limiter. Source: IEEE Std 421.5-2016, Figure 47.
 \caption{UEL2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The limit characteristic Q'(P') passes through the seven points (P0,Q0) to (P6,Q6), given in increasing P and valid at VT = 1 pu (Figures 48 and 49), and is extended linearly beyond the first and the last point. A characteristic of fewer segments places the remaining points on the extension of its last segment. Its initial value QP0 comes from pwlinv, the inverse of a curve given in increasing y, which interpolates Q' in P' with the two sets of points exchanged. The voltage bias logic of footnote (a) is u = max(VTF, min(1, VTF/Vbias)), which is the same for 0 \textless{} Vbias \textless= 1; Vbias = 1 gives u = VTF. SW1 = 0 is position A (fixed gain Kfix), otherwise position B, the gain Kadj of Equation (10) through a lag with limits 0.1 and 1; XQ is the quadrature axis synchronous reactance of the machine (pu), used in position B only but to be given positive in both positions. The stabilizing signal VF of the voltage regulator and the signal VFB of the ST7C exciter are not inputs of a slot model, so the KUF and KFB paths of Figure 47 are not represented. The PI starts at VUImin when KUI is not zero, which assumes the operating point inside the limit; with KUI = 0 it is the gain KUL.
+The limit curve Q'(P') passes through the seven points (\texttt{P0}, \texttt{Q0}) to (\texttt{P6}, \texttt{Q6}), given in increasing P for VT = 1 pu, and continues straight beyond the first and last points. A curve with fewer segments places its spare points on the extension of its last segment.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{Vbias} = 1 makes the voltage bias u equal to VTF.
+\item
+  \texttt{SW1} = 0 uses the fixed gain \texttt{Kfix}; any other value the adaptive gain Kadj, limited to {[}0.1, 1{]}. \texttt{XQ} (quadrature-axis synchronous reactance, pu) is used only for Kadj but must be positive in both cases.
+\item
+  The \texttt{KUF} and \texttt{KFB} paths of the standard are not represented.
+\item
+  u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV).
+\item
+  Kadj = (VT\ensuremath{^2}/XQ + Q) / \textbar VT\ensuremath{^2}/XQ + Q + jP\textbar, through 1/(1 + sTadj) limited to {[}0.1, 1{]}.
+\item
+  Initial operating point: inside the limit. With \texttt{KUI} = 0 the PI reduces to the gain \texttt{KUL}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-11}
 
 \begin{Verbatim}
-UEL UEL2C TUV TUP TUQ Vbias K1 K2 TQref Kfix Tadj SW1 XQ KUI KUL VUImax VUImin TU1 TU2 TU3 TU4
-          VUELmax1 VUELmin1 VUELmax2 VUELmin2 P0 Q0 P1 Q1 P2 Q2 P3 Q3 P4 Q4 P5 Q5 P6 Q6
+UEL UEL2C TUV TUP TUQ Vbias K1 K2 TQref Kfix Tadj SW1 XQ KUI KUL VUImax VUImin
+          TU1 TU2 TU3 TU4 VUELmax1 VUELmin1 VUELmax2 VUELmin2 P0 Q0 P1 Q1 P2 Q2
+          P3 Q3 P4 Q4 P5 Q5 P6 Q6
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-11}
@@ -966,13 +1102,23 @@ Type SCL1C stator current limiter. Source: IEEE Std 421.5-2016, Figure 51.
 \caption{SCL1C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Stator current IT = sqrt(P\textsuperscript{2+Q}2)/VT and reactive current IQ = QT/VT, on the machine MVA rating. SW1 = 0 selects position A (reactive current), any other value position B (reactive power, through the delayed reactive power logic of footnote c). SW2 = 0 selects the fixed delay TDSCL, any other value the inverse-time signal of TINV. The exponent K applies to IQ with its sign kept, sign(IQ)*\textbar IQ\textbar\^{}K. Both integrators start at VSCLmin, which assumes IT below ISCLlim at the operating point. The output feeds the summing point of the exciter; the take-over outputs stay at values that never win their gates.
+\begin{itemize}
+\tightlist
+\item
+  \texttt{SW1} = 0 decides overexcited or underexcited from the reactive current; any other value from the reactive power, with the dead band \texttt{VSCLdb}.
+\item
+  IT = \ensuremath{\surd}(P\ensuremath{^2} + Q\ensuremath{^2}) / VT and IQ = Q/VT; IQ\^{}K keeps the sign of IQ, after 1/(1 + sTQSCL).
+\item
+  Pickup (SW1 \ensuremath{\ne} 0): ISCLerr above zero for TDSCL (SW2 = 0), or the inverse-time signal IT/(1 + sTINV) \ensuremath{-} ISCLlim above zero (SW2 \ensuremath{\ne} 0). VSCL enters the summation point (a) of the exciter.
+\item
+  Initial operating point: IT must be below \texttt{ISCLlim}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-12}
 
 \begin{Verbatim}
-SCL SCL1C ISCLlim TIT K TQSCL IQmin VSCLdb TINV TDSCL SW1 SW2 KPoex KIoex KPuex KIuex VSCLmax
-          VSCLmin
+SCL SCL1C ISCLlim TIT K TQSCL IQmin VSCLdb TINV TDSCL SW1 SW2 KPoex KIoex KPuex
+          KIuex VSCLmax VSCLmin
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-12}
@@ -1047,17 +1193,42 @@ Type SCL2C stator current limiter. Source: IEEE Std 421.5-2016, Figure 52.
 \caption{SCL2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-Active, reactive and total stator currents IP = P/VT, IQ = Q/VT and IT = \textbar P + jQ\textbar/VT, in per unit on the machine MVA rating. Outputs: vscloel (VSCLoel) goes to the low-value gate and vscluel (VSCLuel) to the high-value gate of an exciter with take-over limiters, vsclsum (VSCLsum = VSCLoel + VSCLuel) to the summing point of one with summation point limiters; the exciter model reads the one its location uses, and the limits of each channel are set for that location. The timer, ramp rate and inverse-time logic is that of OEL2C (Figure 41) on IT: W = Fixedrd + IERRinv2 while Ipu \textless= ITFpu and W = Fixedru + IERRinv2 otherwise. Footnote (c) writes the condition the other way round; the clause text and Table H.55 make Fixedrd the cooling-down rate, which with the sample data (Fixedru = 0, Fixedrd = -0.001, VINVmin = 0) is the only way the timer runs down. Footnote (d), ramp rate logic: the rates C (up) and D (down) are KRU and KRD when SW1 = 0 and both IERRinv1 otherwise; I'ref ramps up while Terr \textgreater= KZRU*TSCL, otherwise down while Terr \textless= 0 or VTfilt \textless{} VTreset, and holds in between. Footnote (e), reference logic: Iref = sqrt(I'ref\^{}2 - IPref\^{}2) when KPref \textgreater{} 0 and \textbar I'ref\textbar{} \textgreater{} \textbar IPref\textbar, Iref = I'ref otherwise, with IPref = KPref times the filtered active current of the OEL channel. Footnote (b), OEL activation logic: IOELbias = 0 (enabled) once VTfilt \textgreater{} VTmin and either Terr \textless= 0 or IACToel \textgreater{} IrefOEL has lasted TenOEL; IOELbias = Ireset (reset) once VTfilt \textless{} VTreset, or once I'ref = Iinst and IrefOEL - IACToel \textgreater{} ITHoff have lasted Toff. The footnote tests Iref = Iinst, which never holds when KPref \textgreater{} 0; the integrator output I'ref, resting on its limit Iinst, is tested instead. Footnote (a), UEL activation logic: IUELbias = 0 once Terr \textless= 0 or IACTuel \textgreater{} IrefUEL has lasted TenUEL; IUELbias = Ireset once IrefUEL \textgreater= IinstUEL and IrefUEL - IACTuel \textgreater{} ITHoff have lasted Toff. IrefUEL is IrefOEL limited to IinstUEL (LV gate). A delay of zero means no delay. The tests of Terr = 0 and I'ref = Iinst, which hold when the timer and the reference rest on a limit, use a tolerance of 1e-6 so that they do not depend on the solver's convergence. The timer starts at Tmin, I'ref at Iinst and both channels reset, which assumes IT below ITFpu and the terminal voltage above VTmin at the operating point.
+The limiter has an overexcited (OEL) and an underexcited (UEL) channel acting on the stator current. Its timer, ramp and inverse-time logic are those of OEL2C.
+
+\begin{itemize}
+\tightlist
+\item
+  Set each channel's limits for the location the exciter uses it at.
+\item
+  A delay of 0 means no delay.
+\item
+  IP = P/VT, IQ = Q/VT, IT = \ensuremath{\surd}(P\ensuremath{^2} + Q\ensuremath{^2}) / VT. YO and YU are the filtered reactive currents of each channel.
+\item
+  Timer and ramp rate logic as for OEL2C, with TSCL in place of TFCL; I\ensuremath{'}ref also falls while VTfilt \textless{} VTreset.
+\item
+  Reference logic: Iref = \ensuremath{\surd}(I\ensuremath{'}ref\ensuremath{^2} \ensuremath{-} IPref\ensuremath{^2}) when KPref \textgreater{} 0 and \textbar I\ensuremath{'}ref\textbar{} \textgreater{} \textbar IPref\textbar, Iref = I\ensuremath{'}ref otherwise, with IPref = KPref times the filtered active current of the OEL channel.
+\item
+  IOELbias = 0 (enabled) once VTfilt \textgreater{} VTmin and either Terr \ensuremath{\le} 0 or IACToel \textgreater{} IrefOEL has lasted TenOEL; Ireset once VTfilt \textless{} VTreset, or once I\ensuremath{'}ref = Iinst and IrefOEL \ensuremath{-} IACToel \textgreater{} ITHoff have lasted Toff. IUELbias alike, with TenUEL and IrefUEL = IinstUEL, without the voltage conditions.
+\item
+  VSCLoel goes to the LV gate and VSCLuel to the HV gate of a take-over exciter; their sum goes to the summation point.
+\item
+  PID: KPoel + KIoel/s + s\ensuremath{\cdot}KDoel / (1 + s\ensuremath{\cdot}TDoel), its output held within the limits shown.
+\item
+  The UEL PID is the same with KPuel, KIuel, KDuel and TDuel.
+\item
+  Initial operating point: IT below \texttt{ITFpu} and the terminal voltage above \texttt{VTmin}.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-13}
 
 \begin{Verbatim}
-SCL SCL2C TB1oel TC1oel TB2oel TC2oel KPoel KIoel KDoel TDoel VOELmax3 VOELmin3 VOELmax2
-          VOELmin2 VOELmax1 VOELmin1 TB1uel TC1uel TB2uel TC2uel KPuel KIuel KDuel TDuel
-          VUELmax3 VUELmin3 VUELmax2 VUELmin2 VUELmax1 VUELmin1 Ireset TenOEL TenUEL Toff
-          ITHoff TIQoel KIQoel TIPoel KIPoel TIQuel KIQuel TIPuel KIPuel TITscl ITFpu Iinst
-          IinstUEL Ilim TAoel c1 K1 c2 K2 VINVmax VINVmin Fixedru Fixedrd TSCL Tmax Tmin KFB
-          SW1 KRD KRU KZRU TVTscl VTmin VTreset IQminOEL IQmaxUEL KPref
+SCL SCL2C TB1oel TC1oel TB2oel TC2oel KPoel KIoel KDoel TDoel VOELmax3 VOELmin3
+          VOELmax2 VOELmin2 VOELmax1 VOELmin1 TB1uel TC1uel TB2uel TC2uel KPuel
+          KIuel KDuel TDuel VUELmax3 VUELmin3 VUELmax2 VUELmin2 VUELmax1
+          VUELmin1 Ireset TenOEL TenUEL Toff ITHoff TIQoel KIQoel TIPoel KIPoel
+          TIQuel KIQuel TIPuel KIPuel TITscl ITFpu Iinst IinstUEL Ilim TAoel c1
+          K1 c2 K2 VINVmax VINVmin Fixedru Fixedrd TSCL Tmax Tmin KFB SW1 KRD
+          KRU KZRU TVTscl VTmin VTreset IQminOEL IQmaxUEL KPref
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-pss:parameters-13}

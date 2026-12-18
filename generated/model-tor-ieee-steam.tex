@@ -36,6 +36,14 @@ Source: IEEE PES-TR1, Figure 2-1.
 \caption{TGOV1 block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+\begin{itemize}
+\tightlist
+\item
+  The valve lag 1/(1 + sT1) has non-windup limits.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-steam:record}
 
 \begin{Verbatim}
@@ -81,13 +89,27 @@ Model description: download \texttt{tor\_TGOV1.txt}.
 
 \section{IEEEG1}\label{model-tor-ieee-steam:ieeeg1}
 
-Source: IEEE PES-TR1, Figure 2-3 (lower part); type 2 deadband. The high-pressure (K1, K3, K5, K7) and low-pressure (K2, K4, K6, K8) outputs both drive the shaft of the machine, so the model represents a tandem-compound unit.
+Source: IEEE PES-TR1, Figure 2-3 (lower part).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-ieeeg1-light}
 \caption{IEEEG1 block diagram, drawn from the RAMSES model source.}
 \end{figure}
+
+The high-pressure (\texttt{K1}, \texttt{K3}, \texttt{K5}, \texttt{K7}) and low-pressure (\texttt{K2}, \texttt{K4}, \texttt{K6}, \texttt{K8}) outputs both drive the machine shaft, so the model represents a tandem-compound unit.
+
+\begin{itemize}
+\tightlist
+\item
+  Uo and Uc limit the valve opening and closing rates; the valve position has non-windup limits.
+\item
+  K1, K3, K5, K7 (high pressure) and K2, K4, K6, K8 (low pressure) all act on this shaft.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-steam:record-1}
 
@@ -135,7 +157,7 @@ Model description: download \texttt{tor\_IEEEG1.txt}.
 
 \section{IEEEG1\_LCFB1}\label{model-tor-ieee-steam:ieeeg1_lcfb1}
 
-Source: IEEE PES-TR1, Figure 2-3 (lower part); type 2 deadband. The high-pressure (K1, K3, K5, K7) and low-pressure (K2, K4, K6, K8) outputs both drive the shaft of the machine, so the model represents a tandem-compound unit. The outer-loop MW controller LCFB1 of the upper part of Figure 2-3 shifts the load reference. Its deadband is of type 2 and is followed by the error limit emax; its integrator is limited to +-Irmax without windup and so is its output.
+Source: IEEE PES-TR1, Figure 2-3 (lower part).
 
 \begin{figure}[htbp]
 \centering
@@ -143,11 +165,29 @@ Source: IEEE PES-TR1, Figure 2-3 (lower part); type 2 deadband. The high-pressur
 \caption{IEEEG1\_LCFB1 block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+IEEEG1 with the outer-loop MW controller LCFB1, which shifts the load reference. The high-pressure (\texttt{K1}, \texttt{K3}, \texttt{K5}, \texttt{K7}) and low-pressure (\texttt{K2}, \texttt{K4}, \texttt{K6}, \texttt{K8}) outputs both drive the machine shaft.
+
+\begin{itemize}
+\tightlist
+\item
+  LCFB1: the deadband is followed by the error limit \texttt{emax}; the output is limited to \ensuremath{\pm}\texttt{Irmax} like the integrator, without windup.
+\item
+  LCFB1: the outer power loop shifts the load reference of the governor; its integrator is limited to \ensuremath{\pm}Irmax.
+\item
+  Uo and Uc limit the valve opening and closing rates; the valve position has non-windup limits.
+\item
+  K1, K3, K5, K7 (high pressure) and K2, K4, K6, K8 (low pressure) all act on this shaft.
+\item
+  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-ieee-steam:record-2}
 
 \begin{Verbatim}
-TOR IEEEG1_LCFB1 K T1 T2 T3 Uo Uc Pmax Pmin T4 K1 K2 T5 K3 K4 T6 K5 K6 T7 K7 K8 db1 db emax fb
-                 Kp Ki Tpelec Irmax
+TOR IEEEG1_LCFB1 K T1 T2 T3 Uo Uc Pmax Pmin T4 K1 K2 T5 K3 K4 T6 K5 K6 T7 K7 K8
+                 db1 db emax fb Kp Ki Tpelec Irmax
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-tor-ieee-steam:parameters-2}
@@ -197,13 +237,21 @@ Model description: download \texttt{tor\_IEEEG1\_LCFB1.txt}.
 
 \section{IEESGO}\label{model-tor-ieee-steam:ieesgo}
 
-Source: IEEE PES-TR1, Figure 2-2. The power limits act on the output of the controller and do not wind up anything, as drawn in the figure.
+Source: IEEE PES-TR1, Figure 2-2.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-ieesgo-light}
 \caption{IEESGO block diagram, drawn from the RAMSES model source.}
 \end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  The power limits act on the controller output only; nothing winds up behind them.
+\item
+  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+\end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-steam:record-3}
 

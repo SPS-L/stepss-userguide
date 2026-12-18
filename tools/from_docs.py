@@ -169,7 +169,7 @@ CODE_MAP = {
     "\u2192": "->", "\u2190": "<-", "\u2194": "<->", "\u21d2": "=>",
     "\u25ba": ">", "\u25c4": "<", "\u279c": "->", "\u2022": "*",
     "\u00b7": "*", "\u00d7": "x", "\u2212": "-", "\u2013": "-", "\u2014": "-",
-    "\u2264": "<=", "\u2265": ">=", "\u00b1": "+/-", "\u222b": "integral",
+    "\u2264": "<=", "\u2265": ">=", "\u2260": "!=", "\u00b3": "^3", "\u2032": "'", "\u221a": "sqrt", "\u00b1": "+/-", "\u222b": "integral",
     "\u2713": "yes", "\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"',
     "\u0391": "Alpha", "\u0392": "Beta", "\u0393": "Gamma", "\u0394": "Delta",
     "\u03a9": "Ohm", "\u03a3": "Sigma", "\u03a6": "Phi", "\u03a8": "Psi",
@@ -185,7 +185,7 @@ TEXT_MAP = {
     "\u00b2": "\\ensuremath{^2}",
     "\u2013": "--", "\u2014": "---", "\u2212": "\\ensuremath{-}", "\u00d7": "\\ensuremath{\\times}",
     "\u00b7": "\\ensuremath{\\cdot}", "\u2192": "\\ensuremath{\\rightarrow}", "\u2190": "\\ensuremath{\\leftarrow}",
-    "\u2194": "\\ensuremath{\\leftrightarrow}", "\u2264": "\\ensuremath{\\le}", "\u2265": "\\ensuremath{\\ge}",
+    "\u2194": "\\ensuremath{\\leftrightarrow}", "\u2264": "\\ensuremath{\\le}", "\u2265": "\\ensuremath{\\ge}", "\u2260": "\\ensuremath{\\ne}", "\u00b3": "\\ensuremath{^3}", "\u2032": "\\ensuremath{'}", "\u221a": "\\ensuremath{\\surd}",
     "\u00b1": "\\ensuremath{\\pm}", "\u222b": "\\ensuremath{\\int}", "\u2713": "yes",
     "\u2019": "'", "\u2018": "`", "\u201c": "``", "\u201d": "''",
     "\u00e9": "\\'e", "\u00e8": "\\`e", "\u00c9": "\\'E", "\u00e0": "\\`a",
@@ -370,6 +370,9 @@ def img_attrs(tag: str) -> dict[str, str]:
 
 def convert_images(text: str, used: set[str]) -> str:
     """Keeps the light half of each light/dark pair; the page has one theme."""
+    # A diagram linked to its full-size SVG on the site is just the figure here.
+    text = re.sub(r'<a href="/images/[^"]*"[^>]*>\s*(<img\s[^>]*?/>)\s*</a>', r"\1", text, flags=re.S)
+    text = re.sub(r"(?m)^(- )?Click a diagram to open it at full size\.\n", "", text)
     tags = list(IMG_RE.finditer(text))
     drop: set[int] = set()
     out = text

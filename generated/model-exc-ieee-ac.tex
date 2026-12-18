@@ -4,7 +4,19 @@
 
 \chapter{IEEE AC exciters}\label{doc:model-exc-ieee-ac}
 
-The alternator-supplied rectifier exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+The alternator-supplied rectifier exciters of IEEE Std 421.5-2016.
+
+\begin{itemize}
+\tightlist
+\item
+  The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}). Unless a model says otherwise, the stabilizer output enters the voltage error.
+\item
+  In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them.
+\item
+  A lead-lag with a lag time constant below 0.005 s acts as a gain.
+\item
+  The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+\end{itemize}
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2071}}
@@ -43,13 +55,21 @@ Type AC1C alternator-rectifier exciter with non-controlled rectifiers and feedba
 \caption{AC1C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). TF = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  \texttt{TF} = 0 removes the rate feedback.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record}
 
 \begin{Verbatim}
-EXC AC1C RC XC TR KA TA TB TC KF TF VAMAX VAMIN EFEMAX EFEMIN KE TE KC KD VEMIN VFEMAX VE1
-         SEVE1 VE2 SEVE2 OEL_LOC UEL_LOC SCL_LOC
+EXC AC1C RC XC TR KA TA TB TC KF TF VAMAX VAMIN EFEMAX EFEMIN KE TE KC KD VEMIN
+         VFEMAX VE1 SEVE1 VE2 SEVE2 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters}
@@ -122,13 +142,21 @@ Type AC2C high initial response alternator-rectifier excitation system with non-
 \caption{AC2C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). TF = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  \texttt{TF} = 0 removes the rate feedback.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-1}
 
 \begin{Verbatim}
-EXC AC2C RC XC TR KA TA TB TC KB KH KF TF KE TE KD KC VAMAX VAMIN EFEMAX EFEMIN VFEMAX VEMIN
-         VE1 SEVE1 VE2 SEVE2 OEL_LOC UEL_LOC SCL_LOC
+EXC AC2C RC XC TR KA TA TB TC KB KH KF TF KE TE KD KC VAMAX VAMIN EFEMAX EFEMIN
+         VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-1}
@@ -203,13 +231,26 @@ Type AC3C alternator-rectifier exciter with alternator field current limiter. So
 \caption{AC3C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). The rate feedback input is KF.EFD up to EFD = EFDN and continues with slope KN above. TF = 0 removes the rate feedback and TDR = 0 the derivative channel of the PID controller.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  \texttt{TF} = 0 removes the rate feedback and \texttt{TDR} = 0 the derivative channel of the PID.
+\item
+  VFB = s\ensuremath{\cdot}VN / (1 + sTF), with VN = KF\ensuremath{\cdot}EFD up to EFD = EFDN and slope KN above.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\item
+  PID: KPR + KIR/s + s\ensuremath{\cdot}KDR / (1 + s\ensuremath{\cdot}TDR), its output held within the limits shown.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-2}
 
 \begin{Verbatim}
-EXC AC3C RC XC TR KPR KIR KDR TDR VPIDMAX VPIDMIN TC TB KA TA VAMAX VAMIN TE TF EFDN VEMIN VE1
-         SEVE1 VE2 SEVE2 KR KC KD KE KF KN VFEMAX OEL_LOC UEL_LOC SCL_LOC
+EXC AC3C RC XC TR KPR KIR KDR TDR VPIDMAX VPIDMIN TC TB KA TA VAMAX VAMIN TE TF
+         EFDN VEMIN VE1 SEVE1 VE2 SEVE2 KR KC KD KE KF KN VFEMAX OEL_LOC
+         UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-2}
@@ -289,12 +330,17 @@ Type AC4C alternator-supplied controlled rectifier exciter. Source: IEEE Std 421
 \caption{AC4C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b).
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-3}
 
 \begin{Verbatim}
-EXC AC4C RC XC TR TB TC TA VIMAX VIMIN VRMAX VRMIN KA KC OEL_LOC UEL_LOC SCL_LOC
+EXC AC4C RC XC TR TB TC TA VIMAX VIMIN VRMAX VRMIN KA KC OEL_LOC UEL_LOC
+         SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-3}
@@ -356,13 +402,23 @@ Type AC5C simplified rotating rectifier excitation system. Source: IEEE Std 421.
 \caption{AC5C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). KC = KD = 0 with the loaded saturation data gives the AC5A response. TF1 = 0 removes the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  \texttt{TF1} = 0 removes the rate feedback.
+\item
+  \texttt{KC} = \texttt{KD} = 0, with the loaded saturation data, reproduces the AC5A response.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-4}
 
 \begin{Verbatim}
-EXC AC5C RC XC TR KA TA VAMAX VAMIN TE KE VE1 SEVE1 VE2 SEVE2 KF TF1 TF2 TF3 KC KD VEMIN VFEMAX
-         OEL_LOC UEL_LOC SCL_LOC
+EXC AC5C RC XC TR KA TA VAMAX VAMIN TE KE VE1 SEVE1 VE2 SEVE2 KF TF1 TF2 TF3 KC
+         KD VEMIN VFEMAX OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-4}
@@ -433,13 +489,23 @@ Type AC6C alternator-rectifier excitation system with non-controlled rectifier a
 \caption{AC6C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). The exciter field voltage limits are proportional to the terminal voltage, VT.EFEMAX and VT.EFEMIN.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over (b).
+\item
+  The exciter field voltage limits scale with the terminal voltage: VT\ensuremath{\cdot}\texttt{EFEMAX}, VT\ensuremath{\cdot}\texttt{EFEMIN}.
+\item
+  VH = KH\ensuremath{\cdot}(VFE \ensuremath{-} VFELIM)\ensuremath{\cdot}(1 + sTJ) / (1 + sTH), limited to {[}0, VHMAX{]}.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-5}
 
 \begin{Verbatim}
-EXC AC6C RC XC TR KA TA TC TB TK KH TE TH TJ KC KD KE VAMAX VAMIN EFEMAX EFEMIN VHMAX VFELIM
-         VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 OEL_LOC UEL_LOC SCL_LOC
+EXC AC6C RC XC TR KA TA TC TB TK KH TE TH TJ KC KD KE VAMAX VAMIN EFEMAX EFEMIN
+         VHMAX VFELIM VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-5}
@@ -516,14 +582,32 @@ Type AC7C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, F
 \caption{AC7C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over UEL (b); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c); OEL\_LOC 4 take-over at the output of the field current regulator (d). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. SW2 1 is position A, regulator supplied from VB; SW2 2 is position B, regulator supplied from the exciter output, KR.EFD. The field current regulator KPA + KIA/s has non-windup limits as in Annex E, Figure E.7. TDR = 0 removes the derivative channel of the PID controller and TF = 0 the rate feedback.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 voltage error (a), 2 after the take-over UEL (b).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c); \texttt{OEL\_LOC} = 4 take-over at the output of the field current regulator (d).
+\item
+  \texttt{SW2} = 1: the field current regulator is supplied from VB; \texttt{SW2} = 2: from the exciter output, \texttt{KR}\ensuremath{\cdot}EFD.
+\item
+  \texttt{TDR} = 0 removes the derivative channel of the PID and \texttt{TF} = 0 the rate feedback.
+\item
+  VB = min(VE1\ensuremath{\cdot}FEX1(KC1\ensuremath{\cdot}VFE/VE1), VBMAX), the power source after its rectifier regulation.
+\item
+  VE1 = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\item
+  PID: KPR + KIR/s + s\ensuremath{\cdot}KDR / (1 + s\ensuremath{\cdot}TDR), its output held within the limits shown.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-6}
 
 \begin{Verbatim}
-EXC AC7C RC XC TR KPR KIR KDR TDR VRMAX VRMIN KPA KIA VAMAX VAMIN KP THETAP KI XL KC1 VBMAX SW1
-         SW2 KR KL KF1 KF2 KF3 TF KC KD KE TE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 PSS_LOC OEL_LOC
-         UEL_LOC SCL_LOC
+EXC AC7C RC XC TR KPR KIR KDR TDR VRMAX VRMIN KPA KIA VAMAX VAMIN KP THETAP KI
+         XL KC1 VBMAX SW1 SW2 KR KL KF1 KF2 KF3 TF KC KD KE TE VFEMAX VEMIN VE1
+         SEVE1 VE2 SEVE2 PSS_LOC OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-6}
@@ -618,13 +702,30 @@ Type AC8C alternator-rectifier exciter. Source: IEEE Std 421.5-2016, Figure 16.
 \caption{AC8C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over UEL (b); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. TDR = 0 removes the derivative channel of the PID controller.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 voltage error (a), 2 after the take-over UEL (b).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
+\item
+  \texttt{TDR} = 0 removes the derivative channel of the PID.
+\item
+  VB = min(VE1\ensuremath{\cdot}FEX1(KC1\ensuremath{\cdot}VFE/VE1), VBMAX), the power source after its rectifier regulation.
+\item
+  VE1 = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\item
+  PID: KPR + KIR/s + s\ensuremath{\cdot}KDR / (1 + s\ensuremath{\cdot}TDR), its output held within the limits shown.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-7}
 
 \begin{Verbatim}
-EXC AC8C RC XC TR KPR KIR KDR TDR VPIDMAX VPIDMIN VRMAX VRMIN KA TA KP THETAP KI XL KC1 VBMAX
-         SW1 KC KD KE TE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+EXC AC8C RC XC TR KPR KIR KDR TDR VPIDMAX VPIDMIN VRMAX VRMIN KA TA KP THETAP
+         KI XL KC1 VBMAX SW1 KC KD KE TE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2
+         PSS_LOC OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-7}
@@ -705,14 +806,35 @@ Type AC9C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, F
 \caption{AC9C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the input of the field current regulator (b). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. The compound source VB2 = VI.FEX2(KC2.VFE/VI), VI = \textbar KI2.IT\textbar{} not below 0.001, adds to the power stage output; KI2 = KC2 = 0 and VB2MAX = 0 remove it. Power stage: SCT not 0 is a thyristor bridge, VR = VCT. SCT = 0 is a chopper: VR = VCT while VAVR is at or above VLIM1, VR = 0 between VLIM2 and VLIM1, and VR = -VFW below VLIM2, the free wheel feedback VFW being KFW.VFE limited to {[}VFWMIN, VFWMAX{]}. The PID and PI regulators have non-windup limits as in Annex E, Figure E.9. TDR = 0 removes the derivative channel of the PID controller.
+\begin{itemize}
+\tightlist
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the input of the field current regulator (b).
+\item
+  \texttt{KI2} = \texttt{KC2} = 0 and \texttt{VB2MAX} = 0 remove the compound source VB2.
+\item
+  Power stage: \texttt{SCT} \ensuremath{\ne} 0 is a thyristor bridge. \texttt{SCT} = 0 is a chopper, whose output is VCT while VAVR is at or above \texttt{VLIM1}, zero between \texttt{VLIM2} and \texttt{VLIM1}, and \ensuremath{-}VFW below \texttt{VLIM2}, VFW = \texttt{KFW}\ensuremath{\cdot}VFE within {[}\texttt{VFWMIN}, \texttt{VFWMAX}{]}.
+\item
+  \texttt{TDR} = 0 removes the derivative channel of the PID.
+\item
+  VB1 = min(VE1\ensuremath{\cdot}FEX1(KC1\ensuremath{\cdot}VFE/VE1), VB1MAX), VE1 = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+\item
+  VB2 = min(VI\ensuremath{\cdot}FEX2(KC2\ensuremath{\cdot}VFE/VI), VB2MAX), VI = \textbar KI2\ensuremath{\cdot}IT\textbar{} not below 0.001.
+\item
+  VF = KF\ensuremath{\cdot}VFE / (1 + sTF), the exciter field current feedback.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\item
+  PID: KPR + KIR/s + s\ensuremath{\cdot}KDR / (1 + s\ensuremath{\cdot}TDR), its output held within the limits shown.
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-8}
 
 \begin{Verbatim}
-EXC AC9C RC XC TR KPR KIR KDR TDR VPIDMAX VPIDMIN KPA KIA VAMAX VAMIN KA TA VRMAX VRMIN KF TF
-         KFW VFWMAX VFWMIN SCT VLIM1 VLIM2 KC KD KE TE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 SW1 KC1
-         KP KI XL THETAP VB1MAX KC2 KI2 VB2MAX OEL_LOC UEL_LOC SCL_LOC
+EXC AC9C RC XC TR KPR KIR KDR TDR VPIDMAX VPIDMIN KPA KIA VAMAX VAMIN KA TA
+         VRMAX VRMIN KF TF KFW VFWMAX VFWMIN SCT VLIM1 VLIM2 KC KD KE TE VFEMAX
+         VEMIN VE1 SEVE1 VE2 SEVE2 SW1 KC1 KP KI XL THETAP VB1MAX KC2 KI2
+         VB2MAX OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-8}
@@ -814,15 +936,35 @@ Type AC10C alternator-rectifier excitation system, with the current control subs
 \caption{AC10C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over limits (b), 3 output of the AVR (c); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). With the stabilizer at (b), it enters the voltage error while no limiter is active and the stabilizer path at (c) while one is (SWLIM logic). The second lead-lag of each path is limited to +-(VRMAX-VRMIN).TB1/(KR.TC1), with TUB1, TUC1 or TOB1, TOC1 in the limiter paths and VRSMAX-VRSMIN in the stabilizer path; TC1, TUC1 and TOC1 are not zero. SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. The compound source VB2 = VI.FEX2(KC2.VFE/VI), VI = \textbar KI2.IT\textbar{} not below 0.001, adds to the exciter field voltage; KI2 = KC2 = 0 and VB2MAX = 0 remove it. Current control subsystem: SWEXC 1 is position A, feedback from EFD, 2 position B, from VFE. KCR = 0 gives VRMAX in place of the exciter field current regulator, and KLIM = 0 VRMAX in place of the exciter field current limiter; with KCR = KLIM = 0 the subsystem passes VR1 within {[}VRMIN, VRMAX{]}.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 stabilizer path at the AVR output (c).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
+\item
+  Limiter paths: while the UEL acts at (b) its own path replaces the AVR path, and likewise for the OEL. With \texttt{PSS\_LOC} = 2 the stabilizer enters the voltage error while no limiter acts, and the stabilizer path (c) while one does.
+\item
+  The second lead-lag of each path is limited to \ensuremath{\pm}(\texttt{VRMAX} \ensuremath{-} \texttt{VRMIN})\ensuremath{\cdot}\texttt{TB1}/(\texttt{KR}\ensuremath{\cdot}\texttt{TC1}), with the UEL and OEL time constants in their paths and \texttt{VRSMAX} \ensuremath{-} \texttt{VRSMIN} in the stabilizer path. \texttt{TC1}, \texttt{TUC1} and \texttt{TOC1} must not be zero.
+\item
+  \texttt{KI2} = \texttt{KC2} = 0 and \texttt{VB2MAX} = 0 remove the compound source VB2.
+\item
+  Current control subsystem: \texttt{SWEXC} = 1 feeds back EFD, 2 feeds back VFE. \texttt{KCR} = 0 removes the exciter field current regulator and \texttt{KLIM} = 0 the field current limiter; with both at zero the subsystem passes its input within {[}\texttt{VRMIN}, \texttt{VRMAX}{]}.
+\item
+  VB1 = min(VE1\ensuremath{\cdot}FEX1(KC1\ensuremath{\cdot}VFE/VE1), VB1MAX), VE1 = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+\item
+  VB2 = min(VI\ensuremath{\cdot}FEX2(KC2\ensuremath{\cdot}VFE/VI), VB2MAX), VI = \textbar KI2\ensuremath{\cdot}IT\textbar{} not below 0.001.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-9}
 
 \begin{Verbatim}
-EXC AC10C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2 VRSMAX VRSMIN
-          VRMAX VRMIN SWEXC TEXC KEXC KCR TF1 TF2 KVFE KLIM VFELIM TE KC KD KE VFEMAX VEMIN VE1
-          SEVE1 VE2 SEVE2 SW1 KP KI XL THETAP KC1 VB1MAX KI2 KC2 VB2MAX PSS_LOC OEL_LOC UEL_LOC
-          SCL_LOC
+EXC AC10C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2
+          VRSMAX VRSMIN VRMAX VRMIN SWEXC TEXC KEXC KCR TF1 TF2 KVFE KLIM
+          VFELIM TE KC KD KE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 SW1 KP KI XL
+          THETAP KC1 VB1MAX KI2 KC2 VB2MAX PSS_LOC OEL_LOC UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-9}
@@ -918,14 +1060,33 @@ Type AC11C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, 
 \caption{AC11C block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
-The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over limits (b), 3 output of the AVR (c); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL regulator (SWUEL) and an active OEL the OEL regulator (SWOEL). With the stabilizer at (b), it enters the voltage error while no limiter is active and the stabilizer regulator while one is (SWLIM logic). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. The additive source VB2 = VI.FEX2(KC2.VFE/VI), VI = \textbar KI2.IT\textbar{} + KBOOST not below 0.001, adds to the exciter field voltage while the terminal voltage is below VBOOST (SWBOOST); VBOOST = 0 removes it and VBOOST = 2 adds it permanently.
+\begin{itemize}
+\tightlist
+\item
+  Stabilizer input: \texttt{PSS\_LOC} = 1 voltage error (a), 2 voltage error or stabilizer regulator (b), 3 stabilizer regulator at the AVR output (c).
+\item
+  Limiter inputs: \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC} = 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c).
+\item
+  Limiter paths: while the UEL acts at (b) its own regulator replaces the AVR regulator, and likewise for the OEL. With \texttt{PSS\_LOC} = 2 the stabilizer enters the voltage error while no limiter acts, and the stabilizer regulator (c) while one does.
+\item
+  \texttt{VBOOST} = 0 removes the additive source VB2 and \texttt{VBOOST} = 2 keeps it on.
+\item
+  VB1 = min(VE1\ensuremath{\cdot}FEX1(KC1\ensuremath{\cdot}VFE/VE1), VB1MAX), VE1 = \textbar KP\ensuremath{\cdot}VT + j(KI + KP\ensuremath{\cdot}XL)\ensuremath{\cdot}IT\textbar{} with SW1 = 1 (KP of angle THETAP), VE1 = KP with SW1 = 2.
+\item
+  VB2 = min(VI\ensuremath{\cdot}FEX2(KC2\ensuremath{\cdot}VFE/VI), VB2MAX), VI = \textbar KI2\ensuremath{\cdot}IT\textbar{} + KBOOST not below 0.001, while VT is below VBOOST.
+\item
+  The upper limit of VE is (VFEMAX \ensuremath{-} KD\ensuremath{\cdot}IFD) / (KE + SE(VE)).
+\item
+  PID: (KPA + KPA / (s\ensuremath{\cdot}TIA))\ensuremath{\cdot}(1 + s\ensuremath{\cdot}KB\ensuremath{\cdot}TB / (KB + s\ensuremath{\cdot}TB)), likewise with KPU and TIU for the UEL regulator; PI: KPO + KPO / (s\ensuremath{\cdot}TIO). Each output is held within VRMIN, VRMAX (VRSMIN, VRSMAX on the stabilizer path).
+\end{itemize}
 
 \subsection{Record}\label{model-exc-ieee-ac:record-10}
 
 \begin{Verbatim}
-EXC AC11C RC XC TR KPA TIA KPU TIU KB TB KPO TIO VRSMAX VRSMIN VRMAX VRMIN VAMAX VAMIN TE KC KD
-          KE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 SW1 KP KI XL THETAP KC1 VB1MAX KI2 KC2 VB2MAX
-          KBOOST VBOOST PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+EXC AC11C RC XC TR KPA TIA KPU TIU KB TB KPO TIO VRSMAX VRSMIN VRMAX VRMIN
+          VAMAX VAMIN TE KC KD KE VFEMAX VEMIN VE1 SEVE1 VE2 SEVE2 SW1 KP KI XL
+          THETAP KC1 VB1MAX KI2 KC2 VB2MAX KBOOST VBOOST PSS_LOC OEL_LOC
+          UEL_LOC SCL_LOC
 \end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-ac:parameters-10}

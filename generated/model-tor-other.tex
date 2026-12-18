@@ -26,6 +26,12 @@ Woodward diesel governor DEGOV1 of the commercial program libraries, as drawn in
 \caption{DEGOV1 block diagram, drawn from the RAMSES model source.}
 \end{figure}
 
+\begin{itemize}
+\tightlist
+\item
+  The actuator integrator has non-windup limits TMIN, TMAX. The output is the mechanical torque Tm, and Pm = Tm\ensuremath{\cdot}\ensuremath{\omega}. The dead time is a second-order Pad\'e approximation. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1.
+\end{itemize}
+
 \subsection{Record}\label{model-tor-other:record}
 
 \begin{Verbatim}

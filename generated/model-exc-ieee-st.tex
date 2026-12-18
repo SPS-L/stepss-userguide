@@ -4,7 +4,7 @@
 
 \chapter{IEEE ST and other exciters}\label{doc:model-exc-ieee-st}
 
-The static (ST) exciters of IEEE Std 421.5, the IEEET5 and SEXS models, and the ENTSO-E simplified exciter.
+The static (ST) exciters of IEEE Std 421.5, the EXPIC1 static exciter, the IEEET5 and SEXS models, and the ENTSO-E simplified exciter.
 
 The \texttt{EXC} sub-record these models are entered with, and the table of IEEE model variants, are on the \hyperref[doc:model-exc]{Exciter Models} page.
 
@@ -251,9 +251,9 @@ TOR  CONSTANT
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{ST2A (via EXPIC1)}\label{model-exc-ieee-st:st2a-via-expic1}
+\section{ST2A}\label{model-exc-ieee-st:st2a}
 
-The EXPIC1 model implements a static exciter with an AC rotating bus-fed rectifier and an integrating (PI-type) amplifier path: \(K_A(1 + sT_A)/s\). The output \(V_B\) is proportional to the AC voltage phasor magnitude, creating a bus-fed topology analogous to IEEE Type ST2A. When \(K_P = K_I = 0\), the rectifier gain is unity.
+The ST2A model is a static exciter with a compound (potential and current) source. A first-order amplifier with non-windup limits drives a field integrator whose input is the amplifier output scaled by the rectifier voltage \(V_B\). It has 17 data parameters. \hyperref[model-exc-ieee-st:expic1]{EXPIC1} is a close relative with an integrating amplifier and 18 data parameters, so the two records are not interchangeable.
 
 \begin{figure}[htbp]
 \centering
@@ -263,17 +263,21 @@ The EXPIC1 model implements a static exciter with an AC rotating bus-fed rectifi
 
 \subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-1}
 
-The AC exciter voltage and rectifier:
+The source voltage and the rectifier:
 
-\[V_E = |K_P V_t + jK_I V_t|, \quad V_B = V_E \cdot \left(1 - \frac{K_C I_{fd}}{V_E}\right)^+\]
+\[V_E = \left|K_P \bar V_t + jK_I \bar I_t\right|, \qquad V_B = \text{vrectif}(I_{fd}, V_E, K_C)\]
 
-The integrating amplifier:
+\texttt{vrectif} is the rectifier regulation function documented on \hyperref[ch-libray_blocks]{CODEGEN functions}. When \(K_P = K_I = 0\), \(V_B = 1\).
 
-\[G_{amp}(s) = K_A \cdot \frac{1 + sT_A}{s}\]
+The amplifier, with non-windup limits:
+
+\[V_R(s) = \frac{K_A}{1 + sT_A}\,\Delta V_{lim}, \quad V_{RMIN} \le V_R \le V_{RMAX}\]
 
 The field voltage integrator:
 
-\[\dot{E}_{fd} = \frac{1}{T_E}\left[V_R \cdot V_B - K_E \cdot E_{fd}\right], \quad E_{FDMIN} \le E_{fd} \le E_{FDMAX}\]
+\[T_E\,\dot{E}_{fd} = V_R V_B - K_E E_{fd}, \quad 0 \le E_{fd} \le E_{FDMAX}\]
+
+The amplifier is proportional, so a steady-state error is needed to hold the field voltage. \(V_{REF}\) is initialised to \(V_c + V_{R0}/K_A\) to supply it, where \(V_{R0}\) is the initial amplifier output.
 
 \subsection{Signal Flow}\label{model-exc-ieee-st:signal-flow-1}
 
@@ -283,17 +287,15 @@ The field voltage integrator:
 \item
   \textbf{Voltage measurement} (\texttt{tf1p}): \(V_c\) with \(T_R\)
 \item
-  \textbf{Summation} (\texttt{algeq}): \(\Delta V = V_{REF} - V_c - V_F - \Delta V_{PSS}\)
+  \textbf{Summation} (\texttt{algeq}): \(\Delta V = V_{REF} - V_c - V_F\)
 \item
-  \textbf{UEL gate} (\texttt{max1v1c}): clamped to \(V_{UEL}\)
+  \textbf{UEL gate} (\texttt{max1v1c}): \(\Delta V_{lim} = \max(\Delta V, V_{UEL})\)
 \item
-  \textbf{PI amplifier} (\texttt{pictl}): \(V_A\) with \(K_{gain} = K_A \cdot T_A\) and \(K_A\)
-\item
-  \textbf{Output limiter} (\texttt{lim}): \(V_R \in [V_{RMIN}, V_{RMAX}]\)
+  \textbf{Amplifier} (\texttt{tf1plim}): \(V_R\) with \(K_A\), \(T_A\) and non-windup limits \(V_{RMIN}\), \(V_{RMAX}\)
 \item
   \textbf{Rectifier voltage} (\texttt{algeq}): \(V_E\), \(V_B\)
 \item
-  \textbf{Field integrator} (\texttt{inlim}): \(E_{fd}\) from \(V_R \cdot V_B - K_E \cdot E_{fd}\)
+  \textbf{Field integrator} (\texttt{inlim}): \(E_{fd}\) from \(V_R V_B - K_E E_{fd}\), limited to \([0, E_{FDMAX}]\)
 \item
   \textbf{Derivative feedback} (\texttt{tfder1p}): \(V_F\)
 \end{enumerate}
@@ -314,6 +316,182 @@ Parameter & Description & Unit/Type \\
 \texttt{VUEL} & UEL signal & pu \\
 \texttt{KA} & Amplifier gain & pu \\
 \texttt{TA} & Amplifier time constant & s \\
+\texttt{VRMAX} & Maximum amplifier output & pu \\
+\texttt{VRMIN} & Minimum amplifier output & pu \\
+\texttt{KF} & Rate feedback gain & pu \\
+\texttt{TF} & Rate feedback time constant & s \\
+\texttt{KE} & Exciter self-excitation constant & pu \\
+\texttt{EFDMAX} & Maximum field voltage (the minimum is fixed at 0) & pu \\
+\texttt{TE} & Field integrator time constant & s \\
+\texttt{KP} & Potential source gain on terminal voltage & pu \\
+\texttt{KI} & Current source gain on terminal current & pu \\
+\texttt{KC} & Rectifier commutation factor & pu \\
+\end{longtable}\end{small}
+
+\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-1}
+
+\begin{Verbatim}
+SYNC_MACH  g1  g1
+      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
+      1.  1.  0.  0.
+      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
+      800.
+      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
+      760.
+      # H: Inertia constant (s)
+      3.
+      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
+      0.
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      0.95
+      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
+      XT
+      # Xl: Leakage reactance L_l (pu)
+      0.15
+      # Xd: d-axis synchronous reactance (pu)
+      1.1
+      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
+      0.25
+      # X"d: d-axis subtransient reactance (pu)
+      0.2
+      # Xq: q-axis synchronous reactance (pu)
+      0.7
+      # X'q: q-axis transient reactance (pu)
+      *
+      # X"q: q-axis subtransient reactance (pu)
+      0.2
+      # m: Saturation coefficient (set to 0 to neglect saturation)
+      0.1
+      # n: Saturation exponent (ignored when m = 0)
+      6.0257
+      # Ra: Armature resistance (pu)
+      0.
+      # T'do: d-axis open-circuit transient time constant (s)
+      5.00
+      # T"do: d-axis open-circuit subtransient time constant (s)
+      0.05
+      # T'qo: q-axis open-circuit transient time constant (s)
+      *
+      # T"qo: q-axis open-circuit subtransient time constant (s)
+      0.1
+EXC  ST2A
+      # Kvcomp: weight of the terminal voltage in the measured voltage |Kv V + (Rc+jXc) I|; 1 = terminal voltage
+      1.
+      # Rc: Compensation resistance (pu)
+      0.
+      # Xc: Compensation reactance (pu)
+      0.
+      # TR: Voltage measurement time constant (s)
+      0.02
+      # VUEL: UEL signal, lower bound of the voltage error (pu)
+      -99999
+      # KA: Amplifier gain, KA/(1+sTA) (pu)
+      200.0
+      # TA: Amplifier time constant (s)
+      0.02
+      # VRMAX: Maximum regulator output (pu)
+      99.0
+      # VRMIN: Minimum regulator output (pu)
+      -99.0
+      # KF: Rate feedback gain (pu)
+      0.0
+      # TF: Rate feedback time constant (s)
+      1.0
+      # KE: Exciter self-excitation constant (pu)
+      1.0
+      # EFDMAX: Maximum field voltage; the minimum is 0 (pu)
+      8.0
+      # TE: Field integrator time constant (s)
+      0.5
+      # KP: Potential source gain on terminal voltage (pu)
+      0.0
+      # KI: Current source gain on terminal current (pu)
+      1.0
+      # KC: Rectifier commutation factor (pu)
+      0.0
+TOR  CONSTANT
+;
+\end{Verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{EXPIC1}\label{model-exc-ieee-st:expic1}
+
+The EXPIC1 model is a static exciter with a compound (potential and current) source and an integrating (PI) amplifier, \(K_A(1 + sT_A)/s\). It has the same voltage measurement, rectifier and field integrator as \hyperref[model-exc-ieee-st:st2a]{ST2A}, and differs from it in three places:
+
+\begin{itemize}
+\tightlist
+\item
+  the amplifier is the PI block \(K_A(1 + sT_A)/s\) instead of \(K_A/(1 + sT_A)\), followed by a separate limiter on its output;
+\item
+  the field integrator has a lower limit \texttt{EFDMIN} taken from the data, where ST2A fixes it at 0. This is the 14th data parameter, so every parameter after it sits one place later than in ST2A;
+\item
+  the integrator removes the steady-state error, so \(V_{REF}\) is initialised to \(V_c\) alone.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-expic1-light}
+\caption{EXPIC1 block diagram.}
+\end{figure}
+
+\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-2}
+
+The source voltage and the rectifier:
+
+\[V_E = \left|K_P \bar V_t + jK_I \bar I_t\right|, \qquad V_B = \text{vrectif}(I_{fd}, V_E, K_C)\]
+
+\texttt{vrectif} is the rectifier regulation function documented on \hyperref[ch-libray_blocks]{CODEGEN functions}. When \(K_P = K_I = 0\), \(V_B = 1\).
+
+The integrating amplifier and its output limiter:
+
+\[V_A(s) = K_A \cdot \frac{1 + sT_A}{s}\,\Delta V_{lim}, \qquad V_R = \text{clamp}(V_A, V_{RMIN}, V_{RMAX})\]
+
+The limiter clamps \(V_R\) only: the integral part of \(V_A\) keeps integrating while \(V_R\) sits on a limit.
+
+The field voltage integrator:
+
+\[T_E\,\dot{E}_{fd} = V_R V_B - K_E E_{fd}, \quad E_{FDMIN} \le E_{fd} \le E_{FDMAX}\]
+
+\subsection{Signal Flow}\label{model-exc-ieee-st:signal-flow-2}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Voltage measurement} (\texttt{tf1p}): \(V_c\) with \(T_R\)
+\item
+  \textbf{Summation} (\texttt{algeq}): \(\Delta V = V_{REF} - V_c - V_F\), plus the stabiliser output in the \texttt{\_PSS2B} variants and the MAXEX2 output in \texttt{EXPIC1\_PSS2B\_MAXEX2}
+\item
+  \textbf{UEL gate} (\texttt{max1v1c}): \(\Delta V_{lim} = \max(\Delta V, V_{UEL})\)
+\item
+  \textbf{PI amplifier} (\texttt{pictl}): \(V_A\) with integral gain \(K_A\) and proportional gain \(K_{gain} = K_A T_A\)
+\item
+  \textbf{Output limiter} (\texttt{lim}): \(V_R \in [V_{RMIN}, V_{RMAX}]\)
+\item
+  \textbf{Rectifier voltage} (\texttt{algeq}): \(V_E\), \(V_B\)
+\item
+  \textbf{Field integrator} (\texttt{inlim}): \(E_{fd}\) from \(V_R V_B - K_E E_{fd}\), limited to \([E_{FDMIN}, E_{FDMAX}]\)
+\item
+  \textbf{Derivative feedback} (\texttt{tfder1p}): \(V_F\)
+\end{enumerate}
+
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-2}
+
+\begin{small}\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Parameter & Description & Unit/Type \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{Kvcomp} & Voltage compensation gain & pu \\
+\texttt{Rc} & Line drop resistance & pu \\
+\texttt{Xc} & Line drop reactance & pu \\
+\texttt{TR} & Measurement time constant & s \\
+\texttt{VUEL} & UEL signal & pu \\
+\texttt{KA} & PI amplifier integral gain & 1/s \\
+\texttt{TA} & PI amplifier time constant (proportional gain \(K_A T_A\)) & s \\
 \texttt{VRMAX} & Maximum regulator output & pu \\
 \texttt{VRMIN} & Minimum regulator output & pu \\
 \texttt{KF} & Rate feedback gain & pu \\
@@ -322,26 +500,51 @@ Parameter & Description & Unit/Type \\
 \texttt{EFDMAX} & Maximum field voltage & pu \\
 \texttt{EFDMIN} & Minimum field voltage & pu \\
 \texttt{TE} & Field integrator time constant & s \\
-\texttt{KP} & AC source voltage proportional factor & pu \\
-\texttt{KI} & AC source voltage quadrature factor & pu \\
-\texttt{KC} & Commutation voltage drop factor & pu \\
+\texttt{KP} & Potential source gain on terminal voltage & pu \\
+\texttt{KI} & Current source gain on terminal current & pu \\
+\texttt{KC} & Rectifier commutation factor & pu \\
 \end{longtable}\end{small}
+
+\begin{docsnote}{Differences from other vendors' EXPIC1}
+
+Other simulators ship a model under the name EXPIC1 with a different structure. A typical one has 24 data parameters, \texttt{TR\ KA\ TA\ VR1\ VR2\ TA2\ TA3\ TA4\ VRMAX\ VRMIN\ KF\ TF1\ TF2\ EFMAX\ EFMIN\ KE\ TE\ KP\ KI\ KC\ E1\ SE1\ E2\ SE2}. The RAMSES model differs from it in three ways:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Amplifier.} RAMSES has one PI stage, \texttt{KA} and \texttt{TA}. The other model has further regulator stages (\texttt{VR1}, \texttt{VR2}, \texttt{TA2}, \texttt{TA3}, \texttt{TA4}).
+\item
+  \textbf{Rate feedback.} RAMSES has one lag, \texttt{TF}. The other model has two, \texttt{TF1} and \texttt{TF2}.
+\item
+  \textbf{Exciter saturation.} RAMSES has none. The other model carries the saturation points \texttt{E1\ SE1\ E2\ SE2}.
+\end{itemize}
+
+The RAMSES model description names no reference standard. Its structure is the one given above: the \hyperref[model-exc-ieee-st:st2a]{ST2A} loop with the integrating amplifier \(K_A(1+sT_A)/s\). A parameter set written for another vendor's EXPIC1 does not transfer to this model field by field, and neither does one written for RAMSES ST2A. The same applies to \texttt{EXPIC1\_PSS2B} and \texttt{EXPIC1\_PSS2B\_MAXEX2}, which are built on this model.
+
+\end{docsnote}
 
 \subsection{Variants}\label{model-exc-ieee-st:variants-1}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3886}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6114}}
+@{}}
 \toprule\noalign{}
-Model & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{EXPIC1} & Base bus-fed static exciter \\
-\texttt{EXPIC1\_PSS2B} & Adds PSS2B dual-input stabilizer \\
-\texttt{EXPIC1\_PSS2B\_MAXEX2} & Adds PSS2B + MAXEX2 field current limiter \\
+\texttt{EXPIC1} & Base model \\
+\texttt{EXPIC1\_PSS2B} & Adds the \hyperref[doc:model-exc-pss]{PSS2B} dual-input stabilizer \\
+\texttt{EXPIC1\_PSS2B\_MAXEX2} & Adds PSS2B and the \hyperref[doc:model-exc-pss]{MAXEX2} field current limiter \\
 \end{longtable}\end{small}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-1}
+\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-2}
 
 \begin{Verbatim}
 SYNC_MACH  g1  g1
@@ -440,7 +643,7 @@ The IEEET5 (also referenced as DC5A in some conventions) is a non-continuously a
 \caption{IEEET5 block diagram.}
 \end{figure}
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-2}
+\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-3}
 
 \[V_{ERR} = V_{REF} - V_c\]
 
@@ -454,7 +657,7 @@ The \texttt{lim\_civ} block implements the deadband gating so that integration i
 
 \[\dot{E}_{fd} = \frac{1}{T_E}\left[V_R - \left(K_E + S_E(E_{fd})\right) E_{fd}\right]\]
 
-\subsection{Parameters}\label{model-exc-ieee-st:parameters-2}
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-3}
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -502,7 +705,7 @@ The SEXS (Simplified Excitation System) is a minimal two-parameter static excite
 \caption{SEXS block diagram.}
 \end{figure}
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-3}
+\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-4}
 
 \[\Delta V_{AVR} = V_t - V_o + V_{PSS}\]
 
@@ -512,7 +715,7 @@ The SEXS (Simplified Excitation System) is a minimal two-parameter static excite
 
 where \(V_o = V_t + E_{fd,0}/K_E\) is computed from initial conditions to achieve zero initial error.
 
-\subsection{Parameters}\label{model-exc-ieee-st:parameters-3}
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-4}
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -550,7 +753,7 @@ Description
 \texttt{SEXS\_STAB3\_lim} & Adds STAB3 PSS + integral OEL \\
 \end{longtable}\end{small}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-2}
+\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-3}
 
 \begin{Verbatim}
 SYNC_MACH  g1  g1
@@ -625,7 +828,7 @@ The ENTSO-E simplified exciter combines a built-in speed-signal PSS with a simpl
 \caption{ENTSOE\_simp block diagram.}
 \end{figure}
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-4}
+\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-5}
 
 The PSS (speed input \(\omega - 1\)) uses two washout stages and two lead-lag stages:
 
@@ -639,7 +842,7 @@ The AVR:
 
 \[E_{fd}(s) = G_{lag}(\Delta V_{AVR}) \cdot \frac{K_E}{1 + sT_E}, \quad E_{MIN} \le E_{fd} \le E_{MAX}\]
 
-\subsection{Parameters}\label{model-exc-ieee-st:parameters-4}
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-5}
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -678,7 +881,7 @@ Model & Description \\
 \texttt{ENTSOE\_lim} & Adds integral OEL (same structure as \texttt{AC8B\_lim} OEL) \\
 \end{longtable}\end{small}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-3}
+\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-4}
 
 \begin{Verbatim}
 SYNC_MACH  g1  g1

@@ -9,10 +9,10 @@ All STEPSS repositories are hosted under the \href{https://github.com/SPS-L}{SPS
 \section{Repository Index}\label{res-repos:repository-index}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2374}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.4402}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1633}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1591}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2353}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.4391}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1651}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1605}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -31,7 +31,6 @@ Visibility
 \href{https://github.com/SPS-L/stepss-java-ui}{stepss-java-ui} & Java-based GUI front-end, bundling the whole toolchain & Java & Public \\
 \href{https://github.com/SPS-L/stepss-python-ui}{stepss-python-ui} & Python API/wrapper for RAMSES and the Helios power-flow engine & Python & Public \\
 \href{https://github.com/SPS-L/stepss-userguide}{stepss-userguide} & LaTeX user documentation and models reference & LaTeX & Public \\
-\href{https://github.com/SPS-L/stepss-eigenanalysis}{stepss-eigenanalysis} & Reference data and validation suite for small-signal analysis & Python & Public \\
 \href{https://github.com/SPS-L/stepss-cg-studio}{stepss-cg-studio} & Visual block diagram editor for CODEGEN models & Python/JS & Public \\
 \href{https://github.com/SPS-L/homebrew-stepss}{homebrew-stepss} & Homebrew tap that installs STEPSS GUI on macOS & Ruby & Public \\
 stepss-ramses & Core RAMSES simulation engine & Fortran & Private \\
@@ -91,22 +90,6 @@ The original LaTeX source for the STEPSS documentation (models reference and use
   \textbf{Build}: \texttt{pdflatex\ stepss\_doc.tex} (run twice)
 \item
   \textbf{Main file}: \texttt{stepss\_doc.tex}
-\end{itemize}
-
-\subsection{stepss-eigenanalysis}\label{res-repos:stepss-eigenanalysis}
-
-Reference spectra and the validation suite for RAMSES's built-in small-signal
-analysis. The analysis itself runs in the engine, documented under
-\hyperref[doc:eigenanalysis]{Eigenanalysis}; this repository holds the
-independently captured reference data the engine is checked against, so its
-tests need neither a RAMSES licence nor the engine itself.
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Repository}: \href{https://github.com/SPS-L/stepss-eigenanalysis}{github.com/SPS-L/stepss-eigenanalysis}
-\item
-  \textbf{Requirements}: Python with numpy and pytest
 \end{itemize}
 
 \subsection{stepss-cg-studio (CODEGEN Studio)}\label{res-repos:stepss-cg-studio-codegen-studio}

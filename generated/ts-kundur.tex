@@ -4,7 +4,7 @@
 
 \chapter{The Kundur two-area system}\label{doc:ts-kundur}
 
-The Kundur two-area system is the standard benchmark for inter-area oscillation studies: two symmetric areas connected by a weak tie, each with two 900 MVA synchronous generators (11 buses, 4 machines, 60 Hz). The RAMSES implementation uses the Kundur-book machine models with \texttt{exc\_kundur} AVR/PSS and thermal governors, and ships two dynamic data variants, with and without power system stabilizers, so the damping of the inter-area mode can be compared directly.
+The Kundur two-area system is the standard benchmark for inter-area oscillation studies: two symmetric areas connected by a weak tie, each with two 900 MVA synchronous generators (11 buses, 4 machines, 60 Hz). The RAMSES implementation uses the Kundur-book machine models with \texttt{ST1C} exciters, \texttt{PSS1A} stabilizers and \texttt{IEEEG1} steam turbine-governors, and ships two dynamic data variants, with and without power system stabilizers, so the damping of the inter-area mode can be compared directly.
 
 \textbf{Repository:} \href{https://github.com/SPS-L/stepss-Kundur-Two-Area-System}{SPS-L/stepss-Kundur-Two-Area-System}
 
@@ -55,5 +55,7 @@ P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (two-are
 \item
   \hyperref[doc:eigenanalysis]{Eigenanalysis}, analyse the inter-area mode this system is built to show
 \item
-  \hyperref[doc:model-exc-basic]{Basic Exciters}, the \texttt{exc\_kundur} AVR/PSS used here
+  \hyperref[doc:model-exc-ieee-st]{IEEE ST Exciters} and \hyperref[doc:model-exc-pss]{Stabilizers and Limiters}, the \texttt{ST1C} exciter and \texttt{PSS1A} stabilizer used here
+\item
+  \hyperref[doc:model-tor-ieee-steam]{Steam Turbine Governors}, the \texttt{IEEEG1} governor
 \end{itemize}

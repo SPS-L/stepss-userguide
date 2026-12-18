@@ -4,7 +4,7 @@
 
 \chapter{Turbine-governor models}\label{doc:model-tor}
 
-RAMSES turbine-governor (torque) models cover the IEEE-standard diesel, gas, steam and hydro governors, a set of basic and generic ones, and four plant-specific models.
+RAMSES turbine-governor (torque) models cover the steam, gas and hydro turbine-governors of IEEE PES-TR1, ``Dynamic Models for Turbine-Governors in Power System Studies'' (2013), the CIGRE gas turbine and combined-cycle models, a diesel governor, and a set of basic and generic governors.
 
 \begin{docsnote}{Usage in Dynamic Data Files}
 
@@ -14,10 +14,16 @@ Governor/torque models in RAMSES are defined as sub-records within a \texttt{SYN
 SYNC_MACH name bus FP FQ P Q SNOM Pnom H D IBRATIO
                     XT  Xl  Xd  X'd  X"d  Xq  X'q  X"q  m  n  Ra  T'do  T"do  T'qo  T"qo
               EXC model_name  param1  param2  ...
+              [PSS model_name  param1  param2  ...]
+              [OEL model_name  param1  param2  ...]
+              [UEL model_name  param1  param2  ...]
+              [SCL model_name  param1  param2  ...]
               TOR model_name  param1  param2  ... ;
 \end{Verbatim}
 
-RAMSES adds the \texttt{tor\_} prefix to the model name automatically, so both \texttt{DEGOV1} and \texttt{tor\_DEGOV1} resolve to the same model. The built-in governors (\texttt{CONSTANT}, \texttt{1ST\_ORDER}, \texttt{HYDRO\_GENERIC1}, \texttt{THERMAL\_GENERIC1}) take no prefix and are written in uppercase.
+The optional \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} lines fill the stabilizer and limiter slots of the excitation system; they are described under \hyperref[doc:model-exc]{Stabilizer and limiter slots}. The \texttt{TOR} line always comes last.
+
+RAMSES adds the \texttt{tor\_} prefix to the model name automatically, so both \texttt{TGOV1} and \texttt{tor\_TGOV1} resolve to the same model. The built-in governors (\texttt{CONSTANT}, \texttt{1ST\_ORDER}) take no prefix and are written in uppercase.
 
 \end{docsnote}
 
@@ -26,8 +32,8 @@ RAMSES adds the \texttt{tor\_} prefix to the model name automatically, so both \
 The models are documented by family, one page each. Which names are built in or registered, and since which release, is stated once, on the \hyperref[doc:model-index]{Model Index}.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3931}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6069}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4470}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5530}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -39,9 +45,11 @@ Models
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\hyperref[doc:model-tor-ieee]{IEEE Governors} & \hyperref[doc:model-tor-ieee]{\texttt{DEGOV1}}, \hyperref[doc:model-tor-ieee]{\texttt{ENTSOE\_simp}}, \hyperref[doc:model-tor-ieee]{\texttt{GAST}}, \hyperref[doc:model-tor-ieee]{\texttt{TGOV1}}, \hyperref[doc:model-tor-ieee]{\texttt{HYGOV}} \\
-\hyperref[doc:model-tor-generic]{Basic and Generic Governors} & \hyperref[doc:model-tor-generic]{\texttt{CONSTANT}}, \hyperref[doc:model-tor-generic]{\texttt{1ST\_ORDER}}, \hyperref[doc:model-tor-generic]{\texttt{THERMAL\_GENERIC1}}, \hyperref[doc:model-tor-generic]{\texttt{HYDRO\_GENERIC1}}, \hyperref[doc:model-tor-generic]{\texttt{HYDRO\_DG}} \\
-\hyperref[doc:model-tor-plant]{Plant Governors} & \hyperref[doc:model-tor-plant]{\texttt{GASTURBM}}, \hyperref[doc:model-tor-plant]{\texttt{GOVCLASM}}, \hyperref[doc:model-tor-plant]{\texttt{GOVHYDR}}, \hyperref[doc:model-tor-plant]{\texttt{GOVNUC}} \\
+\hyperref[doc:model-tor-ieee-steam]{Steam Turbine Governors} & \hyperref[doc:model-tor-ieee-steam]{\texttt{TGOV1}}, \hyperref[doc:model-tor-ieee-steam]{\texttt{IEEEG1}}, \hyperref[doc:model-tor-ieee-steam]{\texttt{IEEEG1\_LCFB1}}, \hyperref[doc:model-tor-ieee-steam]{\texttt{IEESGO}} \\
+\hyperref[doc:model-tor-ieee-gas]{Gas Turbine Governors} & \hyperref[doc:model-tor-ieee-gas]{\texttt{GAST}}, \hyperref[doc:model-tor-ieee-gas]{\texttt{GGOV1}}, \hyperref[doc:model-tor-ieee-gas]{\texttt{GT1}}, \hyperref[doc:model-tor-ieee-gas]{\texttt{CIGRE\_GT}}, \hyperref[doc:model-tor-ieee-gas]{\texttt{CIGRE\_CCPP}} \\
+\hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} & \hyperref[doc:model-tor-ieee-hydro]{\texttt{HYGOV}}, \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_MH}}, \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_PID}}, \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_DD}}, \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_LL}}, \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_PID\_KAPLAN}} \\
+\hyperref[doc:model-tor-other]{Other Governors} & \hyperref[doc:model-tor-other]{\texttt{DEGOV1}} \\
+\hyperref[doc:model-tor-generic]{Basic and Generic Governors} & \hyperref[doc:model-tor-generic]{\texttt{CONSTANT}}, \hyperref[doc:model-tor-generic]{\texttt{1ST\_ORDER}}, \hyperref[doc:model-tor-generic]{\texttt{HYDRO\_DG}} \\
 \end{longtable}\end{small}
 
 \section{See Also}\label{model-tor:see-also}

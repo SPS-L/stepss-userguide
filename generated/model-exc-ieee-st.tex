@@ -2,962 +2,2947 @@
 %% edit the page named below in stepss-docs and regenerate.
 %% source: stepss-docs/src/content/docs/models/exciters/ieee-st.md
 
-\chapter{IEEE ST and other exciters}\label{doc:model-exc-ieee-st}
+\chapter{IEEE ST exciters}\label{doc:model-exc-ieee-st}
 
-The static (ST) exciters of IEEE Std 421.5, the EXPIC1 static exciter, the IEEET5 and SEXS models, and the ENTSO-E simplified exciter.
+The static exciters of IEEE Std 421.5-2016.
 
-The \texttt{EXC} sub-record these models are entered with, and the table of IEEE model variants, are on the \hyperref[doc:model-exc]{Exciter Models} page.
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2214}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7786}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hyperref[model-exc-ieee-st:st1c]{\texttt{ST1C}} & Potential-source controlled rectifier exciter \\
+\hyperref[model-exc-ieee-st:st2c]{\texttt{ST2C}} & Compound-source rectifier exciter \\
+\hyperref[model-exc-ieee-st:st3c]{\texttt{ST3C}} & Potential or compound source-controlled rectifier exciter with field voltage control loop \\
+\hyperref[model-exc-ieee-st:st4c]{\texttt{ST4C}} & Potential, compound, or independent source-controlled rectifier static exciter \\
+\hyperref[model-exc-ieee-st:st5c]{\texttt{ST5C}} & Static potential source excitation system \\
+\hyperref[model-exc-ieee-st:st6c]{\texttt{ST6C}} & Static potential and compound source excitation system with field current limiter \\
+\hyperref[model-exc-ieee-st:st7c]{\texttt{ST7C}} & Static potential source excitation system \\
+\hyperref[model-exc-ieee-st:st8c]{\texttt{ST8C}} & Static potential-compound source excitation system \\
+\hyperref[model-exc-ieee-st:st9c]{\texttt{ST9C}} & Static potential-compound source excitation system \\
+\hyperref[model-exc-ieee-st:st10c]{\texttt{ST10C}} & Static potential-compound source excitation system \\
+\end{longtable}\end{small}
 
-\section{ST1A}\label{model-exc-ieee-st:st1a}
+\section{ST1C}\label{model-exc-ieee-st:st1c}
 
-The ST1A is a static (thyristor) excitation system with two cascaded lead-lag networks in the voltage regulator path and an inner field current limiter (KLR/ILR). It corresponds to IEEE Std 421.5-2016 Type ST1A. The output limits are proportional to terminal voltage \(V_t\), and field current derating applies through \(K_C\): \(uplim = V_t \cdot V_{RMAX} - K_C \cdot I_{fd}\).
+Type ST1C potential-source controlled rectifier exciter. Source: IEEE Std 421.5-2016, Figure 21.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/exc-st1a-light}
-\caption{ST1A block diagram.}
-\end{figure}
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 regulator output (b); OEL\_LOC, UEL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the regulator output (c); SCL\_LOC 1 summation point (a), 2 take-over at the regulator input (b), 3 take-over at the inner-loop output (c). TF = 0 removes the rate feedback. A lead-lag with a lag time constant below 0.005 s is a gain.
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description}
+\subsection{Record}\label{model-exc-ieee-st:record}
 
-The voltage regulator with dual lead-lag and instantaneous field current limiting:
-
-\[\Delta V = V_{REF} - V_c + V_{PSS} + V_{UEL,path} + V_F\]
-
-\[V_1 = \text{clamp}(\Delta V, V_{IMIN}, V_{IMAX})\]
-
-\[V_2(s) = V_1 \cdot \frac{1 + sT_C}{1 + sT_B}\]
-
-\[V_3(s) = V_2 \cdot \frac{1 + sT_{C1}}{1 + sT_{B1}}\]
-
-\[V_A(s) = V_3 \cdot \frac{K_A}{1 + sT_A}, \quad V_{AMIN} \le V_A \le V_{AMAX}\]
-
-Instantaneous field current limiter:
-
-\[V_{LR} = K_{LR}(I_{fd} - I_{LR})\]
-
-\[V_5 = V_A - \max(V_{LR}, 0)\]
-
-Final output with terminal-voltage-dependent limits:
-
-\[E_{fd} = \text{clamp}(V_5, V_t \cdot V_{RMIN}, V_t \cdot V_{RMAX} - K_C \cdot I_{fd})\]
-
-Derivative feedback:
-
-\[V_F(s) = E_{fd} \cdot \frac{sK_F/T_F}{1 + sT_F}\]
-
-\subsection{Signal Flow}\label{model-exc-ieee-st:signal-flow}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Line drop} (\texttt{algeq}): \(V_{c1}\)
-\item
-  \textbf{Measurement filter} (\texttt{tf1p}): \(V_c\) with \(T_R\)
-\item
-  \textbf{AVR summation} (\texttt{algeq}): \(\Delta V\), including UEL (mode 1), PSS, and VF
-\item
-  \textbf{Error limiter} (\texttt{lim}): \(V_1 \in [V_{IMIN}, V_{IMAX}]\)
-\item
-  \textbf{UEL gate (mode 2)} (\texttt{max1v1c}): HV gate \(V_2\)
-\item
-  \textbf{First lead-lag} (\texttt{tf1p1z}): \(V_3\) with \((T_C, T_B)\)
-\item
-  \textbf{Second lead-lag} (\texttt{tf1p1z}): \(V_4\) with \((T_{C1}, T_{B1})\)
-\item
-  \textbf{Amplifier} (\texttt{tf1plim}): \(V_A\) with \(K_A\), \(T_A\), \([V_{AMIN}, V_{AMAX}]\)
-\item
-  \textbf{Field current limiter} (\texttt{algeq}, \texttt{lim}): \(V_{LR}\), \(V_{LRlim}\)
-\item
-  \textbf{Limiter subtraction} (\texttt{algeq}): \(V_5 = V_A - V_{LRlim}\)
-\item
-  \textbf{UEL gate (mode 3)} (\texttt{max1v1c}): \(V_6\)
-\item
-  \textbf{OEL gate} (\texttt{min2v}): \(V_7 = \min(V_6, V_{OEL})\)
-\item
-  \textbf{Variable-limit output} (\texttt{limvb}): \(E_{fd}\) with terminal-voltage-scaled limits
-\item
-  \textbf{Derivative feedback} (\texttt{tfder1p}): \(V_F\)
-\end{enumerate}
+\begin{Verbatim}
+EXC ST1C RC XC TR KA TA TB TC TB1 TC1 VRMAX VRMIN VAMAX VAMIN VIMAX VIMIN KF TF KC KLR ILR
+         PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2133}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5939}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1928}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1595}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.5040}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0995}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1202}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1168}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Parameter
+Datum
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Unit/Type
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Set 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Set 2
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{Kv} & Voltage compensation gain & pu \\
-\texttt{Rc} & Line drop resistance & pu \\
-\texttt{Xc} & Line drop reactance & pu \\
-\texttt{TR} & Measurement filter time constant & s \\
-\texttt{UEL} & UEL connection mode (1=summation, 2=HV gate after V1, 3=HV gate after VA) & integer \\
-\texttt{VIMIN} & Input error lower limit & pu \\
-\texttt{VIMAX} & Input error upper limit & pu \\
-\texttt{VUEL} & UEL signal value & pu \\
-\texttt{TC} & First lead-lag numerator & s \\
-\texttt{TB} & First lead-lag denominator & s \\
-\texttt{TC1} & Second lead-lag numerator & s \\
-\texttt{TB1} & Second lead-lag denominator & s \\
-\texttt{KA} & Regulator gain & pu \\
-\texttt{TA} & Regulator time constant & s \\
-\texttt{VAMIN} & Regulator lower limit & pu \\
-\texttt{VAMAX} & Regulator upper limit & pu \\
-\texttt{VRMIN} & Output lower limit scaling factor & pu \\
-\texttt{VRMAX} & Output upper limit scaling factor & pu \\
-\texttt{KC} & Field current derating factor & pu \\
-\texttt{KF} & Rate feedback gain & pu \\
-\texttt{TF} & Rate feedback time constant & s \\
-\texttt{KLR} & Field current limiter gain & pu \\
-\texttt{ILR} & Field current limiter reference & pu \\
+\texttt{RC} & Resistive component of load compensation & pu & 0 & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0.02 & 0.04 \\
+\texttt{KA} & Voltage regulator gain & pu & 210 & 190 \\
+\texttt{TA} & Voltage regulator time constant & s & 0 & 0 \\
+\texttt{TB} & Regulator denominator (lag) time constant & s & 1 & 10 \\
+\texttt{TC} & Regulator numerator (lead) time constant & s & 1 & 1 \\
+\texttt{TB1} & Second regulator denominator (lag) time constant & s & 0 & 0 \\
+\texttt{TC1} & Second regulator numerator (lead) time constant & s & 0 & 0 \\
+\texttt{VRMAX} & Maximum exciter output & pu & 6.43 & 7.8 \\
+\texttt{VRMIN} & Minimum exciter output & pu & -6 & -6.7 \\
+\texttt{VAMAX} & Maximum regulator output & pu & 6.43 & 7.8 \\
+\texttt{VAMIN} & Minimum regulator output & pu & -6 & -6.7 \\
+\texttt{VIMAX} & Maximum voltage error & pu & 99 & 99 \\
+\texttt{VIMIN} & Minimum voltage error & pu & -99 & -99 \\
+\texttt{KF} & Rate feedback gain & pu & 0 & 0 \\
+\texttt{TF} & Rate feedback time constant & s & 1 & 1 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0.038 & 0.08 \\
+\texttt{KLR} & Exciter output current limiter gain & pu & 4.54 & 0 \\
+\texttt{ILR} & Exciter output current limit reference & pu & 4.4 & 0 \\
+\texttt{PSS\_LOC} & Input location of the stabilizer output: 1 (a) or 2 (b) & & 1 & 1 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 1 & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 1 & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c) & & 1 & 1 \\
 \end{longtable}\end{small}
 
-\subsection{Variants}\label{model-exc-ieee-st:variants}
+The sample sets come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3489}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6511}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Model
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{ST1A} & Base model, IEEE Type ST1A \\
-\texttt{ST1A\_IEEEST} & Adds IEEEST single-input PSS (speed or power input, selectable) \\
-\texttt{ST1A\_IEEEST\_MAXEX2} & Adds IEEEST PSS + MAXEX2 field current limiter \\
-\texttt{ST1A\_PSS2B} & Adds PSS2B dual-input stabilizer \\
-\texttt{ST1A\_PSS2B\_MAXEX2} & Adds PSS2B + MAXEX2 \\
-\texttt{ST1A\_PSS3B} & Adds PSS3B two-channel second-order filter stabilizer \\
-\texttt{ST1A\_PSS4B} & Adds PSS4B three-band stabilizer \\
-\texttt{ST1A\_PSS4B\_MAXEX2} & Adds PSS4B + MAXEX2 \\
-\texttt{ST1A\_lim} & Integral OEL + stator current limiter (SCL), simplified structure without Kv/Rc/Xc \\
-\end{longtable}\end{small}
+\subsection{ST1A data}\label{model-exc-ieee-st:st1a-data}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example}
+ST1C supersedes ST1A, which RAMSES does not provide. Data written for ST1A are entered as ST1C with exactly the same parameters.
+
+\subsection{Source}\label{model-exc-ieee-st:source}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST1C.txt}.
 
 \begin{Verbatim}
-SYNC_MACH  g1  g1
-      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
-      1.  1.  0.  0.
-      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
-      800.
-      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
-      760.
-      # H: Inertia constant (s)
-      3.
-      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
-      0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
-      0.95
-      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
-      XT
-      # Xl: Leakage reactance L_l (pu)
-      0.15
-      # Xd: d-axis synchronous reactance (pu)
-      1.1
-      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
-      0.25
-      # X"d: d-axis subtransient reactance (pu)
-      0.2
-      # Xq: q-axis synchronous reactance (pu)
-      0.7
-      # X'q: q-axis transient reactance (pu)
-      *
-      # X"q: q-axis subtransient reactance (pu)
-      0.2
-      # m: Saturation coefficient (set to 0 to neglect saturation)
-      0.1
-      # n: Saturation exponent (ignored when m = 0)
-      6.0257
-      # Ra: Armature resistance (pu)
-      0.
-      # T'do: d-axis open-circuit transient time constant (s)
-      5.00
-      # T"do: d-axis open-circuit subtransient time constant (s)
-      0.05
-      # T'qo: q-axis open-circuit transient time constant (s)
-      *
-      # T"qo: q-axis open-circuit subtransient time constant (s)
-      0.1
-EXC  ST1A
-      # Kv: weight of the terminal voltage in the measured voltage |Kv V + (Rc+jXc) I|; 1 = terminal voltage
-      1.
-      # Rc: Line drop resistance
-      0.
-      # Xc: Line drop reactance
-      0.
-      # TR: Measurement filter time constant
-      0.02
-      # UEL: UEL connection mode (1=summation, 2=HV gate after V1, 3=HV gate after VA)
-      1
-      # VIMIN: Input error lower limit
-      -0.87
-      # VIMAX: Input error upper limit
-      0.87
-      # VUEL: UEL signal value
-      0.0
-      # TC: First lead-lag numerator
-      1.0
-      # TB: First lead-lag denominator
-      10.0
-      # TC1: Second lead-lag numerator
-      0.0
-      # TB1: Second lead-lag denominator
-      0.0
-      # KA: Regulator gain
-      200.0
-      # TA: Regulator time constant
-      0.001
-      # VAMIN: Regulator lower limit
-      -999.0
-      # VAMAX: Regulator upper limit
-      999.0
-      # VRMIN: Output lower limit scaling factor
-      -6.7
-      # VRMAX: Output upper limit scaling factor
-      7.8
-      # KC: Field current derating factor
-      0.038
-      # KF: Rate feedback gain
-      0.0
-      # TF: Rate feedback time constant
-      1.0
-      # KLR: Field current limiter gain
-      0.0
-      # ILR: Field current limiter reference
-      0.0
-TOR  CONSTANT
-;
+exc
+ST1C
+! IEEE Std 421.5-2016, clause 8.3, Figure 21: Type ST1C potential-source controlled rectifier exciter
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st1c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The selectors give the input location of each signal, as lettered in Figure 21:
+! PSS_LOC 1 voltage error (a), 2 regulator output (b);
+! OEL_LOC, UEL_LOC 1 summation point (a), 2 take-over at the voltage error (b),
+! 3 take-over at the regulator output (c);
+! SCL_LOC 1 summation point (a), 2 take-over at the regulator input (b),
+! 3 take-over at the inner-loop output (c).
+! TF = 0 removes the rate feedback. A lead-lag with a lag time constant below
+! 0.005 s is a gain.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KA        ! voltage regulator gain (pu)
+TA        ! voltage regulator time constant (s)
+TB        ! regulator denominator (lag) time constant (s)
+TC        ! regulator numerator (lead) time constant (s)
+TB1       ! second regulator denominator (lag) time constant (s)
+TC1       ! second regulator numerator (lead) time constant (s)
+VRMAX     ! maximum exciter output (pu)
+VRMIN     ! minimum exciter output (pu)
+VAMAX     ! maximum regulator output (pu)
+VAMIN     ! minimum regulator output (pu)
+VIMAX     ! maximum voltage error (pu)
+VIMIN     ! minimum voltage error (pu)
+KF        ! rate feedback gain (pu)
+TF        ! rate feedback time constant (s)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KLR       ! exciter output current limiter gain (pu)
+ILR       ! exciter output current limit reference (pu)
+PSS_LOC   ! input location of the stabilizer output: 1 (a) or 2 (b)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c)
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VA0  = [vf]+{KLR}*max([if]-{ILR},0.d0)-equal({PSS_LOC},2.d0)*[vs]
+VREF = {VC0}+{VA0}/{KA}-equal({PSS_LOC},1.d0)*[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {VA0}/{KA}
+VI     = {VA0}/{KA}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {VA0}/{KA}
+HVB    = {VA0}/{KA}
+LVB1   = {VA0}/{KA}
+LVB    = {VA0}/{KA}
+LL1    = {VA0}/{KA}
+LL2    = {VA0}/{KA}
+VA     = {VA0}
+VLR    = {KLR}*([if]-{ILR})
+VLRP   = {KLR}*max([if]-{ILR},0.d0)
+VAS    = [vf]
+UC     = equal({UEL_LOC},3.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+SUC    = equal({SCL_LOC},3.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+OC     = equal({OEL_LOC},3.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+SOC    = equal({SCL_LOC},3.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+HVC1   = [vf]
+HVC    = [vf]
+LVC1   = [vf]
+EFDU   = [vf]
+EFDMN  = [v]*{VRMIN}
+EFDMX  = [v]*{VRMAX}-{KC}*[if]
+VFB    = 0.
+
+%observables
+
+VC
+VERR
+VA
+EFDU
+VFB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({PSS_LOC},1.d0)*[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VFB]-[VERR]
+& lim                      voltage error limits
+VERR
+VI
+{VIMIN}
+{VIMAX}
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VI
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& tf1p1z                   first lead-lag
+LVB
+LL1
+1.d0
+{TC}
+{TB}
+& tf1p1z                   second lead-lag
+LL1
+LL2
+1.d0
+{TC1}
+{TB1}
+& tf1plim                  voltage regulator
+LL2
+VA
+{KA}
+{TA}
+{VAMIN}
+{VAMAX}
+& algeq                    field current limiter
+[VLR]-{KLR}*([if]-{ILR})
+& lim
+VLR
+VLRP
+0.d0
+99999.d0
+& algeq                    regulator output less the field current limiter, with the stabilizer at (b)
+[VA]-[VLRP]+equal({PSS_LOC},2.d0)*[vs]-[VAS]
+& algeq                    UEL input of HV gate c
+[UC]-equal({UEL_LOC},3.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+& algeq                    SCL input of HV gate c
+[SUC]-equal({SCL_LOC},3.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& max2v                    HV gate c
+VAS
+UC
+HVC1
+& max2v
+HVC1
+SUC
+HVC
+& algeq                    OEL input of LV gate c
+[OC]-equal({OEL_LOC},3.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+& algeq                    SCL input of LV gate c
+[SOC]-equal({SCL_LOC},3.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& min2v                    LV gate c
+HVC
+OC
+LVC1
+& min2v
+LVC1
+SOC
+EFDU
+& algeq                    lower field voltage limit
+[EFDMN]-[v]*{VRMIN}
+& algeq                    upper field voltage limit
+[EFDMX]-[v]*{VRMAX}+{KC}*[if]
+& limvb                    field voltage limits
+EFDU
+EFDMN
+EFDMX
+vf
+& tfder1p                  rate feedback sKF/(1+sTF)
+EFDU
+VFB
+{KF}/({TF}+equal({TF},0.d0))
+{TF}
 \end{Verbatim}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\section{ST2C}\label{model-exc-ieee-st:st2c}
 
-\section{ST2A}\label{model-exc-ieee-st:st2a}
+Type ST2C compound-source rectifier exciter. Source: IEEE Std 421.5-2016, Figure 22.
 
-The ST2A model is a static exciter with a compound (potential and current) source. A first-order amplifier with non-windup limits drives a field integrator whose input is the amplifier output scaled by the rectifier voltage \(V_B\). It has 17 data parameters. \hyperref[model-exc-ieee-st:expic1]{EXPIC1} is a close relative with an integrating amplifier and 18 data parameters, so the two records are not interchangeable.
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters the voltage error. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b). Power source VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP. TF = 0 removes the rate feedback.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/exc-st2a-light}
-\caption{ST2A block diagram.}
-\end{figure}
+\subsection{Record}\label{model-exc-ieee-st:record-1}
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-1}
-
-The source voltage and the rectifier:
-
-\[V_E = \left|K_P \bar V_t + jK_I \bar I_t\right|, \qquad V_B = \text{vrectif}(I_{fd}, V_E, K_C)\]
-
-\texttt{vrectif} is the rectifier regulation function documented on \hyperref[ch-libray_blocks]{CODEGEN functions}. When \(K_P = K_I = 0\), \(V_B = 1\).
-
-The amplifier, with non-windup limits:
-
-\[V_R(s) = \frac{K_A}{1 + sT_A}\,\Delta V_{lim}, \quad V_{RMIN} \le V_R \le V_{RMAX}\]
-
-The field voltage integrator:
-
-\[T_E\,\dot{E}_{fd} = V_R V_B - K_E E_{fd}, \quad 0 \le E_{fd} \le E_{FDMAX}\]
-
-The amplifier is proportional, so a steady-state error is needed to hold the field voltage. \(V_{REF}\) is initialised to \(V_c + V_{R0}/K_A\) to supply it, where \(V_{R0}\) is the initial amplifier output.
-
-\subsection{Signal Flow}\label{model-exc-ieee-st:signal-flow-1}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Voltage measurement} (\texttt{tf1p}): \(V_c\) with \(T_R\)
-\item
-  \textbf{Summation} (\texttt{algeq}): \(\Delta V = V_{REF} - V_c - V_F\)
-\item
-  \textbf{UEL gate} (\texttt{max1v1c}): \(\Delta V_{lim} = \max(\Delta V, V_{UEL})\)
-\item
-  \textbf{Amplifier} (\texttt{tf1plim}): \(V_R\) with \(K_A\), \(T_A\) and non-windup limits \(V_{RMIN}\), \(V_{RMAX}\)
-\item
-  \textbf{Rectifier voltage} (\texttt{algeq}): \(V_E\), \(V_B\)
-\item
-  \textbf{Field integrator} (\texttt{inlim}): \(E_{fd}\) from \(V_R V_B - K_E E_{fd}\), limited to \([0, E_{FDMAX}]\)
-\item
-  \textbf{Derivative feedback} (\texttt{tfder1p}): \(V_F\)
-\end{enumerate}
+\begin{Verbatim}
+EXC ST2C RC XC TR KA TA VRMAX VRMIN KF TF KC KE TE EFDMAX KP KI XL THETAP VBMAX KPR KIR VPIMAX
+         VPIMIN OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1782}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5559}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1342}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1317}}
+@{}}
 \toprule\noalign{}
-Parameter & Description & Unit/Type \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{Kvcomp} & Voltage compensation gain & pu \\
-\texttt{Rc} & Line drop resistance & pu \\
-\texttt{Xc} & Line drop reactance & pu \\
-\texttt{TR} & Measurement time constant & s \\
-\texttt{VUEL} & UEL signal & pu \\
-\texttt{KA} & Amplifier gain & pu \\
-\texttt{TA} & Amplifier time constant & s \\
-\texttt{VRMAX} & Maximum amplifier output & pu \\
-\texttt{VRMIN} & Minimum amplifier output & pu \\
-\texttt{KF} & Rate feedback gain & pu \\
-\texttt{TF} & Rate feedback time constant & s \\
-\texttt{KE} & Exciter self-excitation constant & pu \\
-\texttt{EFDMAX} & Maximum field voltage (the minimum is fixed at 0) & pu \\
-\texttt{TE} & Field integrator time constant & s \\
-\texttt{KP} & Potential source gain on terminal voltage & pu \\
-\texttt{KI} & Current source gain on terminal current & pu \\
-\texttt{KC} & Rectifier commutation factor & pu \\
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0 \\
+\texttt{KA} & Voltage regulator gain & pu & 120 \\
+\texttt{TA} & Voltage regulator time constant & s & 0.15 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 1 \\
+\texttt{VRMIN} & Minimum regulator output & pu & 0 \\
+\texttt{KF} & Rate feedback gain & pu & 0.05 \\
+\texttt{TF} & Rate feedback time constant & s & 1 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0.1 \\
+\texttt{KE} & Exciter field proportional constant & pu & 1 \\
+\texttt{TE} & Exciter field time constant & s & 0.5 \\
+\texttt{EFDMAX} & Maximum generator field voltage & pu & 4.4 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 4.88 \\
+\texttt{KI} & Compound circuit (current) gain coefficient & pu & 0 \\
+\texttt{XL} & Reactance associated with potential source & pu & 0 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 \\
+\texttt{VBMAX} & Maximum available exciter voltage & pu & 5.2 \\
+\texttt{KPR} & Voltage regulator proportional gain & pu & 1 \\
+\texttt{KIR} & Voltage regulator integral gain & pu/s & 0 \\
+\texttt{VPIMAX} & Maximum PI controller output & pu & 99 \\
+\texttt{VPIMIN} & Minimum PI controller output & pu & -99 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a) or 2 (b) & & 1 \\
 \end{longtable}\end{small}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-1}
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
+
+\subsection{ST2A data}\label{model-exc-ieee-st:st2a-data}
+
+ST2C supersedes ST2A, which RAMSES does not provide. Data written for ST2A are entered as ST2C with the same parameters, XL = THETAP = 0, VBMAX = 999 and the PI controller removed: KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99.
+
+\subsection{Source}\label{model-exc-ieee-st:source-1}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST2C.txt}.
 
 \begin{Verbatim}
-SYNC_MACH  g1  g1
-      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
-      1.  1.  0.  0.
-      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
-      800.
-      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
-      760.
-      # H: Inertia constant (s)
-      3.
-      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
-      0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
-      0.95
-      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
-      XT
-      # Xl: Leakage reactance L_l (pu)
-      0.15
-      # Xd: d-axis synchronous reactance (pu)
-      1.1
-      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
-      0.25
-      # X"d: d-axis subtransient reactance (pu)
-      0.2
-      # Xq: q-axis synchronous reactance (pu)
-      0.7
-      # X'q: q-axis transient reactance (pu)
-      *
-      # X"q: q-axis subtransient reactance (pu)
-      0.2
-      # m: Saturation coefficient (set to 0 to neglect saturation)
-      0.1
-      # n: Saturation exponent (ignored when m = 0)
-      6.0257
-      # Ra: Armature resistance (pu)
-      0.
-      # T'do: d-axis open-circuit transient time constant (s)
-      5.00
-      # T"do: d-axis open-circuit subtransient time constant (s)
-      0.05
-      # T'qo: q-axis open-circuit transient time constant (s)
-      *
-      # T"qo: q-axis open-circuit subtransient time constant (s)
-      0.1
-EXC  ST2A
-      # Kvcomp: weight of the terminal voltage in the measured voltage |Kv V + (Rc+jXc) I|; 1 = terminal voltage
-      1.
-      # Rc: Compensation resistance (pu)
-      0.
-      # Xc: Compensation reactance (pu)
-      0.
-      # TR: Voltage measurement time constant (s)
-      0.02
-      # VUEL: UEL signal, lower bound of the voltage error (pu)
-      -99999
-      # KA: Amplifier gain, KA/(1+sTA) (pu)
-      200.0
-      # TA: Amplifier time constant (s)
-      0.02
-      # VRMAX: Maximum regulator output (pu)
-      99.0
-      # VRMIN: Minimum regulator output (pu)
-      -99.0
-      # KF: Rate feedback gain (pu)
-      0.0
-      # TF: Rate feedback time constant (s)
-      1.0
-      # KE: Exciter self-excitation constant (pu)
-      1.0
-      # EFDMAX: Maximum field voltage; the minimum is 0 (pu)
-      8.0
-      # TE: Field integrator time constant (s)
-      0.5
-      # KP: Potential source gain on terminal voltage (pu)
-      0.0
-      # KI: Current source gain on terminal current (pu)
-      1.0
-      # KC: Rectifier commutation factor (pu)
-      0.0
-TOR  CONSTANT
-;
+exc
+ST2C
+! IEEE Std 421.5-2016, clause 8.5, Figure 22: Type ST2C compound-source rectifier exciter
+! Rectifier regulation: Annex D
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st2c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 22:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b).
+! Power source VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of
+! magnitude KP and angle THETAP.
+! TF = 0 removes the rate feedback.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KA        ! voltage regulator gain (pu)
+TA        ! voltage regulator time constant (s)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KF        ! rate feedback gain (pu)
+TF        ! rate feedback time constant (s)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KE        ! exciter field proportional constant (pu)
+TE        ! exciter field time constant (s)
+EFDMAX    ! maximum generator field voltage (pu)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI        ! compound circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VBMAX     ! maximum available exciter voltage (pu)
+KPR       ! voltage regulator proportional gain (pu)
+KIR       ! voltage regulator integral gain (pu/s)
+VPIMAX    ! maximum PI controller output (pu)
+VPIMIN    ! minimum PI controller output (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VR0  = {KE}*[vf]/{VB0}
+VPI0 = {VR0}/{KA}
+U0   = equal({KIR},0.d0)*{VPI0}/({KPR}+equal({KPR},0.d0))
+VREF = {VC0}+{U0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {U0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {U0}
+HVB    = {U0}
+LVB1   = {U0}
+LVB    = {U0}
+VPI    = {VPI0}
+VR     = {VR0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+EXIN   = 0.d0
+VFB    = 0.d0
+
+%observables
+
+VC
+VERR
+VPI
+VR
+VE
+VB
+VFB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VFB]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& pidlim                   PI voltage regulator
+LVB
+VPI
+{KPR}
+{KIR}
+0.d0
+0.d0
+{VPIMIN}
+{VPIMAX}
+& tf1plim                  voltage regulator
+VPI
+VR
+{KA}
+{TA}
+{VRMIN}
+{VRMAX}
+& algeq                    power source
+[VE]-dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    input of the exciter integrator
+[EXIN]-[VR]*[VB]+{KE}*[vf]
+& inlim                    exciter integrator
+EXIN
+vf
+{TE}
+0.d0
+{EFDMAX}
+& tfder1p                  rate feedback sKF/(1+sTF)
+vf
+VFB
+{KF}/({TF}+equal({TF},0.d0))
+{TF}
 \end{Verbatim}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\section{ST3C}\label{model-exc-ieee-st:st3c}
 
-\section{EXPIC1}\label{model-exc-ieee-st:expic1}
+Type ST3C potential or compound source-controlled rectifier exciter with field voltage control loop. Source: IEEE Std 421.5-2016, Figure 23.
 
-The EXPIC1 model is a static exciter with a compound (potential and current) source and an integrating (PI) amplifier, \(K_A(1 + sT_A)/s\). It has the same voltage measurement, rectifier and field integrator as \hyperref[model-exc-ieee-st:st2a]{ST2A}, and differs from it in three places:
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters the voltage error. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b). SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP. KPR = 1, KIR = 0 and VPIMAX, VPIMIN = +-99 remove the PI regulator.
 
-\begin{itemize}
-\tightlist
-\item
-  the amplifier is the PI block \(K_A(1 + sT_A)/s\) instead of \(K_A/(1 + sT_A)\), followed by a separate limiter on its output;
-\item
-  the field integrator has a lower limit \texttt{EFDMIN} taken from the data, where ST2A fixes it at 0. This is the 14th data parameter, so every parameter after it sits one place later than in ST2A;
-\item
-  the integrator removes the steady-state error, so \(V_{REF}\) is initialised to \(V_c\) alone.
-\end{itemize}
+\subsection{Record}\label{model-exc-ieee-st:record-2}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/exc-expic1-light}
-\caption{EXPIC1 block diagram.}
-\end{figure}
-
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-2}
-
-The source voltage and the rectifier:
-
-\[V_E = \left|K_P \bar V_t + jK_I \bar I_t\right|, \qquad V_B = \text{vrectif}(I_{fd}, V_E, K_C)\]
-
-\texttt{vrectif} is the rectifier regulation function documented on \hyperref[ch-libray_blocks]{CODEGEN functions}. When \(K_P = K_I = 0\), \(V_B = 1\).
-
-The integrating amplifier and its output limiter:
-
-\[V_A(s) = K_A \cdot \frac{1 + sT_A}{s}\,\Delta V_{lim}, \qquad V_R = \text{clamp}(V_A, V_{RMIN}, V_{RMAX})\]
-
-The limiter clamps \(V_R\) only: the integral part of \(V_A\) keeps integrating while \(V_R\) sits on a limit.
-
-The field voltage integrator:
-
-\[T_E\,\dot{E}_{fd} = V_R V_B - K_E E_{fd}, \quad E_{FDMIN} \le E_{fd} \le E_{FDMAX}\]
-
-\subsection{Signal Flow}\label{model-exc-ieee-st:signal-flow-2}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Voltage measurement} (\texttt{tf1p}): \(V_c\) with \(T_R\)
-\item
-  \textbf{Summation} (\texttt{algeq}): \(\Delta V = V_{REF} - V_c - V_F\), plus the stabiliser output in the \texttt{\_PSS2B} variants and the MAXEX2 output in \texttt{EXPIC1\_PSS2B\_MAXEX2}
-\item
-  \textbf{UEL gate} (\texttt{max1v1c}): \(\Delta V_{lim} = \max(\Delta V, V_{UEL})\)
-\item
-  \textbf{PI amplifier} (\texttt{pictl}): \(V_A\) with integral gain \(K_A\) and proportional gain \(K_{gain} = K_A T_A\)
-\item
-  \textbf{Output limiter} (\texttt{lim}): \(V_R \in [V_{RMIN}, V_{RMAX}]\)
-\item
-  \textbf{Rectifier voltage} (\texttt{algeq}): \(V_E\), \(V_B\)
-\item
-  \textbf{Field integrator} (\texttt{inlim}): \(E_{fd}\) from \(V_R V_B - K_E E_{fd}\), limited to \([E_{FDMIN}, E_{FDMAX}]\)
-\item
-  \textbf{Derivative feedback} (\texttt{tfder1p}): \(V_F\)
-\end{enumerate}
+\begin{Verbatim}
+EXC ST3C RC XC TR VIMAX VIMIN KPR KIR VPIMAX VPIMIN TC TB KA VRMAX VRMIN KM TM VMMAX VMMIN KG
+         VGMAX SW1 KC KP KI XL THETAP VBMAX OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-2}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1537}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.4955}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1142}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1154}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1212}}
+@{}}
 \toprule\noalign{}
-Parameter & Description & Unit/Type \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Set 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Set 2
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{Kvcomp} & Voltage compensation gain & pu \\
-\texttt{Rc} & Line drop resistance & pu \\
-\texttt{Xc} & Line drop reactance & pu \\
-\texttt{TR} & Measurement time constant & s \\
-\texttt{VUEL} & UEL signal & pu \\
-\texttt{KA} & PI amplifier integral gain & 1/s \\
-\texttt{TA} & PI amplifier time constant (proportional gain \(K_A T_A\)) & s \\
-\texttt{VRMAX} & Maximum regulator output & pu \\
-\texttt{VRMIN} & Minimum regulator output & pu \\
-\texttt{KF} & Rate feedback gain & pu \\
-\texttt{TF} & Rate feedback time constant & s \\
-\texttt{KE} & Exciter self-excitation constant & pu \\
-\texttt{EFDMAX} & Maximum field voltage & pu \\
-\texttt{EFDMIN} & Minimum field voltage & pu \\
-\texttt{TE} & Field integrator time constant & s \\
-\texttt{KP} & Potential source gain on terminal voltage & pu \\
-\texttt{KI} & Current source gain on terminal current & pu \\
-\texttt{KC} & Rectifier commutation factor & pu \\
+\texttt{RC} & Resistive component of load compensation & pu & 0 & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0 & 0 \\
+\texttt{VIMAX} & Maximum voltage error (regulator input) & pu & 0.2 & 0.2 \\
+\texttt{VIMIN} & Minimum voltage error (regulator input) & pu & -0.2 & -0.2 \\
+\texttt{KPR} & Voltage regulator proportional gain & pu & 1 & 1 \\
+\texttt{KIR} & Voltage regulator integral gain & pu/s & 0 & 0 \\
+\texttt{VPIMAX} & Maximum PI controller output & pu & 99 & 99 \\
+\texttt{VPIMIN} & Minimum PI controller output & pu & -99 & -99 \\
+\texttt{TC} & Regulator numerator (lead) time constant & s & 1 & 1 \\
+\texttt{TB} & Regulator denominator (lag) time constant & s & 10 & 6.67 \\
+\texttt{KA} & Voltage regulator gain & pu & 200 & 200 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 10 & 10 \\
+\texttt{VRMIN} & Minimum regulator output & pu & -10 & -10 \\
+\texttt{KM} & Forward gain of inner loop field regulator & pu & 7.93 & 7.04 \\
+\texttt{TM} & Forward time constant of inner loop field regulator & s & 0.4 & 0.4 \\
+\texttt{VMMAX} & Maximum output of field current regulator & pu & 1 & 1 \\
+\texttt{VMMIN} & Minimum output of field current regulator & pu & 0 & 0 \\
+\texttt{KG} & Feedback gain of field current regulator & pu & 1 & 1 \\
+\texttt{VGMAX} & Maximum field current feedback voltage & pu & 5.8 & 6.53 \\
+\texttt{SW1} & Power source selector: 1 position A, 2 position B & & 1 & 1 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0.2 & 1.1 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 6.15 & 4.37 \\
+\texttt{KI} & Compound circuit (current) gain coefficient & pu & 0 & 4.83 \\
+\texttt{XL} & Reactance associated with potential source & pu & 0.081 & 0.09 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 & 20 \\
+\texttt{VBMAX} & Maximum available exciter voltage & pu & 6.9 & 8.63 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a) or 2 (b) & & 1 & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a) or 2 (b) & & 1 & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a) or 2 (b) & & 1 & 1 \\
 \end{longtable}\end{small}
 
-\begin{docsnote}{Differences from other vendors' EXPIC1}
-
-Other simulators ship a model under the name EXPIC1 with a different structure. A typical one has 24 data parameters, \texttt{TR\ KA\ TA\ VR1\ VR2\ TA2\ TA3\ TA4\ VRMAX\ VRMIN\ KF\ TF1\ TF2\ EFMAX\ EFMIN\ KE\ TE\ KP\ KI\ KC\ E1\ SE1\ E2\ SE2}. The RAMSES model differs from it in three ways:
+The sample sets come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Amplifier.} RAMSES has one PI stage, \texttt{KA} and \texttt{TA}. The other model has further regulator stages (\texttt{VR1}, \texttt{VR2}, \texttt{TA2}, \texttt{TA3}, \texttt{TA4}).
+  Set 1: Potential source
 \item
-  \textbf{Rate feedback.} RAMSES has one lag, \texttt{TF}. The other model has two, \texttt{TF1} and \texttt{TF2}.
-\item
-  \textbf{Exciter saturation.} RAMSES has none. The other model carries the saturation points \texttt{E1\ SE1\ E2\ SE2}.
+  Set 2: Compound source
 \end{itemize}
 
-The RAMSES model description names no reference standard. Its structure is the one given above: the \hyperref[model-exc-ieee-st:st2a]{ST2A} loop with the integrating amplifier \(K_A(1+sT_A)/s\). A parameter set written for another vendor's EXPIC1 does not transfer to this model field by field, and neither does one written for RAMSES ST2A. The same applies to \texttt{EXPIC1\_PSS2B} and \texttt{EXPIC1\_PSS2B\_MAXEX2}, which are built on this model.
+\subsection{ST3A data}\label{model-exc-ieee-st:st3a-data}
 
-\end{docsnote}
+ST3C supersedes ST3A, which RAMSES does not provide. Data written for ST3A are entered as ST3C with the same parameters and the PI controller removed: KPR = 1, KIR = 0, VPIMAX = 99 and VPIMIN = -99.
 
-\subsection{Variants}\label{model-exc-ieee-st:variants-1}
+\subsection{Source}\label{model-exc-ieee-st:source-2}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3886}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6114}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Model
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{EXPIC1} & Base model \\
-\texttt{EXPIC1\_PSS2B} & Adds the \hyperref[doc:model-exc-pss]{PSS2B} dual-input stabilizer \\
-\texttt{EXPIC1\_PSS2B\_MAXEX2} & Adds PSS2B and the \hyperref[doc:model-exc-pss]{MAXEX2} field current limiter \\
-\end{longtable}\end{small}
-
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-2}
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST3C.txt}.
 
 \begin{Verbatim}
-SYNC_MACH  g1  g1
-      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
-      1.  1.  0.  0.
-      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
-      800.
-      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
-      760.
-      # H: Inertia constant (s)
-      3.
-      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
-      0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
-      0.95
-      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
-      XT
-      # Xl: Leakage reactance L_l (pu)
-      0.15
-      # Xd: d-axis synchronous reactance (pu)
-      1.1
-      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
-      0.25
-      # X"d: d-axis subtransient reactance (pu)
-      0.2
-      # Xq: q-axis synchronous reactance (pu)
-      0.7
-      # X'q: q-axis transient reactance (pu)
-      *
-      # X"q: q-axis subtransient reactance (pu)
-      0.2
-      # m: Saturation coefficient (set to 0 to neglect saturation)
-      0.1
-      # n: Saturation exponent (ignored when m = 0)
-      6.0257
-      # Ra: Armature resistance (pu)
-      0.
-      # T'do: d-axis open-circuit transient time constant (s)
-      5.00
-      # T"do: d-axis open-circuit subtransient time constant (s)
-      0.05
-      # T'qo: q-axis open-circuit transient time constant (s)
-      *
-      # T"qo: q-axis open-circuit subtransient time constant (s)
-      0.1
-EXC  EXPIC1
-      # Kvcomp: weight of the terminal voltage in the measured voltage |Kv V + (Rc+jXc) I|; 1 = terminal voltage
-      1.
-      # Rc: Compensation resistance (pu)
-      0.
-      # Xc: Compensation reactance (pu)
-      0.
-      # TR: Voltage measurement time constant (s)
-      0.02
-      # VUEL: UEL signal, lower bound of the voltage error (pu)
-      -99999
-      # KA: PI amplifier integral gain, KA(1+sTA)/s (1/s)
-      200.0
-      # TA: PI amplifier time constant (s)
-      0.02
-      # VRMAX: Maximum regulator output (pu)
-      99.0
-      # VRMIN: Minimum regulator output (pu)
-      -99.0
-      # KF: Rate feedback gain (pu)
-      0.0
-      # TF: Rate feedback time constant (s)
-      1.0
-      # KE: Exciter self-excitation constant (pu)
-      1.0
-      # EFDMAX: Maximum field voltage (pu)
-      8.0
-      # EFDMIN: Minimum field voltage (pu)
-      -8.0
-      # TE: Field integrator time constant (s)
-      0.5
-      # KP: Potential source gain on terminal voltage (pu)
-      0.0
-      # KI: Current source gain on terminal current (pu)
-      1.0
-      # KC: Rectifier commutation factor (pu)
-      0.0
-TOR  CONSTANT
-;
+exc
+ST3C
+! IEEE Std 421.5-2016, clause 8.7, Figure 23: Type ST3C potential or compound source-controlled
+! rectifier exciter with field voltage control loop
+! Rectifier regulation: Annex D
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st3c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 23:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b).
+! SW1 1 is position A, power source from the terminal voltage and current,
+! VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of magnitude KP and angle THETAP;
+! SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+! KPR = 1, KIR = 0 and VPIMAX, VPIMIN = +-99 remove the PI regulator.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+VIMAX     ! maximum voltage error (regulator input) (pu)
+VIMIN     ! minimum voltage error (regulator input) (pu)
+KPR       ! voltage regulator proportional gain (pu)
+KIR       ! voltage regulator integral gain (pu/s)
+VPIMAX    ! maximum PI controller output (pu)
+VPIMIN    ! minimum PI controller output (pu)
+TC        ! regulator numerator (lead) time constant (s)
+TB        ! regulator denominator (lag) time constant (s)
+KA        ! voltage regulator gain (pu)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KM        ! forward gain of inner loop field regulator (pu)
+TM        ! forward time constant of inner loop field regulator (s)
+VMMAX     ! maximum output of field current regulator (pu)
+VMMIN     ! minimum output of field current regulator (pu)
+KG        ! feedback gain of field current regulator (pu)
+VGMAX     ! maximum field current feedback voltage (pu)
+SW1       ! power source selector: 1 position A, 2 position B
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI        ! compound circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VBMAX     ! maximum available exciter voltage (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VM0  = [vf]/{VB0}
+VG0  = min({KG}*[vf],{VGMAX})
+VR0  = {VM0}/{KM}+{VG0}
+VPI0 = {VR0}/{KA}
+U0   = equal({KIR},0.d0)*{VPI0}/({KPR}+equal({KPR},0.d0))
+VREF = {VC0}+{U0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {U0}
+VI     = {U0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {U0}
+HVB    = {U0}
+LVB1   = {U0}
+LVB    = {U0}
+VPI    = {VPI0}
+VLL    = {VPI0}
+VRU    = {VR0}
+VR     = {VR0}
+VGU    = {KG}*[vf]
+VG     = {VG0}
+VMIN   = {VR0}-{VG0}
+VM     = {VM0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VERR
+VPI
+VR
+VG
+VM
+VE
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& lim                      voltage error limits
+VERR
+VI
+{VIMIN}
+{VIMAX}
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VI
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& pidlim                   PI voltage regulator
+LVB
+VPI
+{KPR}
+{KIR}
+0.d0
+0.d0
+{VPIMIN}
+{VPIMAX}
+& tf1p1z                   lead-lag
+VPI
+VLL
+1.d0
+{TC}
+{TB}
+& algeq                    voltage regulator gain
+[VRU]-{KA}*[VLL]
+& lim                      voltage regulator output limits
+VRU
+VR
+{VRMIN}
+{VRMAX}
+& algeq                    field voltage feedback
+[VGU]-{KG}*[vf]
+& min1v1c                  maximum field voltage feedback
+VGU
+VG
+{VGMAX}
+& algeq                    inner loop error
+[VMIN]-[VR]+[VG]
+& tf1plim                  inner loop field regulator
+VMIN
+VM
+{KM}
+{TM}
+{VMMIN}
+{VMMAX}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VM]*[VB]
 \end{Verbatim}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\section{ST4C}\label{model-exc-ieee-st:st4c}
 
-\section{IEEET5}\label{model-exc-ieee-st:ieeet5}
+Type ST4C potential, compound, or independent source-controlled rectifier static exciter. Source: IEEE Std 421.5-2016, Figure 24.
 
-The IEEET5 (also referenced as DC5A in some conventions) is a non-continuously acting exciter similar to DC3A but uses an inner limiter block \texttt{lim\_civ} that gates the integrator holding signal within a deadband \(\pm K_V\). This creates the three-state (hold/raise/lower) behavior of rheostatic controllers.
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The selectors give the input location of each signal: PSS\_LOC 1 summation point before the take-over UEL (a), 2 summation point after it (b); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b), 3 take-over at the inner loop output (c). SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/exc-ieeet5-light}
-\caption{IEEET5 block diagram.}
-\end{figure}
+\subsection{Record}\label{model-exc-ieee-st:record-3}
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-3}
-
-\[V_{ERR} = V_{REF} - V_c\]
-
-The integrator for rheostat position:
-
-\[\dot{V}_{RH} = \frac{1}{T_{RH}} \cdot V_{ERR}, \quad V_{RMIN} \le V_{RH} \le V_{RMAX}\]
-
-The \texttt{lim\_civ} block implements the deadband gating so that integration is active only when \(|V_{ERR}| > K_V\):
-
-\[V_R = \begin{cases} V_{RMIN} & V_{ERR} < -K_V \\ V_{RH} & |V_{ERR}| \le K_V \\ V_{RMAX} & V_{ERR} > K_V \end{cases}\]
-
-\[\dot{E}_{fd} = \frac{1}{T_E}\left[V_R - \left(K_E + S_E(E_{fd})\right) E_{fd}\right]\]
+\begin{Verbatim}
+EXC ST4C RC XC TR KPR KIR TA VRMAX VRMIN KPM KIM VMMAX VMMIN VAMAX VAMIN KG TG VGMAX SW1 KC KP
+         KI XL THETAP VBMAX PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-3}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
-\toprule\noalign{}
-Parameter & Description & Unit/Type \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{Kvcomp} & Voltage compensation gain & pu \\
-\texttt{Rc} & Line drop resistance & pu \\
-\texttt{Xc} & Line drop reactance & pu \\
-\texttt{TRH} & Rheostat time & s \\
-\texttt{KV} & Controller sensitivity deadband & pu \\
-\texttt{VRMAX} & Maximum field voltage & pu \\
-\texttt{VRMIN} & Minimum field voltage & pu \\
-\texttt{TE} & Exciter integrator time constant & s \\
-\texttt{KE} & Exciter self-excitation constant & pu \\
-\texttt{E1} & Saturation point 1 & pu \\
-\texttt{SE1} & Saturation factor at \(E_1\) & pu \\
-\texttt{E2} & Saturation point 2 & pu \\
-\texttt{SE2} & Saturation factor at \(E_2\) & pu \\
-\end{longtable}\end{small}
-
-\subsection{Variants}\label{model-exc-ieee-st:variants-2}
-
-\begin{small}\begin{longtable}[]{@{}ll@{}}
-\toprule\noalign{}
-Model & Description \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{IEEET5} & Base model, non-continuously acting DC exciter \\
-\end{longtable}\end{small}
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\section{SEXS}\label{model-exc-ieee-st:sexs}
-
-The SEXS (Simplified Excitation System) is a minimal two-parameter static exciter model from CIGR\'E publications, widely used for cases where detailed exciter data is unavailable. It has no measurement filter, no line drop compensation, and no rate feedback, just a lead-lag network and a limited first-order block.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/exc-sexs-light}
-\caption{SEXS block diagram.}
-\end{figure}
-
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-4}
-
-\[\Delta V_{AVR} = V_t - V_o + V_{PSS}\]
-
-\[G_{lag}(s) = \frac{1 + sT_A}{1 + sT_B}\]
-
-\[E_{fd}(s) = G_{lag}(\Delta V_{AVR}) \cdot \frac{K_E}{1 + sT_E}, \quad E_{MIN} \le E_{fd} \le E_{MAX}\]
-
-where \(V_o = V_t + E_{fd,0}/K_E\) is computed from initial conditions to achieve zero initial error.
-
-\subsection{Parameters}\label{model-exc-ieee-st:parameters-4}
-
-\begin{small}\begin{longtable}[]{@{}lll@{}}
-\toprule\noalign{}
-Parameter & Description & Unit/Type \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{TA} & Lead-lag numerator time constant & s \\
-\texttt{TB} & Lead-lag denominator time constant & s \\
-\texttt{KE} & Exciter gain & pu \\
-\texttt{TE} & Exciter time constant & s \\
-\texttt{EMIN} & Minimum field voltage & pu \\
-\texttt{EMAX} & Maximum field voltage & pu \\
-\end{longtable}\end{small}
-
-\subsection{Variants}\label{model-exc-ieee-st:variants-3}
-
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3350}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6650}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1518}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.5030}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1114}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1181}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1155}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Model
+Datum
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Set 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Set 2
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{SEXS} & Base simplified exciter \\
-\texttt{SEXS\_IEEEST} & Adds IEEEST PSS (multi-mode: speed, power, or accelerating power input) \\
-\texttt{SEXS\_STAB3\_lim} & Adds STAB3 PSS + integral OEL \\
+\texttt{RC} & Resistive component of load compensation & pu & 0 & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0 & 0 \\
+\texttt{KPR} & Voltage regulator proportional gain & pu & 10.75 & 20 \\
+\texttt{KIR} & Voltage regulator integral gain & pu/s & 10.75 & 20 \\
+\texttt{TA} & Thyristor bridge firing control equivalent time constant & s & 0.02 & 0.02 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 1 & 1 \\
+\texttt{VRMIN} & Minimum regulator output & pu & -0.87 & -0.87 \\
+\texttt{KPM} & Forward proportional gain of inner loop field regulator & pu & 1 & 0 \\
+\texttt{KIM} & Forward integral gain of inner loop field regulator & pu/s & 0 & 14.9 \\
+\texttt{VMMAX} & Maximum output of field current regulator & pu & 99 & 1 \\
+\texttt{VMMIN} & Minimum output of field current regulator & pu & -99 & -0.87 \\
+\texttt{VAMAX} & Maximum exciter output & pu & 99 & 1 \\
+\texttt{VAMIN} & Minimum exciter output & pu & -99 & -0.87 \\
+\texttt{KG} & Feedback gain of field current regulator & pu & 0 & 0.18 \\
+\texttt{TG} & Feedback time constant of field current regulator & s & 0 & 0 \\
+\texttt{VGMAX} & Maximum feedback voltage for field current regulator & pu & 99 & 99 \\
+\texttt{SW1} & Power source selector: 1 position A, 2 position B & & 1 & 1 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0.113 & 1.8 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 9.3 & 5.5 \\
+\texttt{KI} & Compound circuit (current) gain coefficient & pu & 0 & 8.8 \\
+\texttt{XL} & Reactance associated with potential source & pu & 0.124 & 0 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 & 0 \\
+\texttt{VBMAX} & Maximum available exciter voltage & pu & 11.63 & 8.54 \\
+\texttt{PSS\_LOC} & Input location of the stabilizer output: 1 (a) or 2 (b) & & 1 & 1 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 1 & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 1 & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c) & & 1 & 1 \\
 \end{longtable}\end{small}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-3}
+The sample sets come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
+
+\begin{itemize}
+\tightlist
+\item
+  Set 1: Potential source
+\item
+  Set 2: Compound source
+\end{itemize}
+
+\subsection{Source}\label{model-exc-ieee-st:source-3}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST4C.txt}.
 
 \begin{Verbatim}
-SYNC_MACH  g1  g1
-      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
-      1.  1.  0.  0.
-      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
-      800.
-      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
-      760.
-      # H: Inertia constant (s)
-      3.
-      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
-      0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
-      0.95
-      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
-      XT
-      # Xl: Leakage reactance L_l (pu)
-      0.15
-      # Xd: d-axis synchronous reactance (pu)
-      1.1
-      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
-      0.25
-      # X"d: d-axis subtransient reactance (pu)
-      0.2
-      # Xq: q-axis synchronous reactance (pu)
-      0.7
-      # X'q: q-axis transient reactance (pu)
-      *
-      # X"q: q-axis subtransient reactance (pu)
-      0.2
-      # m: Saturation coefficient (set to 0 to neglect saturation)
-      0.1
-      # n: Saturation exponent (ignored when m = 0)
-      6.0257
-      # Ra: Armature resistance (pu)
-      0.
-      # T'do: d-axis open-circuit transient time constant (s)
-      5.00
-      # T"do: d-axis open-circuit subtransient time constant (s)
-      0.05
-      # T'qo: q-axis open-circuit transient time constant (s)
-      *
-      # T"qo: q-axis open-circuit subtransient time constant (s)
-      0.1
-EXC  SEXS
-      # TA: Lead-lag numerator time constant
-      0.1
-      # TB: Lead-lag denominator time constant
-      10.0
-      # KE: Exciter gain
-      25.0
-      # TE: Exciter time constant
-      0.5
-      # EMIN: Minimum field voltage
-      -5.0
-      # EMAX: Maximum field voltage
-      5.0
-TOR  CONSTANT
-;
+exc
+ST4C
+! IEEE Std 421.5-2016, clause 8.9, Figure 24: Type ST4C potential, compound, or independent
+! source-controlled rectifier static exciter
+! Rectifier regulation: Annex D
+! PI controllers: Annex E, Figure E.8
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st4c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The selectors give the input location of each signal, as lettered in Figure 24:
+! PSS_LOC 1 summation point before the take-over UEL (a), 2 summation point after it (b);
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b),
+! 3 take-over at the inner loop output (c).
+! SW1 1 is position A, power source from the terminal voltage and current,
+! VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of magnitude KP and angle THETAP;
+! SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KPR       ! voltage regulator proportional gain (pu)
+KIR       ! voltage regulator integral gain (pu/s)
+TA        ! thyristor bridge firing control equivalent time constant (s)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KPM       ! forward proportional gain of inner loop field regulator (pu)
+KIM       ! forward integral gain of inner loop field regulator (pu/s)
+VMMAX     ! maximum output of field current regulator (pu)
+VMMIN     ! minimum output of field current regulator (pu)
+VAMAX     ! maximum exciter output (pu)
+VAMIN     ! minimum exciter output (pu)
+KG        ! feedback gain of field current regulator (pu)
+TG        ! feedback time constant of field current regulator (s)
+VGMAX     ! maximum feedback voltage for field current regulator (pu)
+SW1       ! power source selector: 1 position A, 2 position B
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI        ! compound circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VBMAX     ! maximum available exciter voltage (pu)
+PSS_LOC   ! input location of the stabilizer output: 1 (a) or 2 (b)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VA0  = [vf]/{VB0}
+VG0  = min({KG}*[vf],{VGMAX})
+VR0  = {VG0}+equal({KIM},0.d0)*{VA0}/({KPM}+equal({KPM},0.d0))
+U0   = equal({KIR},0.d0)*{VR0}/({KPR}+equal({KPR},0.d0))
+VREF = {VC0}+{U0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {U0}-equal({PSS_LOC},2.d0)*[vs]
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {U0}-equal({PSS_LOC},2.d0)*[vs]
+HVB    = {U0}-equal({PSS_LOC},2.d0)*[vs]
+HVS    = {U0}
+LVB1   = {U0}
+LVB    = {U0}
+VR     = {VR0}
+VMIN   = {VR0}-{VG0}
+VM     = {VA0}
+UC     = equal({UEL_LOC},3.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+SUC    = equal({SCL_LOC},3.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+OC     = equal({OEL_LOC},3.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+SOC    = equal({SCL_LOC},3.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+HVC1   = {VA0}
+HVC    = {VA0}
+LVC1   = {VA0}
+LVC    = {VA0}
+VA     = {VA0}
+VGU    = {KG}*[vf]
+VG     = {VG0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VERR
+VR
+VM
+VA
+VG
+VE
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({PSS_LOC},1.d0)*[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    stabilizer after the take-over UEL (b)
+[HVS]-[HVB]-equal({PSS_LOC},2.d0)*[vs]
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVS
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& pidlim                   PI voltage regulator
+LVB
+VR
+{KPR}
+{KIR}
+0.d0
+0.d0
+{VRMIN}
+{VRMAX}
+& algeq                    inner loop error
+[VMIN]-[VR]+[VG]
+& pidlim                   PI inner loop field regulator
+VMIN
+VM
+{KPM}
+{KIM}
+0.d0
+0.d0
+{VMMIN}
+{VMMAX}
+& algeq                    UEL input of HV gate c
+[UC]-equal({UEL_LOC},3.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+& algeq                    SCL input of HV gate c
+[SUC]-equal({SCL_LOC},3.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& max2v                    HV gate c
+VM
+UC
+HVC1
+& max2v
+HVC1
+SUC
+HVC
+& algeq                    OEL input of LV gate c
+[OC]-equal({OEL_LOC},3.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+& algeq                    SCL input of LV gate c
+[SOC]-equal({SCL_LOC},3.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& min2v                    LV gate c
+HVC
+OC
+LVC1
+& min2v
+LVC1
+SOC
+LVC
+& tf1plim                  thyristor bridge
+LVC
+VA
+1.d0
+{TA}
+{VAMIN}
+{VAMAX}
+& tf1p                     field voltage feedback
+vf
+VGU
+{KG}
+{TG}
+& min1v1c                  maximum field voltage feedback
+VGU
+VG
+{VGMAX}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VA]*[VB]
 \end{Verbatim}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\section{ST5C}\label{model-exc-ieee-st:st5c}
 
-\section{ENTSOE\_simp}\label{model-exc-ieee-st:entsoe_simp}
+Type ST5C static potential source excitation system. Source: IEEE Std 421.5-2016, Figure 25.
 
-The ENTSO-E simplified exciter combines a built-in speed-signal PSS with a simple lead-lag AVR and first-order exciter block. It is the standard ENTSO-E model for dynamic studies where detailed exciter data is unavailable.
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters after the take-over limits. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). The first lead-lag of each path is limited to {[}VRMIN/KR, VRMAX/KR{]}.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/exc-entsoe-simp-light}
-\caption{ENTSOE\_simp block diagram.}
-\end{figure}
+\subsection{Record}\label{model-exc-ieee-st:record-4}
 
-\subsection{Mathematical Description}\label{model-exc-ieee-st:mathematical-description-5}
+\begin{Verbatim}
+EXC ST5C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2 VRMAX VRMIN KC T1
+         OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
 
-The PSS (speed input \(\omega - 1\)) uses two washout stages and two lead-lag stages:
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-4}
 
-\[V_{PSS}(s) = (\omega - 1) \cdot \frac{sT_{W1}}{1+sT_{W1}} \cdot \frac{sT_{W2}}{1+sT_{W2}} \cdot K_{S1} \cdot \frac{1+sT_1}{1+sT_2} \cdot \frac{1+sT_3}{1+sT_4}\]
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1657}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.6037}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0946}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1360}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0 \\
+\texttt{KR} & Regulator gain & pu & 200 \\
+\texttt{TB1} & Voltage regulator denominator (lag) time constant, first block & s & 6 \\
+\texttt{TC1} & Voltage regulator numerator (lead) time constant, first block & s & 0.8 \\
+\texttt{TB2} & Voltage regulator denominator (lag) time constant, second block & s & 0.01 \\
+\texttt{TC2} & Voltage regulator numerator (lead) time constant, second block & s & 0.08 \\
+\texttt{TUB1} & UEL regulator denominator (lag) time constant, first block & s & 10 \\
+\texttt{TUC1} & UEL regulator numerator (lead) time constant, first block & s & 2 \\
+\texttt{TUB2} & UEL regulator denominator (lag) time constant, second block & s & 0.05 \\
+\texttt{TUC2} & UEL regulator numerator (lead) time constant, second block & s & 0.1 \\
+\texttt{TOB1} & OEL regulator denominator (lag) time constant, first block & s & 2 \\
+\texttt{TOC1} & OEL regulator numerator (lead) time constant, first block & s & 0.1 \\
+\texttt{TOB2} & OEL regulator denominator (lag) time constant, second block & s & 0.08 \\
+\texttt{TOC2} & OEL regulator numerator (lead) time constant, second block & s & 0.08 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 5 \\
+\texttt{VRMIN} & Minimum regulator output & pu & -4 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0.004 \\
+\texttt{T1} & Thyristor bridge firing control equivalent time constant & s & 0.004 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a) or 2 (b) & & 1 \\
+\end{longtable}\end{small}
 
-The AVR:
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
 
-\[\Delta V_{AVR} = V_t - V_o + V_{PSS}\]
+\subsection{ST5B data}\label{model-exc-ieee-st:st5b-data}
 
-\[G_{lag}(s) = \frac{1 + sT_A}{1 + sT_B}\]
+ST5C supersedes ST5B, which RAMSES does not provide. Data written for ST5B are entered as ST5C with exactly the same parameters.
 
-\[E_{fd}(s) = G_{lag}(\Delta V_{AVR}) \cdot \frac{K_E}{1 + sT_E}, \quad E_{MIN} \le E_{fd} \le E_{MAX}\]
+\subsection{Source}\label{model-exc-ieee-st:source-4}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST5C.txt}.
+
+\begin{Verbatim}
+exc
+ST5C
+! IEEE Std 421.5-2016, clause 8.11, Figure 25: Type ST5C static potential source excitation system
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st5c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters after the take-over limits. The selectors give the
+! input location of each limiter signal, as lettered in Figure 25:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the voltage regulator input (b).
+! The UEL is active when its input at (b) is the output of the HV gate, and the OEL
+! when its input at (b) is the output of the LV gate; an active UEL selects the UEL
+! lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL).
+! The first lead-lag of each path is limited to [VRMIN/KR, VRMAX/KR].
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KR        ! regulator gain (pu)
+TB1       ! voltage regulator denominator (lag) time constant, first block (s)
+TC1       ! voltage regulator numerator (lead) time constant, first block (s)
+TB2       ! voltage regulator denominator (lag) time constant, second block (s)
+TC2       ! voltage regulator numerator (lead) time constant, second block (s)
+TUB1      ! UEL regulator denominator (lag) time constant, first block (s)
+TUC1      ! UEL regulator numerator (lead) time constant, first block (s)
+TUB2      ! UEL regulator denominator (lag) time constant, second block (s)
+TUC2      ! UEL regulator numerator (lead) time constant, second block (s)
+TOB1      ! OEL regulator denominator (lag) time constant, first block (s)
+TOC1      ! OEL regulator numerator (lead) time constant, first block (s)
+TOB2      ! OEL regulator denominator (lag) time constant, second block (s)
+TOC2      ! OEL regulator numerator (lead) time constant, second block (s)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+T1        ! thyristor bridge firing control equivalent time constant (s)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+VC0   = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VR0   = [vf]+{KC}*[if]
+VA0   = {VR0}/{KR}
+VREF  = {VC0}+{VA0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {VA0}-[vs]
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = [VERR]
+HVB    = [VERR]
+LVB1   = [VERR]
+LVB    = [VERR]
+DU     = [UB]-max([VERR],[SUB])
+DO     = min([HVB],[SOB])-[OB]
+VSUM   = {VA0}
+A2     = {VA0}
+A1     = {VA0}
+U2     = {VA0}
+U1     = {VA0}
+O2     = {VA0}
+O1     = {VA0}
+SWU    = {VA0}
+SWO    = {VA0}
+RU     = {VR0}
+VR     = {VR0}
+VRC    = [vf]
+VTMIN  = [v]*{VRMIN}
+VTMAX  = [v]*{VRMAX}
+
+%observables
+
+VC
+VERR
+VSUM
+SWO
+VR
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    UEL active when not below the other inputs of HV gate b
+[DU]-[UB]+max([VERR],[SUB])
+& algeq                    OEL active when not above the other inputs of LV gate b
+[DO]-min([HVB],[SOB])+[OB]
+& algeq                    stabilizer input
+[VSUM]-[LVB]-[vs]
+& tf1p1z                   voltage regulator, second lead-lag
+VSUM
+A2
+1.d0
+{TC2}
+{TB2}
+& tf1p1zlim                voltage regulator, first lead-lag
+A2
+A1
+1.d0
+{TC1}
+{TB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& tf1p1z                   UEL regulator, second lead-lag
+VSUM
+U2
+1.d0
+{TUC2}
+{TUB2}
+& tf1p1zlim                UEL regulator, first lead-lag
+U2
+U1
+1.d0
+{TUC1}
+{TUB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& tf1p1z                   OEL regulator, second lead-lag
+VSUM
+O2
+1.d0
+{TOC2}
+{TOB2}
+& tf1p1zlim                OEL regulator, first lead-lag
+O2
+O1
+1.d0
+{TOC1}
+{TOB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& swsign                   SWUEL
+U1
+A1
+DU
+SWU
+& swsign                   SWOEL
+O1
+SWU
+DO
+SWO
+& algeq                    regulator gain
+[RU]-{KR}*[SWO]
+& lim                      regulator output limits
+RU
+VR
+{VRMIN}
+{VRMAX}
+& algeq                    regulator output less the commutation drop KC.IFD
+[VRC]-[VR]+{KC}*[if]
+& algeq                    lower limit of the bridge output
+[VTMIN]-[v]*{VRMIN}
+& algeq                    upper limit of the bridge output
+[VTMAX]-[v]*{VRMAX}
+& tf1pvlim                 thyristor bridge
+VRC
+vf
+VTMIN
+VTMAX
+1.d0
+{T1}
+\end{Verbatim}
+
+\section{ST6C}\label{model-exc-ieee-st:st6c}
+
+Type ST6C static potential and compound source excitation system with field current limiter. Source: IEEE Std 421.5-2016, Figure 26.
+
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters at the input of the PI voltage regulator. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point at the voltage error (a), 2 take-over at the voltage regulator input (b), 3 summation point at the PI regulator input (c), 4 take-over at the inner loop output (d). The field current limiter output VFCL = max(KLR.(KCI.ILR - IFD), VRMIN) is the upper limit of the PI regulator when below VAMAX, and enters the LV gate at the bridge input. SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+
+\subsection{Record}\label{model-exc-ieee-st:record-5}
+
+\begin{Verbatim}
+EXC ST6C RC XC TR KPA KIA KFF KM KG TG VAMAX VAMIN VRMAX VRMIN VMMAX VMMIN TA KLR KCI ILR SW1
+         KC KP KI XL THETAP VBMAX OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
 
 \subsection{Parameters}\label{model-exc-ieee-st:parameters-5}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1621}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5680}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1232}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1467}}
+@{}}
 \toprule\noalign{}
-Parameter & Description & Unit/Type \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{TW1} & First washout time constant & s \\
-\texttt{TW2} & Second washout time constant & s \\
-\texttt{KS1} & PSS gain & pu \\
-\texttt{T1} & First lead-lag numerator & s \\
-\texttt{T2} & First lead-lag denominator & s \\
-\texttt{T3} & Second lead-lag numerator & s \\
-\texttt{T4} & Second lead-lag denominator & s \\
-\texttt{VSTMIN} & PSS output lower limit & pu \\
-\texttt{VSTMAX} & PSS output upper limit & pu \\
-\texttt{TA} & AVR lead-lag numerator & s \\
-\texttt{TB} & AVR lead-lag denominator & s \\
-\texttt{KE} & Exciter gain & pu \\
-\texttt{TE} & Exciter time constant & s \\
-\texttt{EMIN} & Minimum field voltage & pu \\
-\texttt{EMAX} & Maximum field voltage & pu \\
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0.012 \\
+\texttt{KPA} & Voltage regulator proportional gain & pu & 18.038 \\
+\texttt{KIA} & Voltage regulator integral gain & pu/s & 45.094 \\
+\texttt{KFF} & Pre-control gain constant of the inner loop field voltage regulator & pu & 1 \\
+\texttt{KM} & Forward gain constant of the inner loop field voltage regulator & pu & 1 \\
+\texttt{KG} & Feedback gain constant of the inner loop field voltage regulator & pu & 1 \\
+\texttt{TG} & Feedback time constant of the inner loop field voltage regulator & s & 0.02 \\
+\texttt{VAMAX} & Maximum voltage regulator output & pu & 4.81 \\
+\texttt{VAMIN} & Minimum voltage regulator output & pu & -3.85 \\
+\texttt{VRMAX} & Maximum regulator output limit & pu & 4.81 \\
+\texttt{VRMIN} & Minimum regulator output limit & pu & -3.85 \\
+\texttt{VMMAX} & Maximum rectifier output limit & pu & 4.81 \\
+\texttt{VMMIN} & Minimum rectifier output limit & pu & -3.85 \\
+\texttt{TA} & Thyristor bridge firing control equivalent time constant & s & 0.02 \\
+\texttt{KLR} & Exciter output current limiter gain & pu & 17.33 \\
+\texttt{KCI} & Exciter output current limit adjustment & pu & 1.0577 \\
+\texttt{ILR} & Exciter output current limit reference & pu & 4.164 \\
+\texttt{SW1} & Power source selector: 1 position A, 2 position B & & 1 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 1 \\
+\texttt{KI} & Compound circuit (current) gain coefficient & pu & 0 \\
+\texttt{XL} & Reactance associated with potential source & pu & 0 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 \\
+\texttt{VBMAX} & Maximum available exciter voltage & pu & 99 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a), 2 (b), 3 (c) or 4 (d) & & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a), 2 (b), 3 (c) or 4 (d) & & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a), 2 (b), 3 (c) or 4 (d) & & 1 \\
 \end{longtable}\end{small}
 
-\subsection{Variants}\label{model-exc-ieee-st:variants-4}
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
-\toprule\noalign{}
-Model & Description \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{ENTSOE\_simp} & Base ENTSO-E simplified model with integrated PSS \\
-\texttt{ENTSOE\_lim} & Adds integral OEL (same structure as \texttt{AC8B\_lim} OEL) \\
-\end{longtable}\end{small}
+\subsection{Source}\label{model-exc-ieee-st:source-5}
 
-\subsection{Usage Example}\label{model-exc-ieee-st:usage-example-4}
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST6C.txt}.
 
 \begin{Verbatim}
-SYNC_MACH  g1  g1
-      # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
-      1.  1.  0.  0.
-      # SNOM: Nominal apparent power, used as base power in the machine model (MVA)
-      800.
-      # Pnom: Nominal active power of the turbine, used as base power for the turbine model (MW)
-      760.
-      # H: Inertia constant (s)
-      3.
-      # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
-      0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
-      0.95
-      # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
-      XT
-      # Xl: Leakage reactance L_l (pu)
-      0.15
-      # Xd: d-axis synchronous reactance (pu)
-      1.1
-      # X'd: d-axis transient reactance (must be smaller than Xd) (pu)
-      0.25
-      # X"d: d-axis subtransient reactance (pu)
-      0.2
-      # Xq: q-axis synchronous reactance (pu)
-      0.7
-      # X'q: q-axis transient reactance (pu)
-      *
-      # X"q: q-axis subtransient reactance (pu)
-      0.2
-      # m: Saturation coefficient (set to 0 to neglect saturation)
-      0.1
-      # n: Saturation exponent (ignored when m = 0)
-      6.0257
-      # Ra: Armature resistance (pu)
-      0.
-      # T'do: d-axis open-circuit transient time constant (s)
-      5.00
-      # T"do: d-axis open-circuit subtransient time constant (s)
-      0.05
-      # T'qo: q-axis open-circuit transient time constant (s)
-      *
-      # T"qo: q-axis open-circuit subtransient time constant (s)
-      0.1
-EXC  ENTSOE_simp
-      # TW1: First PSS washout time constant (s)
-      10.0
-      # TW2: Second PSS washout time constant (s)
-      3.0
-      # KS1: PSS gain, applied in the first lead-lag (pu/pu)
-      10.0
-      # T1: PSS first lead-lag numerator time constant (s)
-      0.2
-      # T2: PSS first lead-lag denominator time constant (s)
-      0.1
-      # T3: PSS second lead-lag numerator time constant (s)
-      0.1
-      # T4: PSS second lead-lag denominator time constant (s)
-      0.1
-      # VSTMIN: PSS output lower limit (pu)
-      -0.05
-      # VSTMAX: PSS output upper limit (pu)
-      0.05
-      # TA: AVR lead-lag numerator time constant (s)
-      0.05
-      # TB: AVR lead-lag denominator time constant (s)
-      0.1
-      # KE: Exciter gain (pu/pu)
-      25.0
-      # TE: Exciter time constant (s)
-      1.0
-      # EMIN: Minimum field voltage (pu)
-      -10.0
-      # EMAX: Maximum field voltage (pu)
-      10.0
-TOR  CONSTANT
-;
+exc
+ST6C
+! IEEE Std 421.5-2016, clause 8.13, Figure 26: Type ST6C static potential and compound source
+! excitation system with field current limiter
+! Rectifier regulation: Annex D
+! PI controller: Annex E, Figure E.8
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st6c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the input of the PI voltage regulator. The selectors
+! give the input location of each limiter signal, as lettered in Figure 26:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point at the voltage error (a), 2 take-over at the
+! voltage regulator input (b), 3 summation point at the PI regulator input (c),
+! 4 take-over at the inner loop output (d).
+! The field current limiter output VFCL = max(KLR.(KCI.ILR - IFD), VRMIN) is the upper
+! limit of the PI regulator when below VAMAX, and enters the LV gate at the bridge input.
+! SW1 1 is position A, power source from the terminal voltage and current,
+! VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of magnitude KP and angle THETAP;
+! SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KPA       ! voltage regulator proportional gain (pu)
+KIA       ! voltage regulator integral gain (pu/s)
+KFF       ! pre-control gain constant of the inner loop field voltage regulator (pu)
+KM        ! forward gain constant of the inner loop field voltage regulator (pu)
+KG        ! feedback gain constant of the inner loop field voltage regulator (pu)
+TG        ! feedback time constant of the inner loop field voltage regulator (s)
+VAMAX     ! maximum voltage regulator output (pu)
+VAMIN     ! minimum voltage regulator output (pu)
+VRMAX     ! maximum regulator output limit (pu)
+VRMIN     ! minimum regulator output limit (pu)
+VMMAX     ! maximum rectifier output limit (pu)
+VMMIN     ! minimum rectifier output limit (pu)
+TA        ! thyristor bridge firing control equivalent time constant (s)
+KLR       ! exciter output current limiter gain (pu)
+KCI       ! exciter output current limit adjustment (pu)
+ILR       ! exciter output current limit reference (pu)
+SW1       ! power source selector: 1 position A, 2 position B
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI        ! compound circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VBMAX     ! maximum available exciter voltage (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b), 3 (c) or 4 (d)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b), 3 (c) or 4 (d)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b), 3 (c) or 4 (d)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VM0  = [vf]/{VB0}
+VA0  = ({VM0}+{KM}*{KG}*[vf])/({KM}+{KFF})
+U0   = equal({KIA},0.d0)*{VA0}/({KPA}+equal({KPA},0.d0))-[vs]-equal({OEL_LOC},3.d0)*[voelsum]-equal({UEL_LOC},3.d0)*[vuelsum]-equal({SCL_LOC},3.d0)*[vsclsum]
+VREF = {VC0}+{U0}-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {U0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {U0}
+HVB    = {U0}
+LVB1   = {U0}
+LVB    = {U0}
+VSUM   = {U0}+[vs]+equal({OEL_LOC},3.d0)*[voelsum]+equal({UEL_LOC},3.d0)*[vuelsum]+equal({SCL_LOC},3.d0)*[vsclsum]
+FCLU   = {KLR}*({KCI}*{ILR}-[if])
+FCL    = max({KLR}*({KCI}*{ILR}-[if]),{VRMIN})
+VA     = {VA0}
+VG     = {KG}*[vf]
+VRU    = {VM0}
+VRL    = {VM0}
+UD     = equal({UEL_LOC},4.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},4.d0))
+SUD    = equal({SCL_LOC},4.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+OD     = equal({OEL_LOC},4.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},4.d0))
+SOD    = equal({SCL_LOC},4.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+HVD1   = {VM0}
+HVD    = {VM0}
+LVD1   = {VM0}
+VR     = {VM0}
+VRF    = {VM0}
+VM     = {VM0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VERR
+VSUM
+VA
+VR
+FCL
+VM
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    stabilizer and summation point inputs (c)
+[VSUM]-[LVB]-[vs]-equal({OEL_LOC},3.d0)*[voelsum]-equal({UEL_LOC},3.d0)*[vuelsum]-equal({SCL_LOC},3.d0)*[vsclsum]
+& algeq                    field current limiter
+[FCLU]-{KLR}*({KCI}*{ILR}-[if])
+& max1v1c                  minimum of the field current limiter output
+FCLU
+FCL
+{VRMIN}
+& pidlim                   PI voltage regulator, upper limit min(VAMAX, VFCL)
+VSUM
+VA
+{KPA}
+{KIA}
+0.d0
+0.d0
+{VAMIN}
+min({VAMAX},[FCL])
+& tf1p                     field voltage feedback
+vf
+VG
+{KG}
+{TG}
+& algeq                    inner loop field voltage regulator with pre-control
+[VRU]-{KM}*([VA]-[VG])-{KFF}*[VA]
+& lim                      regulator output limits
+VRU
+VRL
+{VRMIN}
+{VRMAX}
+& algeq                    UEL input of HV gate d
+[UD]-equal({UEL_LOC},4.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},4.d0))
+& algeq                    SCL input of HV gate d
+[SUD]-equal({SCL_LOC},4.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+& max2v                    HV gate d
+VRL
+UD
+HVD1
+& max2v
+HVD1
+SUD
+HVD
+& algeq                    OEL input of LV gate d
+[OD]-equal({OEL_LOC},4.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},4.d0))
+& algeq                    SCL input of LV gate d
+[SOD]-equal({SCL_LOC},4.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},4.d0))
+& min2v                    LV gate d
+HVD
+OD
+LVD1
+& min2v
+LVD1
+SOD
+VR
+& min2v                    LV gate of the field current limiter
+VR
+FCL
+VRF
+& tf1plim                  thyristor bridge
+VRF
+VM
+1.d0
+{TA}
+{VMMIN}
+{VMMAX}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VM]*[VB]
+\end{Verbatim}
+
+\section{ST7C}\label{model-exc-ieee-st:st7c}
+
+Type ST7C static potential source excitation system. Source: IEEE Std 421.5-2016, Figure 27.
+
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters at the voltage regulator input. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point at the voltage reference (a), 2 take-over at the voltage reference (b), 3 take-over at the voltage regulator output (c). The limited voltage reference VFB is the observable VFB. The field voltage feedback FB = KIA/(1+sTIA).EFD is subtracted from the lead-lag output and sets the limits of the gates after KPA: VT.VRMIN - KH.FB for the HV gate and VT.VRMAX - KL.FB for the LV gate.
+
+\subsection{Record}\label{model-exc-ieee-st:record-6}
+
+\begin{Verbatim}
+EXC ST7C RC XC TR TG TF VMAX VMIN KPA TB TC TA VRMAX VRMIN KL KH KIA TIA OEL_LOC UEL_LOC
+         SCL_LOC
+\end{Verbatim}
+
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-6}
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1711}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5939}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1115}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1236}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0 \\
+\texttt{TG} & Lead time constant of the voltage feedback & s & 1 \\
+\texttt{TF} & Lag time constant of the voltage feedback & s & 1 \\
+\texttt{VMAX} & Maximum voltage reference & pu & 1.1 \\
+\texttt{VMIN} & Minimum voltage reference & pu & 0.9 \\
+\texttt{KPA} & Voltage regulator gain & pu & 40 \\
+\texttt{TB} & Voltage regulator denominator (lag) time constant & s & 1 \\
+\texttt{TC} & Voltage regulator numerator (lead) time constant & s & 1 \\
+\texttt{TA} & Thyristor bridge firing control equivalent time constant & s & 0 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 5 \\
+\texttt{VRMIN} & Minimum regulator output & pu & -4.5 \\
+\texttt{KL} & Gain of the field voltage feedback to the LV gate limit & pu & 1 \\
+\texttt{KH} & Gain of the field voltage feedback to the HV gate limit & pu & 1 \\
+\texttt{KIA} & Field voltage feedback gain & pu & 1 \\
+\texttt{TIA} & Field voltage feedback time constant & s & 3 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c) & & 1 \\
+\end{longtable}\end{small}
+
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
+
+\subsection{ST7B data}\label{model-exc-ieee-st:st7b-data}
+
+ST7C supersedes ST7B, which RAMSES does not provide. Data written for ST7B are entered as ST7C with the same parameters and TA = 0.
+
+\subsection{Source}\label{model-exc-ieee-st:source-6}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST7C.txt}.
+
+\begin{Verbatim}
+exc
+ST7C
+! IEEE Std 421.5-2016, clause 8.15, Figure 27: Type ST7C static potential source excitation system
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st7c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the voltage regulator input. The selectors give the
+! input location of each limiter signal, as lettered in Figure 27:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point at the voltage reference (a), 2 take-over at the
+! voltage reference (b), 3 take-over at the voltage regulator output (c).
+! The limited voltage reference VFB is the observable VFB.
+! The field voltage feedback FB = KIA/(1+sTIA).EFD is subtracted from the lead-lag output
+! and sets the limits of the gates after KPA: VT.VRMIN - KH.FB for the HV gate and
+! VT.VRMAX - KL.FB for the LV gate.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+TG        ! lead time constant of the voltage feedback (s)
+TF        ! lag time constant of the voltage feedback (s)
+VMAX      ! maximum voltage reference (pu)
+VMIN      ! minimum voltage reference (pu)
+KPA       ! voltage regulator gain (pu)
+TB        ! voltage regulator denominator (lag) time constant (s)
+TC        ! voltage regulator numerator (lead) time constant (s)
+TA        ! thyristor bridge firing control equivalent time constant (s)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KL        ! gain of the field voltage feedback to the LV gate limit (pu)
+KH        ! gain of the field voltage feedback to the HV gate limit (pu)
+KIA       ! field voltage feedback gain (pu)
+TIA       ! field voltage feedback time constant (s)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c)
+
+%parameters
+
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+FB0  = {KIA}*[vf]
+X0   = [vf]+{FB0}
+VFB0 = {X0}/{KPA}+{VC0}-[vs]
+VREF = {VFB0}-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VCF    = {VC0}
+VREFS  = {VFB0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {VFB0}
+HVB    = {VFB0}
+LVB1   = {VFB0}
+LVB    = {VFB0}
+VFB    = {VFB0}
+VERR   = {X0}/{KPA}
+XU     = {X0}
+FB     = {FB0}
+HLIM   = [v]*{VRMIN}-{KH}*{FB0}
+LLIM   = [v]*{VRMAX}-{KL}*{FB0}
+XH     = {X0}
+XL     = {X0}
+LL     = {X0}
+VRU    = [vf]
+UC     = equal({UEL_LOC},3.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+SUC    = equal({SCL_LOC},3.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+OC     = equal({OEL_LOC},3.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+SOC    = equal({SCL_LOC},3.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+HVC1   = [vf]
+HVC    = [vf]
+LVC1   = [vf]
+LVC    = [vf]
+VTMIN  = [v]*{VRMIN}
+VTMAX  = [v]*{VRMAX}
+
+%observables
+
+VC
+VFB
+VERR
+XU
+LL
+FB
+LVC
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& tf1p1z                   voltage feedback lead-lag
+VC
+VCF
+1.d0
+{TG}
+{TF}
+& algeq                    voltage reference with the summation point inputs (a)
+{VREF}+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VREFS]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VREFS
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& lim                      voltage reference limits
+LVB
+VFB
+{VMIN}
+{VMAX}
+& algeq                    voltage error
+[VERR]-[VFB]-[vs]+[VCF]
+& algeq                    voltage regulator gain
+[XU]-{KPA}*[VERR]
+& tf1p                     field voltage feedback
+vf
+FB
+{KIA}
+{TIA}
+& algeq                    HV gate limit
+[HLIM]-[v]*{VRMIN}+{KH}*[FB]
+& algeq                    LV gate limit
+[LLIM]-[v]*{VRMAX}+{KL}*[FB]
+& max2v                    HV gate
+XU
+HLIM
+XH
+& min2v                    LV gate
+XH
+LLIM
+XL
+& tf1p1z                   voltage regulator lead-lag
+XL
+LL
+1.d0
+{TC}
+{TB}
+& algeq                    field voltage feedback
+[VRU]-[LL]+[FB]
+& algeq                    UEL input of HV gate c
+[UC]-equal({UEL_LOC},3.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+& algeq                    SCL input of HV gate c
+[SUC]-equal({SCL_LOC},3.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& max2v                    HV gate c
+VRU
+UC
+HVC1
+& max2v
+HVC1
+SUC
+HVC
+& algeq                    OEL input of LV gate c
+[OC]-equal({OEL_LOC},3.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+& algeq                    SCL input of LV gate c
+[SOC]-equal({SCL_LOC},3.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& min2v                    LV gate c
+HVC
+OC
+LVC1
+& min2v
+LVC1
+SOC
+LVC
+& algeq                    lower limit of the bridge output
+[VTMIN]-[v]*{VRMIN}
+& algeq                    upper limit of the bridge output
+[VTMAX]-[v]*{VRMAX}
+& tf1pvlim                 thyristor bridge
+LVC
+vf
+VTMIN
+VTMAX
+1.d0
+{TA}
+\end{Verbatim}
+
+\section{ST8C}\label{model-exc-ieee-st:st8c}
+
+Type ST8C static potential-compound source excitation system. Source: IEEE Std 421.5-2016, Figure 28.
+
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters at the voltage error. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the field current regulator input (b). EFD = VR.VB1 + VB2. SW1 1 is position A, VE = \textbar KP.VT + j(KI1 + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, VE = KP. VB1 = VE.FEX(KC1.IFD/VE) not above VB1MAX. VB2 = VI.FEX(KC2.IFD/VI) not above VB2MAX, with VI = \textbar KI2.IT\textbar{} not below 0.001; KI2 = KC2 = VB2MAX = 0 removes it.
+
+\subsection{Record}\label{model-exc-ieee-st:record-7}
+
+\begin{Verbatim}
+EXC ST8C RC XC TR KPR KIR VPIMAX VPIMIN KPA KIA VAMAX VAMIN KA TA VRMAX VRMIN KF TF SW1 KC1 KP
+         KI1 XL THETAP VB1MAX KC2 KI2 VB2MAX OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
+
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-7}
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1705}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5687}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1256}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1351}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0.0226 \\
+\texttt{KPR} & Voltage regulator proportional gain & pu & 6.6 \\
+\texttt{KIR} & Voltage regulator integral gain & pu/s & 30 \\
+\texttt{VPIMAX} & Maximum voltage regulator output & pu & 16 \\
+\texttt{VPIMIN} & Minimum voltage regulator output & pu & -16 \\
+\texttt{KPA} & Field current regulator proportional gain & pu & 2.38 \\
+\texttt{KIA} & Field current regulator integral gain & pu/s & 0 \\
+\texttt{VAMAX} & Maximum field current regulator output & pu & 1 \\
+\texttt{VAMIN} & Minimum field current regulator output & pu & -1 \\
+\texttt{KA} & Controlled rectifier bridge gain & pu & 4.295 \\
+\texttt{TA} & Controlled rectifier bridge equivalent time constant & s & 0.0017 \\
+\texttt{VRMAX} & Maximum controlled rectifier bridge output & pu & 4.27 \\
+\texttt{VRMIN} & Minimum controlled rectifier bridge output & pu & -3.64 \\
+\texttt{KF} & Exciter field current feedback gain & pu & 1 \\
+\texttt{TF} & Field current feedback time constant & s & 0.0226 \\
+\texttt{SW1} & Power source selector: 1 position A, 2 position B & & 1 \\
+\texttt{KC1} & Rectifier loading factor proportional to commutating reactance & pu & 0.062 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 1 \\
+\texttt{KI1} & Potential circuit (current) gain coefficient & pu & 0 \\
+\texttt{XL} & Reactance associated with potential source & pu & 0 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 \\
+\texttt{VB1MAX} & Maximum available exciter voltage & pu & 2 \\
+\texttt{KC2} & Rectifier loading factor proportional to commutating reactance, additive source & pu & 0 \\
+\texttt{KI2} & Potential circuit (current) gain coefficient, additive source & pu & 0 \\
+\texttt{VB2MAX} & Maximum available exciter voltage, additive source & pu & 0 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a) or 2 (b) & & 1 \\
+\end{longtable}\end{small}
+
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
+
+\subsection{Source}\label{model-exc-ieee-st:source-7}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST8C.txt}.
+
+\begin{Verbatim}
+exc
+ST8C
+! IEEE Std 421.5-2016, clause 8.16, Figure 28: Type ST8C static potential-compound source
+! excitation system
+! Rectifier regulation: Annex D
+! PI controllers: Annex E, Figure E.8
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st8c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 28:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the field current regulator input (b).
+! EFD = VR.VB1 + VB2. SW1 1 is position A, VE = |KP.VT + j(KI1 + KP.XL).IT|, with the complex
+! gain KP of magnitude KP and angle THETAP; SW1 2 is position B, VE = KP.
+! VB1 = VE.FEX(KC1.IFD/VE) not above VB1MAX. VB2 = VI.FEX(KC2.IFD/VI) not above VB2MAX, with
+! VI = |KI2.IT| not below 0.001; KI2 = KC2 = VB2MAX = 0 removes it.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KPR       ! voltage regulator proportional gain (pu)
+KIR       ! voltage regulator integral gain (pu/s)
+VPIMAX    ! maximum voltage regulator output (pu)
+VPIMIN    ! minimum voltage regulator output (pu)
+KPA       ! field current regulator proportional gain (pu)
+KIA       ! field current regulator integral gain (pu/s)
+VAMAX     ! maximum field current regulator output (pu)
+VAMIN     ! minimum field current regulator output (pu)
+KA        ! controlled rectifier bridge gain (pu)
+TA        ! controlled rectifier bridge equivalent time constant (s)
+VRMAX     ! maximum controlled rectifier bridge output (pu)
+VRMIN     ! minimum controlled rectifier bridge output (pu)
+KF        ! exciter field current feedback gain (pu)
+TF        ! field current feedback time constant (s)
+SW1       ! power source selector: 1 position A, 2 position B
+KC1       ! rectifier loading factor proportional to commutating reactance (pu)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI1       ! potential circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VB1MAX    ! maximum available exciter voltage (pu)
+KC2       ! rectifier loading factor proportional to commutating reactance, additive source (pu)
+KI2       ! potential circuit (current) gain coefficient, additive source (pu)
+VB2MAX    ! maximum available exciter voltage, additive source (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI1}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB10 = min(vrectif([if],{VE0},{KC1}),{VB1MAX})
+VI0  = max({KI2}*dsqrt([p]**2+[q]**2)/[v],0.001d0)
+VB20 = min(vrectif([if],{VI0},{KC2}),{VB2MAX})
+VR0  = ([vf]-{VB20})/{VB10}
+VA0  = {VR0}/{KA}
+UA0  = equal({KIA},0.d0)*{VA0}/({KPA}+equal({KPA},0.d0))
+IREF0 = {KF}*[if]+{UA0}
+U0   = equal({KIR},0.d0)*{IREF0}/({KPR}+equal({KPR},0.d0))
+VREF = {VC0}+{U0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {U0}
+IFDREF = {IREF0}
+IFDF   = {KF}*[if]
+IERR   = {UA0}
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = {UA0}
+HVB    = {UA0}
+LVB1   = {UA0}
+LVB    = {UA0}
+VA     = {VA0}
+VR     = {VR0}
+VE     = {VE0}
+VBU1   = vrectif([if],{VE0},{KC1})
+VB1    = {VB10}
+VIU    = {KI2}*dsqrt([p]**2+[q]**2)/[v]
+VI     = {VI0}
+VBU2   = vrectif([if],{VI0},{KC2})
+VB2    = {VB20}
+
+%observables
+
+VC
+VERR
+IFDREF
+IFDF
+VA
+VR
+VB1
+VB2
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the stabilizer and the summation point inputs (a)
+{VREF}-[VC]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& pidlim                   PI voltage regulator
+VERR
+IFDREF
+{KPR}
+{KIR}
+0.d0
+0.d0
+{VPIMIN}
+{VPIMAX}
+& tf1p                     field current feedback
+if
+IFDF
+{KF}
+{TF}
+& algeq                    field current error
+[IERR]-[IFDREF]+[IFDF]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+IERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& pidlim                   PI field current regulator
+LVB
+VA
+{KPA}
+{KIA}
+0.d0
+0.d0
+{VAMIN}
+{VAMAX}
+& tf1plim                  controlled rectifier bridge
+VA
+VR
+{KA}
+{TA}
+{VRMIN}
+{VRMAX}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC1.IFD/VE)
+[VBU1]-vrectif([if],[VE],{KC1})
+& min1v1c                  maximum available exciter voltage
+VBU1
+VB1
+{VB1MAX}
+& algeq                    additive source signal |KI2.IT|
+[VIU]-{KI2}*dsqrt([p]**2+[q]**2)/[v]
+& max1v1c                  additive source signal not below 0.001
+VIU
+VI
+0.001d0
+& algeq                    additive source rectifier regulation, VI.FEX(KC2.IFD/VI)
+[VBU2]-vrectif([if],[VI],{KC2})
+& min1v1c                  maximum available additive exciter voltage
+VBU2
+VB2
+{VB2MAX}
+& algeq                    field voltage
+[vf]-[VR]*[VB1]-[VB2]
+\end{Verbatim}
+
+\section{ST9C}\label{model-exc-ieee-st:st9c}
+
+Type ST9C static potential-compound source excitation system. Source: IEEE Std 421.5-2016, Figure 29.
+
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The stabilizer output enters at the voltage error. The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point at the voltage error (a), 2 take-over (b). The differential stage sTCD/(1+sTBD).VC acts through a dead band of +-ZA. The voltage regulator output is VHV + Z, with VHV the output of the HV gate after the gain KA and Z the state of the integral path, which follows the output of the LV gate with time constant TA, or TAUEL while the UEL acts at the HV gate: the weight W = KU.(VHV - KA.VERR), limited to {[}0, 1{]}, selects 1/TAUEL against 1/TA. SW1 1 is position A, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, VE = KP.
+
+\subsection{Record}\label{model-exc-ieee-st:record-8}
+
+\begin{Verbatim}
+EXC ST9C RC XC TR TCD TBD ZA KA KU TA TAUEL VRMIN VRMAX KAS TAS KP THETAP KI XL SW1 KC VBMAX
+         OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
+
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-8}
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5690}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1286}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1357}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0 \\
+\texttt{TCD} & Time constant of the differential part of the AVR & s & 0.06 \\
+\texttt{TBD} & Filter time constant of the differential part of the AVR & s & 0.03 \\
+\texttt{ZA} & Dead band of the differential part & pu & 0.036 \\
+\texttt{KA} & AVR gain & pu & 12 \\
+\texttt{KU} & Gain associated with the activation of the take-over UEL & pu & 10000 \\
+\texttt{TA} & Time constant of the AVR & s & 2 \\
+\texttt{TAUEL} & Time constant of the underexcitation limiter & s & 2 \\
+\texttt{VRMIN} & Minimum regulator output & pu & -0.866 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 1 \\
+\texttt{KAS} & Power converter gain & pu & 6.1 \\
+\texttt{TAS} & Equivalent time constant of the power converter firing control & s & 0.0018 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 1 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 \\
+\texttt{KI} & Potential circuit (current) gain coefficient & pu & 0 \\
+\texttt{XL} & Reactance associated with the compound source & pu & 0 \\
+\texttt{SW1} & Power source selector: 1 position A, 2 position B & & 1 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0 \\
+\texttt{VBMAX} & Maximum available exciter voltage & pu & 1.2 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a) or 2 (b) & & 1 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a) or 2 (b) & & 1 \\
+\end{longtable}\end{small}
+
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
+
+\subsection{Source}\label{model-exc-ieee-st:source-8}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST9C.txt}.
+
+\begin{Verbatim}
+exc
+ST9C
+! IEEE Std 421.5-2016, clause 8.17, Figure 29: Type ST9C static potential-compound source
+! excitation system
+! Rectifier regulation: Annex D
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st9c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The stabilizer output enters at the voltage error. The selectors give the input
+! location of each limiter signal, as lettered in Figure 29:
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point at the voltage error (a), 2 take-over (b).
+! The differential stage sTCD/(1+sTBD).VC acts through a dead band of +-ZA.
+! The voltage regulator output is VHV + Z, with VHV the output of the HV gate after
+! the gain KA and Z the state of the integral path, which follows the output of the LV gate
+! with time constant TA, or TAUEL while the UEL acts at the HV gate: the weight
+! W = KU.(VHV - KA.VERR), limited to [0, 1], selects 1/TAUEL against 1/TA.
+! SW1 1 is position A, VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of
+! magnitude KP and angle THETAP; SW1 2 is position B, VE = KP.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+TCD       ! time constant of the differential part of the AVR (s)
+TBD       ! filter time constant of the differential part of the AVR (s)
+ZA        ! dead band of the differential part (pu)
+KA        ! AVR gain (pu)
+KU        ! gain associated with the activation of the take-over UEL (pu)
+TA        ! time constant of the AVR (s)
+TAUEL     ! time constant of the underexcitation limiter (s)
+VRMIN     ! minimum regulator output (pu)
+VRMAX     ! maximum regulator output (pu)
+KAS       ! power converter gain (pu)
+TAS       ! equivalent time constant of the power converter firing control (s)
+KP        ! potential circuit (voltage) gain coefficient (pu)
+THETAP    ! potential circuit phase angle (degrees)
+KI        ! potential circuit (current) gain coefficient (pu)
+XL        ! reactance associated with the compound source (pu)
+SW1       ! power source selector: 1 position A, 2 position B
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+VBMAX     ! maximum available exciter voltage (pu)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a) or 2 (b)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a) or 2 (b)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a) or 2 (b)
+
+%parameters
+
+PA   = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB   = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC   = {KI}+{PA}*{XL}
+PD   = {PB}*{XL}
+VC0  = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0  = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0  = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VA0  = [vf]/{VB0}
+Z0   = {VA0}/{KAS}
+VREF = {VC0}-[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VD     = 0.d0
+VDL    = 0.d0
+VERR   = 0.d0
+VK     = 0.d0
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = 0.d0
+HVB    = 0.d0
+YU     = {Z0}
+YL     = {Z0}
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+LVB1   = {Z0}
+LVB    = {Z0}
+WU     = 0.d0
+W      = 0.d0
+RATE   = 0.d0
+Z      = {Z0}
+VA     = {VA0}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VD
+VERR
+HVB
+Z
+LVB
+W
+VA
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& tfder1p                  differential stage sTCD/(1+sTBD)
+VC
+VD
+{TCD}/{TBD}
+{TBD}
+& lim                      differential stage within the dead band
+VD
+VDL
+-{ZA}
+{ZA}
+& algeq                    voltage error with the stabilizer, the dead band output and the summation point inputs (a)
+{VREF}-[VC]-[VD]+[VDL]+[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    AVR gain
+[VK]-{KA}*[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VK
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    proportional and integral paths
+[YU]-[HVB]-[Z]
+& lim                      regulator output limits
+YU
+YL
+{VRMIN}
+{VRMAX}
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+YL
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    take-over UEL activation
+[WU]-{KU}*([HVB]-[VK])
+& lim                      weight of the UEL time constant
+WU
+W
+0.d0
+1.d0
+& algeq                    rate of the integral path
+[RATE]-([W]/{TAUEL}+(1.d0-[W])/{TA})*([LVB]-[Z])
+& int                      integral path
+RATE
+Z
+1.d0
+& tf1p                     power converter
+LVB
+VA
+{KAS}
+{TAS}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VA]*[VB]
+\end{Verbatim}
+
+\section{ST10C}\label{model-exc-ieee-st:st10c}
+
+Type ST10C static potential-compound source excitation system. Source: IEEE Std 421.5-2016, Figure 30.
+
+Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC\_MACH. The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 output of the AVR (c); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). With the stabilizer at (b), it enters the voltage error while no limiter is active and the stabilizer path at (c) while one is (SWLIM logic). The second lead-lag of each path is limited to +-(VRMAX-VRMIN).TB1/(KR.TC1), with TUB1, TUC1 or TOB1, TOC1 in the limiter paths and VRSMAX-VRSMIN in the stabilizer path; TC1, TUC1 and TOC1 are not zero. SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+
+\subsection{Record}\label{model-exc-ieee-st:record-9}
+
+\begin{Verbatim}
+EXC ST10C RC XC TR KR TB1 TC1 TB2 TC2 TUB1 TUC1 TUB2 TUC2 TOB1 TOC1 TOB2 TOC2 VRSMAX VRSMIN
+          VRMAX VRMIN KC T1 SW1 KP KI XL THETAP VBMAX PSS_LOC OEL_LOC UEL_LOC SCL_LOC
+\end{Verbatim}
+
+\subsection{Parameters}\label{model-exc-ieee-st:parameters-9}
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1705}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5684}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1245}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1365}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Datum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sample
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{RC} & Resistive component of load compensation & pu & 0 \\
+\texttt{XC} & Reactance component of load compensation & pu & 0 \\
+\texttt{TR} & Regulator input filter time constant & s & 0.01 \\
+\texttt{KR} & Regulator gain & pu & 500 \\
+\texttt{TB1} & Voltage regulator denominator (lag) time constant 1 & s & 12.5 \\
+\texttt{TC1} & Voltage regulator numerator (lead) time constant 1 & s & 1.5 \\
+\texttt{TB2} & Voltage regulator denominator (lag) time constant 2 & s & 0.1 \\
+\texttt{TC2} & Voltage regulator numerator (lead) time constant 2 & s & 0.1 \\
+\texttt{TUB1} & UEL regulator denominator (lag) time constant 1 & s & 12.5 \\
+\texttt{TUC1} & UEL regulator numerator (lead) time constant 1 & s & 1.5 \\
+\texttt{TUB2} & UEL regulator denominator (lag) time constant 2 & s & 0.1 \\
+\texttt{TUC2} & UEL regulator numerator (lead) time constant 2 & s & 0.1 \\
+\texttt{TOB1} & OEL regulator denominator (lag) time constant 1 & s & 12.5 \\
+\texttt{TOC1} & OEL regulator numerator (lead) time constant 1 & s & 1.5 \\
+\texttt{TOB2} & OEL regulator denominator (lag) time constant 2 & s & 0.1 \\
+\texttt{TOC2} & OEL regulator numerator (lead) time constant 2 & s & 0.1 \\
+\texttt{VRSMAX} & Maximum PSS regulator output & pu & 5 \\
+\texttt{VRSMIN} & Minimum PSS regulator output & pu & -5 \\
+\texttt{VRMAX} & Maximum regulator output & pu & 10 \\
+\texttt{VRMIN} & Minimum regulator output & pu & -8.7 \\
+\texttt{KC} & Rectifier loading factor proportional to commutating reactance & pu & 0.01 \\
+\texttt{T1} & Equivalent time constant of the rectifier bridge & s & 0.004 \\
+\texttt{SW1} & Power source selector: 1 position A, 2 position B & & 1 \\
+\texttt{KP} & Potential circuit (voltage) gain coefficient & pu & 1 \\
+\texttt{KI} & Potential circuit (current) gain coefficient & pu & 0 \\
+\texttt{XL} & Reactance associated with potential source & pu & 0 \\
+\texttt{THETAP} & Potential circuit phase angle & degrees & 0 \\
+\texttt{VBMAX} & Maximum available exciter voltage & pu & 1.5 \\
+\texttt{PSS\_LOC} & Input location of the stabilizer output: 1 (a), 2 (b) or 3 (c) & & 3 \\
+\texttt{OEL\_LOC} & Input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 2 \\
+\texttt{UEL\_LOC} & Input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c) & & 2 \\
+\texttt{SCL\_LOC} & Input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c) & & 2 \\
+\end{longtable}\end{small}
+
+The sample data come from IEEE Std 421.5-2016. They are an example of one application, not typical values.
+
+\subsection{Source}\label{model-exc-ieee-st:source-9}
+
+The model is written in the CODEGEN language and compiled into RAMSES: download \texttt{exc\_ST10C.txt}.
+
+\begin{Verbatim}
+exc
+ST10C
+! IEEE Std 421.5-2016, clause 8.18, Figure 30: Type ST10C static potential-compound source
+! excitation system
+! Rectifier regulation: Annex D
+! Voltage transducer and load compensation: clause 5, Figure 2
+! SPDX-License-Identifier: MPL-2.0
+! https://stepss.sps-lab.org/models/exciters/ieee-st/#st10c
+!
+! Stabilizer and limiters come from the PSS, OEL, UEL and SCL slots of SYNC_MACH.
+! The selectors give the input location of each signal, as lettered in Figure 30:
+! PSS_LOC 1 voltage error (a), 2 voltage error or stabilizer path (b), 3 output of the AVR (c);
+! OEL_LOC, UEL_LOC, SCL_LOC 1 summation point (a), 2 take-over at the voltage error (b),
+! 3 take-over at the voltage regulator output (c).
+! The UEL is active when its input at (b) is the output of the HV gate, and the OEL
+! when its input at (b) is the output of the LV gate; an active UEL selects the UEL
+! lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). With the stabilizer
+! at (b), it enters the voltage error while no limiter is active and the stabilizer
+! path at (c) while one is (SWLIM logic).
+! The second lead-lag of each path is limited to +-(VRMAX-VRMIN).TB1/(KR.TC1), with
+! TUB1, TUC1 or TOB1, TOC1 in the limiter paths and VRSMAX-VRSMIN in the stabilizer
+! path; TC1, TUC1 and TOC1 are not zero.
+! SW1 1 is position A, power source from the terminal voltage and current,
+! VE = |KP.VT + j(KI + KP.XL).IT|, with the complex gain KP of magnitude KP and angle THETAP;
+! SW1 2 is position B, power source independent of the terminal conditions, VE = KP.
+
+%data
+
+RC        ! resistive component of load compensation (pu)
+XC        ! reactance component of load compensation (pu)
+TR        ! regulator input filter time constant (s)
+KR        ! regulator gain (pu)
+TB1       ! voltage regulator denominator (lag) time constant 1 (s)
+TC1       ! voltage regulator numerator (lead) time constant 1 (s)
+TB2       ! voltage regulator denominator (lag) time constant 2 (s)
+TC2       ! voltage regulator numerator (lead) time constant 2 (s)
+TUB1      ! UEL regulator denominator (lag) time constant 1 (s)
+TUC1      ! UEL regulator numerator (lead) time constant 1 (s)
+TUB2      ! UEL regulator denominator (lag) time constant 2 (s)
+TUC2      ! UEL regulator numerator (lead) time constant 2 (s)
+TOB1      ! OEL regulator denominator (lag) time constant 1 (s)
+TOC1      ! OEL regulator numerator (lead) time constant 1 (s)
+TOB2      ! OEL regulator denominator (lag) time constant 2 (s)
+TOC2      ! OEL regulator numerator (lead) time constant 2 (s)
+VRSMAX    ! maximum PSS regulator output (pu)
+VRSMIN    ! minimum PSS regulator output (pu)
+VRMAX     ! maximum regulator output (pu)
+VRMIN     ! minimum regulator output (pu)
+KC        ! rectifier loading factor proportional to commutating reactance (pu)
+T1        ! equivalent time constant of the rectifier bridge (s)
+SW1       ! power source selector: 1 position A, 2 position B
+KP        ! potential circuit (voltage) gain coefficient (pu)
+KI        ! potential circuit (current) gain coefficient (pu)
+XL        ! reactance associated with potential source (pu)
+THETAP    ! potential circuit phase angle (degrees)
+VBMAX     ! maximum available exciter voltage (pu)
+PSS_LOC   ! input location of the stabilizer output: 1 (a), 2 (b) or 3 (c)
+OEL_LOC   ! input location of the overexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+UEL_LOC   ! input location of the underexcitation limiter output: 1 (a), 2 (b) or 3 (c)
+SCL_LOC   ! input location of the stator current limiter outputs: 1 (a), 2 (b) or 3 (c)
+
+%parameters
+
+PA    = {KP}*dcos({THETAP}*0.0174532925199433d0)
+PB    = {KP}*dsin({THETAP}*0.0174532925199433d0)
+PC    = {KI}+{PA}*{XL}
+PD    = {PB}*{XL}
+VMG   = ({VRMAX}-{VRMIN})*{TB1}/({KR}*{TC1})
+VMH   = ({VRMAX}-{VRMIN})*{TUB1}/({KR}*{TUC1})
+VMI   = ({VRMAX}-{VRMIN})*{TOB1}/({KR}*{TOC1})
+VMJ   = ({VRSMAX}-{VRSMIN})*{TB1}/({KR}*{TC1})
+VC0   = vcomp([v],[p],[q],1.d0,{RC},{XC})
+VE0   = equal({SW1},2.d0)*{KP}+(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+VB0   = min(vrectif([if],{VE0},{KC}),{VBMAX})
+VR10  = [vf]/{VB0}
+SK0   = max({VRSMIN},min({KR}*equal({PSS_LOC},3.d0)*[vs],{VRSMAX}))
+VA0   = ({VR10}-{SK0})/{KR}
+VREF  = {VC0}+{VA0}-(equal({PSS_LOC},1.d0)+equal({PSS_LOC},2.d0))*[vs]-equal({OEL_LOC},1.d0)*[voelsum]-equal({UEL_LOC},1.d0)*[vuelsum]-equal({SCL_LOC},1.d0)*[vsclsum]
+
+%states
+
+VC1    = {VC0}
+VC     = {VC0}
+VERR   = {VA0}-(equal({PSS_LOC},1.d0)+equal({PSS_LOC},2.d0))*[vs]
+UB     = equal({UEL_LOC},2.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+SUB    = equal({SCL_LOC},2.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+OB     = equal({OEL_LOC},2.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+SOB    = equal({SCL_LOC},2.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+HVB1   = [VERR]
+HVB    = [VERR]
+LVB1   = [VERR]
+LVB    = [VERR]
+DU     = [UB]-max([VERR],[SUB])
+DO     = min([HVB],[SOB])-[OB]
+ACT    = max([DU],[DO])
+ZERO   = 0.d0
+VSB    = equal({PSS_LOC},2.d0)*[vs]
+VS1    = equal({PSS_LOC},2.d0)*[vs]
+VS2    = 0.d0
+VSUM   = {VA0}
+A2     = {VA0}
+A1     = {VA0}
+U2     = {VA0}
+U1     = {VA0}
+O2     = {VA0}
+O1     = {VA0}
+SWU    = {VA0}
+SWO    = {VA0}
+RU     = {KR}*{VA0}
+RK     = {KR}*{VA0}
+UC     = equal({UEL_LOC},3.d0)*[vuelto]-9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+SUC    = equal({SCL_LOC},3.d0)*[vscluel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+OC     = equal({OEL_LOC},3.d0)*[voelto]+9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+SOC    = equal({SCL_LOC},3.d0)*[vscloel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+HVC1   = {KR}*{VA0}
+HVC    = {KR}*{VA0}
+LVC1   = {KR}*{VA0}
+LVC    = {KR}*{VA0}
+PIN    = equal({PSS_LOC},3.d0)*[vs]
+S2     = equal({PSS_LOC},3.d0)*[vs]
+S1     = equal({PSS_LOC},3.d0)*[vs]
+SKU    = {KR}*equal({PSS_LOC},3.d0)*[vs]
+SK     = {SK0}
+VR1    = {VR10}
+VR     = {VR10}
+VE     = {VE0}
+VBU    = vrectif([if],{VE0},{KC})
+VB     = {VB0}
+
+%observables
+
+VC
+VERR
+VSUM
+SWO
+VR1
+VR
+VB
+vf
+v
+p
+q
+if
+
+%models
+
+& algeq                    load compensation
+[VC1]-vcomp([v],[p],[q],1.d0,{RC},{XC})
+& tf1p                     voltage transducer
+VC1
+VC
+1.d0
+{TR}
+& algeq                    voltage error with the summation point inputs (a)
+{VREF}-[VC]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VERR]
+& algeq                    UEL input of HV gate b
+[UB]-equal({UEL_LOC},2.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},2.d0))
+& algeq                    SCL input of HV gate b
+[SUB]-equal({SCL_LOC},2.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& max2v                    HV gate b
+VERR
+UB
+HVB1
+& max2v
+HVB1
+SUB
+HVB
+& algeq                    OEL input of LV gate b
+[OB]-equal({OEL_LOC},2.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},2.d0))
+& algeq                    SCL input of LV gate b
+[SOB]-equal({SCL_LOC},2.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},2.d0))
+& min2v                    LV gate b
+HVB
+OB
+LVB1
+& min2v
+LVB1
+SOB
+LVB
+& algeq                    UEL active when not below the other inputs of HV gate b
+[DU]-[UB]+max([VERR],[SUB])
+& algeq                    OEL active when not above the other inputs of LV gate b
+[DO]-min([HVB],[SOB])+[OB]
+& algeq                    a limiter active
+[ACT]-max([DU],[DO])
+& algeq
+[ZERO]
+& algeq                    stabilizer at (b)
+[VSB]-equal({PSS_LOC},2.d0)*[vs]
+& swsign                   SWLIM logic: stabilizer at the voltage error with no limiter active
+ZERO
+VSB
+ACT
+VS1
+& swsign                   SWLIM logic: stabilizer path with a limiter active
+VSB
+ZERO
+ACT
+VS2
+& algeq                    voltage error after the take-over limits
+[VSUM]-[LVB]-equal({PSS_LOC},1.d0)*[vs]-[VS1]
+& tf1p1zlim                voltage regulator, second lead-lag
+VSUM
+A2
+1.d0
+{TC2}
+{TB2}
+-{VMG}
+{VMG}
+& tf1p1zlim                voltage regulator, first lead-lag
+A2
+A1
+1.d0
+{TC1}
+{TB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& tf1p1zlim                UEL regulator, second lead-lag
+VSUM
+U2
+1.d0
+{TUC2}
+{TUB2}
+-{VMH}
+{VMH}
+& tf1p1zlim                UEL regulator, first lead-lag
+U2
+U1
+1.d0
+{TUC1}
+{TUB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& tf1p1zlim                OEL regulator, second lead-lag
+VSUM
+O2
+1.d0
+{TOC2}
+{TOB2}
+-{VMI}
+{VMI}
+& tf1p1zlim                OEL regulator, first lead-lag
+O2
+O1
+1.d0
+{TOC1}
+{TOB1}
+{VRMIN}/{KR}
+{VRMAX}/{KR}
+& swsign                   SWUEL
+U1
+A1
+DU
+SWU
+& swsign                   SWOEL
+O1
+SWU
+DO
+SWO
+& algeq                    regulator gain
+[RU]-{KR}*[SWO]
+& lim                      regulator output limits
+RU
+RK
+{VRMIN}
+{VRMAX}
+& algeq                    UEL input of HV gate c
+[UC]-equal({UEL_LOC},3.d0)*[vuelto]+9999.d0*(1.d0-equal({UEL_LOC},3.d0))
+& algeq                    SCL input of HV gate c
+[SUC]-equal({SCL_LOC},3.d0)*[vscluel]+9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& max2v                    HV gate c
+RK
+UC
+HVC1
+& max2v
+HVC1
+SUC
+HVC
+& algeq                    OEL input of LV gate c
+[OC]-equal({OEL_LOC},3.d0)*[voelto]-9999.d0*(1.d0-equal({OEL_LOC},3.d0))
+& algeq                    SCL input of LV gate c
+[SOC]-equal({SCL_LOC},3.d0)*[vscloel]-9999.d0*(1.d0-equal({SCL_LOC},3.d0))
+& min2v                    LV gate c
+HVC
+OC
+LVC1
+& min2v
+LVC1
+SOC
+LVC
+& algeq                    stabilizer path input, from the SWLIM logic and at (c)
+[PIN]-[VS2]-equal({PSS_LOC},3.d0)*[vs]
+& tf1p1zlim                stabilizer path, second lead-lag
+PIN
+S2
+1.d0
+{TC2}
+{TB2}
+-{VMJ}
+{VMJ}
+& tf1p1zlim                stabilizer path, first lead-lag
+S2
+S1
+1.d0
+{TC1}
+{TB1}
+{VRSMIN}/{KR}
+{VRSMAX}/{KR}
+& algeq                    stabilizer path gain
+[SKU]-{KR}*[S1]
+& lim                      stabilizer path output limits
+SKU
+SK
+{VRSMIN}
+{VRSMAX}
+& algeq                    regulator output VR1
+[VR1]-[LVC]-[SK]
+& tf1plim                  rectifier bridge
+VR1
+VR
+1.d0
+{T1}
+{VRMIN}
+{VRMAX}
+& algeq                    power source
+[VE]-equal({SW1},2.d0)*{KP}-(1.d0-equal({SW1},2.d0))*dsqrt(({PA}*[v]+({PC}*[q]-{PD}*[p])/[v])**2+({PB}*[v]+({PC}*[p]+{PD}*[q])/[v])**2)
+& algeq                    rectifier regulation, VE.FEX(KC.IFD/VE)
+[VBU]-vrectif([if],[VE],{KC})
+& min1v1c                  maximum available exciter voltage
+VBU
+VB
+{VBMAX}
+& algeq                    field voltage
+[vf]-[VR]*[VB]
 \end{Verbatim}

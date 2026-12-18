@@ -4,7 +4,7 @@
 
 \chapter{IEEE AC exciters}\label{doc:model-exc-ieee-ac}
 
-The alternator-supplied rectifier exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+The alternator-supplied rectifier exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2071}}
@@ -36,6 +36,12 @@ Description
 \section{AC1C}\label{model-exc-ieee-ac:ac1c}
 
 Type AC1C alternator-rectifier exciter with non-controlled rectifiers and feedback from exciter field current. Source: IEEE Std 421.5-2016, Figure 9.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac1c-light}
+\caption{AC1C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). TF = 0 removes the rate feedback.
 
@@ -109,6 +115,12 @@ Model description: download \texttt{exc\_AC1C.txt}.
 \section{AC2C}\label{model-exc-ieee-ac:ac2c}
 
 Type AC2C high initial response alternator-rectifier excitation system with non-controlled rectifiers and feedback from exciter field current. Source: IEEE Std 421.5-2016, Figure 10.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac2c-light}
+\caption{AC2C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). TF = 0 removes the rate feedback.
 
@@ -184,6 +196,12 @@ Model description: download \texttt{exc\_AC2C.txt}.
 \section{AC3C}\label{model-exc-ieee-ac:ac3c}
 
 Type AC3C alternator-rectifier exciter with alternator field current limiter. Source: IEEE Std 421.5-2016, Figure 11.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac3c-light}
+\caption{AC3C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). The rate feedback input is KF.EFD up to EFD = EFDN and continues with slope KN above. TF = 0 removes the rate feedback and TDR = 0 the derivative channel of the PID controller.
 
@@ -265,6 +283,12 @@ Model description: download \texttt{exc\_AC3C.txt}.
 
 Type AC4C alternator-supplied controlled rectifier exciter. Source: IEEE Std 421.5-2016, Figure 12.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac4c-light}
+\caption{AC4C block diagram, drawn from the RAMSES model source.}
+\end{figure}
+
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b).
 
 \subsection{Record}\label{model-exc-ieee-ac:record-3}
@@ -325,6 +349,12 @@ Model description: download \texttt{exc\_AC4C.txt}.
 \section{AC5C}\label{model-exc-ieee-ac:ac5c}
 
 Type AC5C simplified rotating rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 13.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac5c-light}
+\caption{AC5C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). KC = KD = 0 with the loaded saturation data gives the AC5A response. TF1 = 0 removes the rate feedback.
 
@@ -396,6 +426,12 @@ Model description: download \texttt{exc\_AC5C.txt}.
 \section{AC6C}\label{model-exc-ieee-ac:ac6c}
 
 Type AC6C alternator-rectifier excitation system with non-controlled rectifier and system supplied electronic voltage regulator. Source: IEEE Std 421.5-2016, Figure 14.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac6c-light}
+\caption{AC6C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). The exciter field voltage limits are proportional to the terminal voltage, VT.EFEMAX and VT.EFEMIN.
 
@@ -473,6 +509,12 @@ Model description: download \texttt{exc\_AC6C.txt}.
 \section{AC7C}\label{model-exc-ieee-ac:ac7c}
 
 Type AC7C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 15.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac7c-light}
+\caption{AC7C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over UEL (b); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c); OEL\_LOC 4 take-over at the output of the field current regulator (d). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. SW2 1 is position A, regulator supplied from VB; SW2 2 is position B, regulator supplied from the exciter output, KR.EFD. The field current regulator KPA + KIA/s has non-windup limits as in Annex E, Figure E.7. TDR = 0 removes the derivative channel of the PID controller and TF = 0 the rate feedback.
 
@@ -570,6 +612,12 @@ Model description: download \texttt{exc\_AC7C.txt}.
 
 Type AC8C alternator-rectifier exciter. Source: IEEE Std 421.5-2016, Figure 16.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac8c-light}
+\caption{AC8C block diagram, drawn from the RAMSES model source.}
+\end{figure}
+
 The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over UEL (b); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. TDR = 0 removes the derivative channel of the PID controller.
 
 \subsection{Record}\label{model-exc-ieee-ac:record-7}
@@ -650,6 +698,12 @@ Model description: download \texttt{exc\_AC8C.txt}.
 \section{AC9C}\label{model-exc-ieee-ac:ac9c}
 
 Type AC9C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 17.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac9c-light}
+\caption{AC9C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the input of the field current regulator (b). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. The compound source VB2 = VI.FEX2(KC2.VFE/VI), VI = \textbar KI2.IT\textbar{} not below 0.001, adds to the power stage output; KI2 = KC2 = 0 and VB2MAX = 0 remove it. Power stage: SCT not 0 is a thyristor bridge, VR = VCT. SCT = 0 is a chopper: VR = VCT while VAVR is at or above VLIM1, VR = 0 between VLIM2 and VLIM1, and VR = -VFW below VLIM2, the free wheel feedback VFW being KFW.VFE limited to {[}VFWMIN, VFWMAX{]}. The PID and PI regulators have non-windup limits as in Annex E, Figure E.9. TDR = 0 removes the derivative channel of the PID controller.
 
@@ -754,6 +808,12 @@ Model description: download \texttt{exc\_AC9C.txt}.
 
 Type AC10C alternator-rectifier excitation system, with the current control subsystem of Figure 19. Source: IEEE Std 421.5-2016, Figure 18.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac10c-light}
+\caption{AC10C block diagram, drawn from the RAMSES model source.}
+\end{figure}
+
 The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over limits (b), 3 output of the AVR (c); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL lead-lags (SWUEL) and an active OEL the OEL lead-lags (SWOEL). With the stabilizer at (b), it enters the voltage error while no limiter is active and the stabilizer path at (c) while one is (SWLIM logic). The second lead-lag of each path is limited to +-(VRMAX-VRMIN).TB1/(KR.TC1), with TUB1, TUC1 or TOB1, TOC1 in the limiter paths and VRSMAX-VRSMIN in the stabilizer path; TC1, TUC1 and TOC1 are not zero. SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. The compound source VB2 = VI.FEX2(KC2.VFE/VI), VI = \textbar KI2.IT\textbar{} not below 0.001, adds to the exciter field voltage; KI2 = KC2 = 0 and VB2MAX = 0 remove it. Current control subsystem: SWEXC 1 is position A, feedback from EFD, 2 position B, from VFE. KCR = 0 gives VRMAX in place of the exciter field current regulator, and KLIM = 0 VRMAX in place of the exciter field current limiter; with KCR = KLIM = 0 the subsystem passes VR1 within {[}VRMIN, VRMAX{]}.
 
 \subsection{Record}\label{model-exc-ieee-ac:record-9}
@@ -851,6 +911,12 @@ Model description: download \texttt{exc\_AC10C.txt}.
 \section{AC11C}\label{model-exc-ieee-ac:ac11c}
 
 Type AC11C alternator-rectifier excitation system. Source: IEEE Std 421.5-2016, Figure 20.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-ac11c-light}
+\caption{AC11C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each signal: PSS\_LOC 1 voltage error (a), 2 after the take-over limits (b), 3 output of the AVR (c); OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over at the voltage error (b), 3 take-over at the voltage regulator output (c). The UEL is active when its input at (b) is the output of the HV gate, and the OEL when its input at (b) is the output of the LV gate; an active UEL selects the UEL regulator (SWUEL) and an active OEL the OEL regulator (SWOEL). With the stabilizer at (b), it enters the voltage error while no limiter is active and the stabilizer regulator while one is (SWLIM logic). SW1 1 is position A, power source from the terminal voltage and current, VE1 = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE1 = KP. The additive source VB2 = VI.FEX2(KC2.VFE/VI), VI = \textbar KI2.IT\textbar{} + KBOOST not below 0.001, adds to the exciter field voltage while the terminal voltage is below VBOOST (SWBOOST); VBOOST = 0 removes it and VBOOST = 2 adds it permanently.
 

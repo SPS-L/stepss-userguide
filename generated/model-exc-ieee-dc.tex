@@ -4,7 +4,7 @@
 
 \chapter{IEEE DC exciters}\label{doc:model-exc-ieee-dc}
 
-The dc commutator exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
+The dc commutator exciters of IEEE Std 421.5-2016. The stabilizer and the limiters are entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} slots of the \texttt{SYNC\_MACH} record (see \hyperref[doc:model-exc]{Exciter Models}), and the stabilizer output enters the voltage error. A lead-lag with a lag time constant below 0.005 s acts as a gain. In each block diagram the places where these signals can enter are marked (a) to (d) in colour; the \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} parameters choose among them. The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2530}}
@@ -29,6 +29,12 @@ Description
 \section{DC1C}\label{model-exc-ieee-dc:dc1c}
 
 Type DC1C dc commutator exciter. Source: IEEE Std 421.5-2016, Figure 4.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-dc1c-light}
+\caption{DC1C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). KE = 0 is replaced by the value that makes the regulator output zero in the initial operating point, a self-excited field with its rheostat trimmed. TF = 0 removes the rate feedback.
 
@@ -97,6 +103,12 @@ Model description: download \texttt{exc\_DC1C.txt}.
 \section{DC2C}\label{model-exc-ieee-dc:dc2c}
 
 Type DC2C dc commutator exciter with bus-fed regulator. Source: IEEE Std 421.5-2016, Figure 5.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-dc2c-light}
+\caption{DC2C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). The regulator output limits are proportional to the terminal voltage, VT.VRMAX and VT.VRMIN. KE = 0 is replaced by the value that makes the regulator output zero in the initial operating point, a self-excited field with its rheostat trimmed. TF = 0 removes the rate feedback.
 
@@ -229,6 +241,12 @@ Model description: download \texttt{exc\_DC3A.txt}.
 \section{DC4C}\label{model-exc-ieee-dc:dc4c}
 
 Type DC4C dc commutator exciter with PID style regulator. Source: IEEE Std 421.5-2016, Figure 7.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/exc-dc4c-light}
+\caption{DC4C block diagram, drawn from the RAMSES model source.}
+\end{figure}
 
 The selectors give the input location of each limiter signal: OEL\_LOC, UEL\_LOC, SCL\_LOC 1 summation point (a), 2 take-over (b). SW1 1 is position A, power source from the terminal voltage and current, VE = \textbar KP.VT + j(KI + KP.XL).IT\textbar, with the complex gain KP of magnitude KP and angle THETAP; SW1 2 is position B, power source independent of the terminal conditions, VE = KP. The rectifier regulation of the power source takes IN1 = KC1.VFE/VE. KE = 0 is replaced by the value that makes the regulator output zero in the initial operating point, a self-excited field with its rheostat trimmed. TDR = 0 removes the derivative channel of the PID controller and TF = 0 the rate feedback.
 

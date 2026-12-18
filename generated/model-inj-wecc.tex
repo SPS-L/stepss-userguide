@@ -10,84 +10,33 @@ The \texttt{INJEC} record these models are entered with, and the rules on model 
 
 \section{WECC Model Status}\label{model-inj-wecc:wecc-model-status}
 
-\texttt{WT3} and \texttt{WT4} are assembled from the WECC \textbf{second-generation} generic renewable energy system (RES) blocks. Their specification dates from January 2014 {[}1, 2, 3{]}, and WECC approved the blocks on 19 March 2014 {[}4{]}. They are not the first-generation WECC wind models (\texttt{wt3g}, \texttt{wt3e}, \texttt{wt3t}, \texttt{wt3p}, \texttt{wt4g}, \texttt{wt4e}, \texttt{wt4t}), which WECC retired on 22 April 2020 {[}4{]}; the EPRI user guide {[}8{]} explains how to convert data written for those.
+\texttt{WT3} and \texttt{WT4} are assembled from the WECC \textbf{second-generation} generic renewable energy system (RES) blocks. Their specification dates from January 2014 {[}1, 2, 3{]}, and WECC approved the blocks on 19 March 2014 {[}4{]}. They are not the first-generation WECC wind models (\texttt{wt3g}, \texttt{wt3e}, \texttt{wt3t}, \texttt{wt3p}, \texttt{wt4g}, \texttt{wt4e}, \texttt{wt4t}), which WECC retired on 22 April 2020 {[}4{]}; the EPRI user guide {[}6{]} explains how to convert data written for those.
 
-Every block that RAMSES implements is still on the WECC approved model list (version September 2026, effective 18 September 2026) {[}4{]}. WECC has specified and approved newer blocks since, and RAMSES implements none of them. Statuses and dates below are those of the approved list {[}4{]}.
+Every block that RAMSES implements is on the WECC approved model list {[}4{]}.
 
 \textbf{Implemented in RAMSES}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2251}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2671}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2921}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1114}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1042}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}llll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-WECC block
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Role
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WECC status
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WT3
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WT4
-\end{minipage} \\
+WECC block & Role & WT3 & WT4 \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-REGC\_A & Generator/converter interface, current source & Approved 19 March 2014 & Yes & Yes \\
-REEC\_A & Electrical control & Approved 19 March 2014 & Yes & Yes \\
-REPC\_A & Plant control & Approved 19 March 2014 & Yes & Yes \\
-WTGT\_A & Two-mass drivetrain & Approved 19 March 2014 & Yes & Yes \\
-WTGA\_A (\texttt{WTGAR\_A} here) & Aerodynamics & Approved 19 March 2014 & Yes & No \\
-WTGP\_A (\texttt{WTGPT\_A} here) & Pitch control & Approved 19 March 2014 & Yes & No \\
-WTGQ\_A (\texttt{WTGTRQ\_A} here) & Torque control & Approved 19 March 2014 & Yes & No \\
+REGC\_A & Generator/converter interface, current source & Yes & Yes \\
+REEC\_A & Electrical control & Yes & Yes \\
+REPC\_A & Plant control & Yes & Yes \\
+WTGT\_A & Two-mass drivetrain & Yes & Yes \\
+WTGA\_A (\texttt{WTGAR\_A} here) & Aerodynamics & Yes & No \\
+WTGP\_A (\texttt{WTGPT\_A} here) & Pitch control & Yes & No \\
+WTGQ\_A (\texttt{WTGTRQ\_A} here) & Torque control & Yes & No \\
 \end{longtable}\end{small}
 
 The PLL of both models (parameters \texttt{vPLL} to \texttt{wrefPLL}) is not one of the WECC blocks. RAMSES uses the block names of the 2014 reports, which are also those of PowerWorld; WECC's own names are in the first column.
 
-\textbf{Not implemented in RAMSES}
+The newer WECC blocks (REGC\_B, REGC\_C, REEC\_D, REEC\_E, REPC\_C, REPC\_D, REPC\_E, WTGT\_B, WTGP\_B, WTGWGO\_A and WTGIBFFR\_A) and the storage and grid-forming blocks are not implemented.
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1626}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.4150}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2989}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1234}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-WECC block
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Role
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WECC status
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Specification
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-REGC\_B & Generator/converter interface, voltage source, for weak grids & Approved 25 August 2020 & {[}5{]} \\
-REGC\_C & Voltage source with a PLL and inner current loops & Not on the approved list & {[}5{]} \\
-REEC\_D & Electrical control with extended voltage-dependent current limits & Approved 25 August 2020 & {[}5{]} \\
-REEC\_E & REEC\_D with local PI control of Q, power factor and P & Approved 11 September 2025 & {[}6{]} \\
-REPC\_C & Plant control with power factor control and switched shunts & Approved 1 December 2021 & {[}5{]} \\
-REPC\_D & REPC\_C controlling several aggregated units & Approved 24 January 2024 & {[}6{]} \\
-REPC\_E & Plant control built on REPC\_D & Approved 17 September 2026 & {[}4{]} \\
-WTGT\_B & Drivetrain for Type 4 turbines & Approved 1 December 2021 & {[}5{]} \\
-WTGP\_B & Pitch control with more flexible limits & Approved 1 December 2021 & {[}5{]} \\
-WTGWGO\_A & Weak-grid option, auxiliary control for Type 4 & Approved 1 December 2021 & {[}5{]} \\
-WTGIBFFR\_A & Inertia-based fast frequency response, auxiliary control & Approved 26 January 2022 & {[}5{]} \\
-\end{longtable}\end{small}
-
-REPC\_B, the earlier hybrid-plant controller, was withdrawn from the approved list on 29 January 2026 and retired on 23 August 2026 {[}4{]}; RAMSES never implemented it. The storage and grid-forming blocks on the same list (REEC\_C, REGFM\_A1, REGFM\_B1, REGFM\_C1, REPCGFM\_C1) are outside the scope of these two models.
-
-\textbf{Type 4 drivetrain.} WECC states that a Type 4 turbine needs none of the mechanical blocks for stability studies, and recommends WTGT\_B over WTGT\_A when the torsional ripple in the electrical power is to be emulated, because of a problem seen with WTGT\_A on Type 4 units {[}7{]}. RAMSES \texttt{WT4} has WTGT\_A only. Set \texttt{PFlag} = 0 to take the drivetrain out of the output entirely.
+\textbf{Type 4 drivetrain.} WECC states that a Type 4 turbine needs none of the mechanical blocks for stability studies, and recommends WTGT\_B over WTGT\_A when the torsional ripple in the electrical power is to be emulated, because of a problem seen with WTGT\_A on Type 4 units {[}5{]}. RAMSES \texttt{WT4} has WTGT\_A only. Set \texttt{PFlag} = 0 to take the drivetrain out of the output entirely.
 
 \subsection{References}\label{model-inj-wecc:references}
 
@@ -103,10 +52,6 @@ REPC\_B, the earlier hybrid-plant controller, was withdrawn from the approved li
 \item
   WECC, \emph{Approved Dynamic Models}, version September 2026, effective 18 September 2026. \href{https://www.wecc.org/sites/default/files/documents/progress_report/2026/Approved\%20Dynamic\%20Models\%20Sept\%202026.pdf}{PDF}
 \item
-  P. Pourbeik, \emph{Proposal for New Features for the Renewable Energy System Generic Models}, memo to WECC REMWG, revision 27, 16 February 2023. \href{https://www.wecc.org/sites/default/files/documents/meeting/2024/Memo_RES_Modeling_Updates_021623_Rev27b.pdf}{PDF}
-\item
-  P. Pourbeik, \emph{Proposal for New Plant Controller and Electrical Controller}, memo to WECC REMWG, 15 January 2024. \href{https://www.wecc.org/sites/default/files/documents/progress_report/2025/Memo_RES_Modeling_Updates_For_New_Plant_and_Electrical_Controls_072525.pdf}{PDF}
-\item
   WECC REMWG, \emph{Brief Summary of all 2nd Generation Generic Renewable Energy System Dynamic Models}, February 2021. \href{https://www.wecc.org/sites/default/files/documents/meeting/2024/Summary\%20of\%202nd\%20Generation\%20Generic\%20RES\%20Models\%20\%20Rev5.pdf}{PDF}
 \item
   EPRI, \emph{Model User Guide for Generic Renewable Energy System Models}, product 3002014083, 2018. \href{https://transmission.bpa.gov/Business/Operations/GridModeling/Model\%20User\%20Guide\%20for\%20Generic\%20Renewable\%20Energy\%20System\%20Models.pdf}{PDF (BPA mirror)}
@@ -114,13 +59,9 @@ REPC\_B, the earlier hybrid-plant controller, was withdrawn from the approved li
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{WT3 (\texttt{inj\_WT3}): Type 3 Wind Turbine (DFIG)}{WT3 (inj\_WT3): Type 3 Wind Turbine (DFIG)}}\label{model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig}
-
-The data-file model name is \texttt{WT3} (or \texttt{inj\_WT3}).
+\section{WT3: Type 3 Wind Turbine (DFIG)}\label{model-inj-wecc:wt3-type-3-wind-turbine-dfig}
 
 \begin{docsnote}{Note}
-
-Available from RAMSES 3.50. The parameter list below has not changed since that release.
 
 \end{docsnote}
 
@@ -277,7 +218,7 @@ The angle is frozen while the filtered voltage is below \texttt{vPLL}. The angle
 
 \[i_x = \left(I_{pf}\cos\theta_{\mathrm{pll}} + I_{qf}\sin\theta_{\mathrm{pll}}\right)\frac{S_{\mathrm{nom}}}{S_{\mathrm{base}}}, \qquad i_y = \left(I_{pf}\sin\theta_{\mathrm{pll}} - I_{qf}\cos\theta_{\mathrm{pll}}\right)\frac{S_{\mathrm{nom}}}{S_{\mathrm{base}}}\]
 
-A positive \(I_{qf}\) injects reactive power. \hyperref[model-inj-wecc:wt4-inj_wt4-type-4-wind-turbine-full-converter]{WT4} and \hyperref[model-inj-wecc:bess-inj_bess-battery-energy-storage-system]{BESS} use the same interface.
+A positive \(I_{qf}\) injects reactive power. \hyperref[model-inj-wecc:wt4-type-4-wind-turbine-full-converter]{WT4} and \hyperref[model-inj-wecc:bess-battery-energy-storage-system]{BESS} use the same interface.
 
 \textbf{Reactive power control modes.} The flags combine as in the WECC specification:
 
@@ -428,7 +369,7 @@ Example
 56 & \texttt{dThetaMax} & Maximum pitch rate & deg/s & 10 \\
 \end{longtable}\end{small}
 
-\textbf{WTGAR\_A aerodynamics and WTGT\_A drivetrain} (WT3 only; WT4 has its own drivetrain block, listed under \hyperref[model-inj-wecc:wt4-inj_wt4-type-4-wind-turbine-full-converter]{WT4})
+\textbf{WTGAR\_A aerodynamics and WTGT\_A drivetrain} (WT3 only; WT4 has its own drivetrain block, listed under \hyperref[model-inj-wecc:wt4-type-4-wind-turbine-full-converter]{WT4})
 
 \begin{small}\begin{longtable}[]{@{}lllll@{}}
 \toprule\noalign{}
@@ -897,19 +838,15 @@ With this record RAMSES reports \texttt{INJECTORS\ NOT\ IN\ STEADY\ STATE} at in
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{WT4 (\texttt{inj\_WT4}): Type 4 Wind Turbine (Full Converter)}{WT4 (inj\_WT4): Type 4 Wind Turbine (Full Converter)}}\label{model-inj-wecc:wt4-inj_wt4-type-4-wind-turbine-full-converter}
-
-The data-file model name is \texttt{WT4} (or \texttt{inj\_WT4}).
+\section{WT4: Type 4 Wind Turbine (Full Converter)}\label{model-inj-wecc:wt4-type-4-wind-turbine-full-converter}
 
 \begin{docsnote}{Note}
-
-Available from RAMSES 3.50. The parameter list below has not changed since that release.
 
 \end{docsnote}
 
 \subsection{Description}\label{model-inj-wecc:description-1}
 
-A generic Type 4 (full converter) wind turbine. It is \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{WT3} without the torque controller, the pitch controller and the aerodynamic block: the generator is decoupled from the grid by the converter, the mechanical torque is constant, and a two-mass drivetrain is kept only so that its torsional oscillations can appear in the output. Its WECC blocks, their approval status and the newer blocks RAMSES does not implement are listed under \hyperref[model-inj-wecc:wecc-model-status]{WECC Model Status}.
+A generic Type 4 (full converter) wind turbine. It is \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{WT3} without the torque controller, the pitch controller and the aerodynamic block: the generator is decoupled from the grid by the converter, the mechanical torque is constant, and a two-mass drivetrain is kept only so that its torsional oscillations can appear in the output. Its WECC blocks, their approval status and the newer blocks RAMSES does not implement are listed under \hyperref[model-inj-wecc:wecc-model-status]{WECC Model Status}.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2288}}
@@ -929,14 +866,14 @@ WT4 \#
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{SNOM} & Rating, the per-unit base of the model & 1 \\
-REPC\_A & Plant controller, \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{as in WT3} & 2--32 \\
+REPC\_A & Plant controller, \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{as in WT3} & 2--32 \\
 WTGT\_A & Two-mass drivetrain & 33--37 \\
-REEC\_A & Electrical controller, \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{as in WT3} & 38--86 \\
-REGC\_A & Generator/converter interface, \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{as in WT3} & 87--99 \\
-PLL & Angle of the injected current, \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{as in WT3} & 100--103 \\
+REEC\_A & Electrical controller, \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{as in WT3} & 38--86 \\
+REGC\_A & Generator/converter interface, \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{as in WT3} & 87--99 \\
+PLL & Angle of the injected current, \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{as in WT3} & 100--103 \\
 \end{longtable}\end{small}
 
-REPC\_A, REEC\_A, REGC\_A, the PLL and the network interface are the same code as in WT3, and their equations are given in the \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{WT3 description}. Every power, current and torque is in per unit on \texttt{SNOM}.
+REPC\_A, REEC\_A, REGC\_A, the PLL and the network interface are the same code as in WT3, and their equations are given in the \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{WT3 description}. Every power, current and torque is in per unit on \texttt{SNOM}.
 
 \begin{figure}[htbp]
 \centering
@@ -960,7 +897,7 @@ As in WT3, the twist equation carries no base angular frequency, so \texttt{Ksha
 
 \subsection{Parameters}\label{model-inj-wecc:parameters-1}
 
-RAMSES applies \textbf{no default values}: a \texttt{WT4} record must carry exactly 103 values, and one with more or fewer is refused. Parameters 1--32 and 38--103 are listed in the parameter tables of \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{WT3} under their \emph{WT4 \#}. The drivetrain block is specific to WT4:
+RAMSES applies \textbf{no default values}: a \texttt{WT4} record must carry exactly 103 values, and one with more or fewer is refused. Parameters 1--32 and 38--103 are listed in the parameter tables of \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{WT3} under their \emph{WT4 \#}. The drivetrain block is specific to WT4:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1318}}
@@ -992,7 +929,7 @@ Example
 37 & \texttt{Kshaft} & Shaft stiffness, per pu\ensuremath{\cdot}s of twist & pu & 1.387 \\
 \end{longtable}\end{small}
 
-The time-constant caution under the \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{WT3 parameters} applies here too.
+The time-constant caution under the \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{WT3 parameters} applies here too.
 
 Twenty-eight further parameters are computed at initialization, the same as WT3 less the mechanical ones, plus \texttt{Tmo}, the constant mechanical torque.
 
@@ -1031,7 +968,7 @@ Description
 & & \texttt{x59} & Low-voltage power logic limit on \(I_p\); reads \(10^9\) when inactive \\
 \end{longtable}\end{small}
 
-The initialization and its checks are those of \hyperref[model-inj-wecc:wt3-inj_wt3-type-3-wind-turbine-dfig]{WT3}.
+The initialization and its checks are those of \hyperref[model-inj-wecc:wt3-type-3-wind-turbine-dfig]{WT3}.
 
 \subsection{Usage Example}\label{model-inj-wecc:usage-example-1}
 
@@ -1258,9 +1195,7 @@ With this record, as with the WT3 one, RAMSES reports \texttt{INJECTORS\ NOT\ IN
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{BESS (\texttt{inj\_BESS}): Battery Energy Storage System}{BESS (inj\_BESS): Battery Energy Storage System}}\label{model-inj-wecc:bess-inj_bess-battery-energy-storage-system}
-
-The data-file model name is \texttt{BESS} (or \texttt{inj\_BESS}).
+\section{BESS: Battery Energy Storage System}\label{model-inj-wecc:bess-battery-energy-storage-system}
 
 \subsection{Description}\label{model-inj-wecc:description-2}
 

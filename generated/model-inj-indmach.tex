@@ -8,7 +8,7 @@ Injector models for induction machines, used as motors or generators.
 
 The \texttt{INJEC} record these models are entered with, and the rules on model names, are on the \hyperref[doc:model-inj]{Injector Models} page.
 
-\section{\texorpdfstring{INDMACH1 (\texttt{inj\_indmach1}): Single-Cage Induction Machine}{INDMACH1 (inj\_indmach1): Single-Cage Induction Machine}}\label{model-inj-indmach:indmach1-inj_indmach1-single-cage-induction-machine}
+\section{INDMACH1: Single-Cage Induction Machine}\label{model-inj-indmach:indmach1-single-cage-induction-machine}
 
 \subsection{Description}\label{model-inj-indmach:description}
 
@@ -129,11 +129,11 @@ INJEC  INDMACH1  MTR1  BUS_MV
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{INDMACH2 (\texttt{inj\_indmach2}): Double-Cage Induction Machine}{INDMACH2 (inj\_indmach2): Double-Cage Induction Machine}}\label{model-inj-indmach:indmach2-inj_indmach2-double-cage-induction-machine}
+\section{INDMACH2: Double-Cage Induction Machine}\label{model-inj-indmach:indmach2-double-cage-induction-machine}
 
 \subsection{Description}\label{model-inj-indmach:description-1}
 
-A double-cage (double-rotor-circuit) induction machine model following the Eurostag formulation. Two parallel rotor cages allow more accurate representation of the machine's impedance-vs-frequency characteristic, which is especially important for the starting transient. The model structure mirrors \texttt{inj\_indmach1} but includes a second set of rotor flux states.
+A double-cage (double-rotor-circuit) induction machine model following the Eurostag formulation. Two parallel rotor cages allow more accurate representation of the machine's impedance-vs-frequency characteristic, which is especially important for the starting transient. The model structure mirrors \texttt{INDMACH1} but includes a second set of rotor flux states.
 
 \begin{figure}[htbp]
 \centering
@@ -153,7 +153,7 @@ where \(L_A = L_m + L_2\) and \(L_B = L_m + L_3\). The total electromagnetic tor
 
 \[T_e = \frac{L_m}{L_A}\left(-\psi_{dr1} i_{xm} + \psi_{qr1} i_{ym}\right) + \frac{L_m}{L_B}\left(-\psi_{dr2} i_{xm} + \psi_{qr2} i_{ym}\right)\]
 
-The swing equation is identical to \texttt{inj\_indmach1}.
+The swing equation is identical to \texttt{INDMACH1}.
 
 \subsection{Parameters}\label{model-inj-indmach:parameters-1}
 
@@ -233,23 +233,21 @@ INJEC  INDMACH2  MTR2  BUS_MV
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{INDM1 (\texttt{inj\_INDM1}): Alternative Induction Machine}{INDM1 (inj\_INDM1): Alternative Induction Machine}}\label{model-inj-indmach:indm1-inj_indm1-alternative-induction-machine}
-
-The data-file model name is \texttt{INDM1} (or \texttt{inj\_INDM1}).
+\section{INDM1: Alternative Induction Machine}\label{model-inj-indmach:indm1-alternative-induction-machine}
 
 \begin{docsnote}{Note}
 
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected. For built-in single-cage motors, use \texttt{INDMACH1} instead.
+For single-cage motors, \texttt{INDMACH1} is the usual choice.
 
 \end{docsnote}
 
 \subsection{Description}\label{model-inj-indmach:description-2}
 
-An alternative single-cage induction machine model that uses the \texttt{INI\_indmach1} helper function for initialization. It is equivalent in physics to \texttt{inj\_indmach1} but implements the equations using RAMSES \texttt{.txt}-style model syntax with explicit state initialization calls. This can simplify parameterization when the helper function's output is directly used.
+An alternative single-cage induction machine model, equivalent in physics to \texttt{INDMACH1} but with a different initialization: the shunt susceptance, the initial mechanical torque, the initial flux linkages and the rotor speed are computed from the parameters before the simulation starts.
 
 \subsection{Scientific Description}\label{model-inj-indmach:scientific-description-2}
 
-The model equations match those of \hyperref[model-inj-indmach:indmach1-inj_indmach1-single-cage-induction-machine]{\texttt{inj\_indmach1}}, whose block diagram applies here unchanged. The key distinction is the use of the \texttt{INI\_indmach1} function at parameter-evaluation time to pre-compute \(B_{\mathrm{sh}}\), \(T_{m0}\), and the initial flux linkages and rotor speed, rather than solving the initialization system in Fortran. With \(L_{ss} = L_{sr} + L_{ls}\) and \(L_{rr} = L_{sr} + L_{lr}\), the rotor flux equations are:
+The model equations match those of \hyperref[model-inj-indmach:indmach1-single-cage-induction-machine]{\texttt{INDMACH1}}, whose block diagram applies here unchanged. With \(L_{ss} = L_{sr} + L_{ls}\) and \(L_{rr} = L_{sr} + L_{lr}\), the rotor flux equations are:
 
 \[\frac{d\psi_{dr}}{dt} = 2\pi f_0 \left[ -\frac{R_R}{L_{rr}}\psi_{dr} + \frac{L_{SR} R_R}{L_{rr}} i_{ym} - (\omega - \omega_m)\psi_{qr} \right]\]
 

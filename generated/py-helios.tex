@@ -6,7 +6,7 @@
 
 The \texttt{stepss.helios} module wraps \hyperref[ch-pf]{Helios}, the STEPSS AC power-flow engine. Pre-compiled libraries are bundled with the package for Windows, Linux, and macOS, so no separate installation is required.
 
-Unlike the RAMSES classes (which follow the historical camelCase conventions), this module uses PEP 8 snake\_case naming. Errors are raised as \texttt{stepss.HeliosError}, carrying the engine's diagnostic message.
+This module uses snake\_case naming. Errors are raised as \texttt{stepss.HeliosError}, carrying the engine's diagnostic message.
 
 \section{Basic Workflow}\label{py-helios:basic-workflow}
 
@@ -56,7 +56,7 @@ Per-element dataclasses are available via \texttt{get\_bus\_info()}, \texttt{get
 
 \section{AC/DC Converters}\label{py-helios:acdc-converters}
 
-A case with \texttt{BUSDC} and \texttt{ACDC} records (see \hyperref[ch-pf]{AC/DC Converters (ACDC)}) solves like any other, and its DC buses appear in \texttt{bus\_names()} with \texttt{bus\_type} \texttt{BusType.DC}. The converters have their own getters, which need \texttt{stepss} 3.85.2 or later (Helios 1.7.0):
+A case with \texttt{BUSDC} and \texttt{ACDC} records (see \hyperref[ch-pf]{AC/DC Converters (ACDC)}) solves like any other, and its DC buses appear in \texttt{bus\_names()} with \texttt{bus\_type} \texttt{BusType.DC}. The converters have their own getters:
 
 \begin{Verbatim}
 from stepss.helios import ConverterMode
@@ -101,8 +101,6 @@ Meaning
 
 An out-of-service converter reports zero powers. A case that fails on its DC side ends with \texttt{pf.solver\_status} set to \texttt{SolverStatus.NO\_DC\_REGULATION} or \texttt{SolverStatus.CONVERTER\_INFEASIBLE}, and \texttt{pf.last\_error} names the element (see \hyperref[ch-pf]{Solver Outcomes}).
 
-With an older bundled Helios, \texttt{pf.has\_converter\_api} is \texttt{False} and the converter getters raise \texttt{HeliosError}; the rest of the session works as before.
-
 \section{Modifying the System}\label{py-helios:modifying-the-system}
 
 Modifications accumulate an active-power imbalance that \texttt{apply\_changes()} settles: connectivity check, redispatch onto the remaining generators, and a re-solve (the same workflow as the interactive modify menu). \texttt{change\_*} methods apply increments; \texttt{set\_load()} sets absolute values:
@@ -118,7 +116,7 @@ pf.reset()                             # back to the state saved at load
 
 \section{Contingency Screening}\label{py-helios:contingency-screening}
 
-Run automatic N-1 over selected equipment classes, or a Fortran-format contingency file (\texttt{BT}/\texttt{GT}/\texttt{ST}/\texttt{HC} actions). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
+Run automatic N-1 over selected equipment classes, or a contingency file (\texttt{BT}/\texttt{GT}/\texttt{ST}/\texttt{HC} actions). Each result is a dataclass with convergence, acceptance, voltage/loading extremes, and violation strings; the base case is untouched afterwards:
 
 \begin{Verbatim}
 results = pf.run_contingencies(branches=True, generators=True,

@@ -6,46 +6,13 @@
 
 Two-port models in RAMSES connect \textbf{two AC (or AC/DC) buses} and inject currents at both ends simultaneously. Each model receives the voltage and current phasors at bus 1 (\(v_{x1}, v_{y1}, i_{x1}, i_{y1}\)) and bus 2 (\(v_{x2}, v_{y2}, i_{x2}, i_{y2}\)) and computes the algebraic or differential equations governing the device.
 
-The RAMSES data keyword is \texttt{TWOP}:
-
-\begin{Verbatim}
-TWOP model_name twop_name bus_orig bus_extr S_or_A
-     FP_ORIG FQ_ORIG P_ORIG Q_ORIG
-     FP_EXTR FQ_EXTR P_EXTR Q_EXTR
-     param1 param2 ... ;
-\end{Verbatim}
-
-\begin{docsnote}{Usage in Dynamic Data Files}
-
-The record fields, in order, are:
-
-\begin{itemize}
-\tightlist
-\item
-  \texttt{model\_name}: two-port model type (e.g., \texttt{HVDC\_LCC}, \texttt{DCL\_WCL}, \texttt{HVDC\_VSC\_SC}). The \texttt{twop\_} prefix is added automatically if omitted, so both \texttt{HVDC\_LCC} and \texttt{twop\_HVDC\_LCC} are accepted.
-\item
-  \texttt{twop\_name}: unique instance name.
-\item
-  \texttt{bus\_orig}, \texttt{bus\_extr}: origin and extremity bus names.
-\item
-  \texttt{S\_or\_A}: synchronizing mode. \texttt{S} keeps the two buses in the same electrical island, appropriate for an AC link; \texttt{A} makes the link asynchronous, so island detection stops at it and the two ends can run at different frequencies, as an HVDC link must. Any other value is a hard error.
-\item
-  \texttt{FP\_ORIG}/\texttt{FQ\_ORIG}/\texttt{P\_ORIG}/\texttt{Q\_ORIG}: initial active/reactive power injection at the origin bus. Either the fraction (\texttt{FP\_ORIG}/\texttt{FQ\_ORIG}, of the load at that bus) or the absolute power (\texttt{P\_ORIG}/\texttt{Q\_ORIG}, in MW/Mvar) must be zero.
-\item
-  \texttt{FP\_EXTR}/\texttt{FQ\_EXTR}/\texttt{P\_EXTR}/\texttt{Q\_EXTR}: same pattern for the extremity bus.
-\item
-  Remaining fields are the model-specific parameter list.
-\end{itemize}
-
-Four two-port models are available in every RAMSES distribution (both the standalone executable and the shared library used by stepss): \texttt{HVDC\_LCC} / \texttt{twop\_HVDC\_LCC}, \texttt{DCL\_WCL} / \texttt{twop\_DCL\_WCL}, and \texttt{HVDC\_VSC\_SC} / \texttt{twop\_HVDC\_VSC\_SC}. \texttt{HVDC\_VSC} / \texttt{twop\_HVDC\_VSC}, also documented below, has been callable since 3.79; before that it was compiled under no name.
-
-\end{docsnote}
+A two-port is a \texttt{TWOP} record of its own in the dynamic data file; \hyperref[ch-sync]{Dynamic Data Records} gives the record. The models are \texttt{HVDC\_LCC}, \texttt{HVDC\_VSC}, \texttt{HVDC\_VSC\_SC} and \texttt{DCL\_WCL}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{HVDC Models}\label{model-twop:hvdc-models}
 
-\subsection{\texorpdfstring{HVDC\_LCC (\texttt{twop\_HVDC\_LCC}): Line-Commutated Converter HVDC}{HVDC\_LCC (twop\_HVDC\_LCC): Line-Commutated Converter HVDC}}\label{model-twop:hvdc_lcc-twop_hvdc_lcc-line-commutated-converter-hvdc}
+\subsection{HVDC\_LCC: Line-Commutated Converter HVDC}\label{model-twop:hvdc_lcc-line-commutated-converter-hvdc}
 
 \subsubsection{Description}\label{model-twop:description}
 
@@ -54,7 +21,7 @@ Models a \textbf{point-to-point Line-Commutated Converter (LCC) HVDC link} consi
 The model includes:
 - Configurable rectifier control modes: constant current, constant power, minimum firing angle (\(\alpha_{\min}\)), or blocked
 - Configurable inverter control modes: constant voltage, constant extinction angle (\(\gamma\)), minimum \(\gamma\), reduced current, or blocked
-- Transformer tap changers on both sides (handled via \texttt{dctl\_hvdc\_lim})
+- Transformer tap changers on both sides (handled via \texttt{HVDC\_LIM})
 - Reactive power compensation shunts on both sides
 
 \subsubsection{Scientific Description}\label{model-twop:scientific-description}
@@ -221,11 +188,11 @@ TWOP  HVDC_LCC  HVDClink  BUS_RECT  BUS_INV
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{twop\_HVDC\_VSC: Voltage Source Converter HVDC}\label{model-twop:twop_hvdc_vsc-voltage-source-converter-hvdc}
+\subsection{HVDC\_VSC: Voltage Source Converter HVDC}\label{model-twop:hvdc_vsc-voltage-source-converter-hvdc}
 
 \begin{docsnote}{Note}
 
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected. \texttt{twop\_HVDC\_VSC\_SC} is a separate, simplified VSC-HVDC model and remains available.
+\texttt{HVDC\_VSC\_SC} is a separate, simplified VSC-HVDC model.
 
 \end{docsnote}
 
@@ -387,13 +354,13 @@ TWOP  HVDC_VSC  VSC1  AC_BUS  DC_BUS
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{\texorpdfstring{HVDC\_VSC\_SC (\texttt{twop\_HVDC\_VSC\_SC}): VSC-HVDC with Self-Commutation (Grid-Forming)}{HVDC\_VSC\_SC (twop\_HVDC\_VSC\_SC): VSC-HVDC with Self-Commutation (Grid-Forming)}}\label{model-twop:hvdc_vsc_sc-twop_hvdc_vsc_sc-vsc-hvdc-with-self-commutation-grid-forming}
+\subsection{HVDC\_VSC\_SC: VSC-HVDC with Self-Commutation (Grid-Forming)}\label{model-twop:hvdc_vsc_sc-vsc-hvdc-with-self-commutation-grid-forming}
 
 \subsubsection{Description}\label{model-twop:description-2}
 
-An enhanced VSC-HVDC model with \textbf{self-commutation capability and synchronous machine emulation}. Unlike the standard \texttt{twop\_HVDC\_VSC}, this variant includes a frequency droop loop (via \texttt{Kwi}, the virtual synchronous machine inertia gain) in the outer active power control, enabling the converter to participate in primary frequency regulation as if it were a synchronous machine. It is suited for modelling converters operating as \textbf{grid-forming} or \textbf{frequency-supporting} devices.
+An enhanced VSC-HVDC model with \textbf{self-commutation capability and synchronous machine emulation}. Unlike the standard \texttt{HVDC\_VSC}, this variant includes a frequency droop loop (via \texttt{Kwi}, the virtual synchronous machine inertia gain) in the outer active power control, enabling the converter to participate in primary frequency regulation as if it were a synchronous machine. It is suited for modelling converters operating as \textbf{grid-forming} or \textbf{frequency-supporting} devices.
 
-Key differences from \texttt{twop\_HVDC\_VSC}:
+Key differences from \texttt{HVDC\_VSC}:
 - Outer active power loop uses \textbf{frequency droop}: \(N_1 = (1-\omega_1) K_{wi} + (P_0 + \Delta P - P)(S_{base}/S_{nom})\)
 - The integrator output is accumulated (not driven to zero), producing a continuous \(i_{d,ref}\)
 - External power correction signal \(\Delta P\) allows participation in hub-level coordination
@@ -412,7 +379,7 @@ where \(K_{wi}\) introduces inertia-like damping: when grid frequency deviates f
 
 \[N_2 = (Q_0 - Q) \cdot \frac{S_{nom}}{...} + N_{1a}\]
 
-The inner current loop equations, PLL, phase reactor, and DC capacitor dynamics are identical to \texttt{twop\_HVDC\_VSC}.
+The inner current loop equations, PLL, phase reactor, and DC capacitor dynamics are identical to \texttt{HVDC\_VSC}.
 
 \textbf{Current limits} (priority to active current):
 
@@ -502,7 +469,7 @@ TWOP  HVDC_VSC_SC  VSC_SC1  AC_BUS  DC_BUS
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{\texorpdfstring{DCL\_WCL (\texttt{twop\_DCL\_WCL}): DC Link with Wind Converter Link (Offshore Wind HVDC)}{DCL\_WCL (twop\_DCL\_WCL): DC Link with Wind Converter Link (Offshore Wind HVDC)}}\label{model-twop:dcl_wcl-twop_dcl_wcl-dc-link-with-wind-converter-link-offshore-wind-hvdc}
+\subsection{DCL\_WCL: DC Link with Wind Converter Link (Offshore Wind HVDC)}\label{model-twop:dcl_wcl-dc-link-with-wind-converter-link-offshore-wind-hvdc}
 
 \subsubsection{Description}\label{model-twop:description-3}
 

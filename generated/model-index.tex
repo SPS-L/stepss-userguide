@@ -9,57 +9,19 @@ equations, parameters in declaration order, and worked examples. For the record
 syntax that references these models, see
 \hyperref[ch-sync]{Dynamic Data Records}.
 
-\section{How a Model Name Resolves}\label{model-index:how-a-model-name-resolves}
-
-RAMSES adds the family prefix (\texttt{exc\_}, \texttt{tor\_}, \texttt{inj\_}, \texttt{twop\_}) automatically, so
-\texttt{AC1C} and \texttt{exc\_AC1C} are the same model. Names are \textbf{case sensitive}. The stabilizer and limiter slots take the bare name only: \texttt{PSS\ PSS2C}, not \texttt{PSS\ pss\_PSS2C}.
-
-A model can be in one of three states, and the tables below say which:
-
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2707}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7293}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-State
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Meaning
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{Built in} & Handled directly by the family dispatcher, no prefix \\
-\textbf{Registered} & Compiled and mapped to a name, callable from a data file \\
-\textbf{Not compiled} & Present as source but excluded from the build, so not reachable at all \\
-\textbf{Removed} & No longer in RAMSES; a data file naming it is refused, with a message naming the replacement (see \hyperref[model-index:names-removed-in-400]{Names Removed in 4.00}) \\
-\end{longtable}\end{small}
-
-\begin{docsnote}{Every compiled model is reachable}
-
-As of 3.79 every model compiled into the library is mapped to a name and can be
-loaded by writing that name in a data file. Before 3.79 twenty-four of them
-shipped under no name and could not be loaded from a data file. The Hydro-Qu\'ebec families (\texttt{models/*/hq/}) and
-\texttt{inj\_norton} are excluded from the build entirely and are not reachable by any
-route.
-
-\end{docsnote}
+Write a model's name in the data file exactly as it appears below: names are case sensitive.
 
 \section{Exciters}\label{model-index:exciters}
 
 \hyperref[doc:model-exc]{Exciter Models}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3187}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3470}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3343}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5103}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4897}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Data-file name
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-State
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Documented on
 \end{minipage} \\
@@ -67,17 +29,15 @@ Documented on
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{CONSTANT} & Built in & \hyperref[doc:model-exc-basic]{Basic Exciters} \\
-\texttt{GENERIC1}, \texttt{GENERIC2} & Built in & \hyperref[doc:model-exc-generic]{Generic Exciters} \\
-\texttt{AVR\_DG} & Registered, since 3.76 & \hyperref[doc:model-exc-generic]{Generic Exciters} \\
-\texttt{DC1C}, \texttt{DC2C}, \texttt{DC4C} & Registered, since 4.00 & \hyperref[doc:model-exc-ieee-dc]{IEEE DC Exciters} \\
-\texttt{DC3A} & Registered; its present data since 4.00 & \hyperref[doc:model-exc-ieee-dc]{IEEE DC Exciters} \\
-\texttt{AC1C} to \texttt{AC11C} & Registered, since 4.00 & \hyperref[doc:model-exc-ieee-ac]{IEEE AC Exciters} \\
-\texttt{ST1C} to \texttt{ST10C} & Registered, since 4.00 & \hyperref[doc:model-exc-ieee-st]{IEEE ST Exciters} \\
-\texttt{PSS1A}, \texttt{PSS2C} to \texttt{PSS7C} (slot \texttt{PSS}) & Registered, since 4.00 & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
-\texttt{OEL2C}, \texttt{OEL3C}, \texttt{OEL4C} (slot \texttt{OEL}) & Registered, since 4.00 & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
-\texttt{UEL1}, \texttt{UEL2C} (slot \texttt{UEL}) & Registered, since 4.00 & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
-\texttt{SCL1C}, \texttt{SCL2C} (slot \texttt{SCL}) & Registered, since 4.00 & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
+\texttt{CONSTANT} & \hyperref[doc:model-exc-basic]{Basic Exciters} \\
+\texttt{GENERIC1}, \texttt{GENERIC2}, \texttt{AVR\_DG} & \hyperref[doc:model-exc-generic]{Generic Exciters} \\
+\texttt{DC1C}, \texttt{DC2C}, \texttt{DC3A}, \texttt{DC4C} & \hyperref[doc:model-exc-ieee-dc]{IEEE DC Exciters} \\
+\texttt{AC1C} to \texttt{AC11C} & \hyperref[doc:model-exc-ieee-ac]{IEEE AC Exciters} \\
+\texttt{ST1C} to \texttt{ST10C} & \hyperref[doc:model-exc-ieee-st]{IEEE ST Exciters} \\
+\texttt{PSS1A}, \texttt{PSS2C} to \texttt{PSS7C} (slot \texttt{PSS}) & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
+\texttt{OEL2C}, \texttt{OEL3C}, \texttt{OEL4C} (slot \texttt{OEL}) & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
+\texttt{UEL1}, \texttt{UEL2C} (slot \texttt{UEL}) & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
+\texttt{SCL1C}, \texttt{SCL2C} (slot \texttt{SCL}) & \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} \\
 \end{longtable}\end{small}
 
 \section{Governors}\label{model-index:governors}
@@ -85,15 +45,12 @@ Documented on
 \hyperref[doc:model-tor]{Governor Models}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3189}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3375}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3435}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5196}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4804}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Data-file name
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-State
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Documented on
 \end{minipage} \\
@@ -101,57 +58,12 @@ Documented on
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{CONSTANT}, \texttt{1ST\_ORDER} & Built in & \hyperref[doc:model-tor-generic]{Basic and Generic Governors} \\
-\texttt{HYDRO\_DG} & Registered, since 3.76 & \hyperref[doc:model-tor-generic]{Basic and Generic Governors} \\
-\texttt{DEGOV1} & Registered, since 3.40 & \hyperref[doc:model-tor-other]{Other Governors} \\
-\texttt{GAST}, \texttt{HYGOV} & Registered, since 3.50 & \hyperref[doc:model-tor-ieee-gas]{Gas} and \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
-\texttt{TGOV1} & Registered, since 3.50; its present data since 4.00 & \hyperref[doc:model-tor-ieee-steam]{Steam Turbine Governors} \\
-\texttt{IEEEG1}, \texttt{IEEEG1\_LCFB1}, \texttt{IEESGO} & Registered, since 4.00 & \hyperref[doc:model-tor-ieee-steam]{Steam Turbine Governors} \\
-\texttt{GGOV1}, \texttt{GT1}, \texttt{CIGRE\_GT}, \texttt{CIGRE\_CCPP} & Registered, since 4.00 & \hyperref[doc:model-tor-ieee-gas]{Gas Turbine Governors} \\
-\texttt{HGOV\_MH}, \texttt{HGOV\_PID}, \texttt{HGOV\_DD}, \texttt{HGOV\_LL}, \texttt{HGOV\_PID\_KAPLAN} & Registered, since 4.00 & \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
-\end{longtable}\end{small}
-
-\section{Names Removed in 4.00}\label{model-index:names-removed-in-4.00}
-
-RAMSES 4.00 replaced its exciters and governors with the models of IEEE Std 421.5-2016 and of the IEEE PES-TR1 report, and removed the models they replace. There are no aliases: a data file that names a removed model stops at load time with a message that names the replacement and links to its settings. Where the replacement reproduces the old model, the replacement's section on its family page gives the data that do so.
-
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2299}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3663}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4038}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Family
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Removed name
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Replacement
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Exciter & \texttt{ST1A} & \hyperref[doc:model-exc-ieee-st]{\texttt{ST1C}} \\
-Exciter & \texttt{ST1A\_PSS2B}, \texttt{ST1A\_PSS3B}, \texttt{ST1A\_PSS4B} & \texttt{ST1C} with \hyperref[doc:model-exc-pss]{\texttt{PSS2C}}, \hyperref[doc:model-exc-pss]{\texttt{PSS3C}} or \hyperref[doc:model-exc-pss]{\texttt{PSS4C}} in the \texttt{PSS} slot \\
-Exciter & \texttt{ST1A\_IEEEST}, \texttt{ST1A\_lim}, \texttt{ST1A\_IEEEST\_MAXEX2}, \texttt{ST1A\_PSS2B\_MAXEX2}, \texttt{ST1A\_PSS4B\_MAXEX2} & \texttt{ST1C} with models in the \hyperref[doc:model-exc-pss]{stabilizer and limiter slots} \\
-Exciter & \texttt{ST2A} & \hyperref[doc:model-exc-ieee-st]{\texttt{ST2C}} \\
-Exciter & \texttt{AC1A} & \hyperref[doc:model-exc-ieee-ac]{\texttt{AC1C}}; \texttt{AC1A\_MAXEX2} is \texttt{AC1C} with an \texttt{OEL} slot model \\
-Exciter & \texttt{AC4A} & \hyperref[doc:model-exc-ieee-ac]{\texttt{AC4C}} \\
-Exciter & \texttt{AC8B}, \texttt{AC8B\_lim}, \texttt{AC8B\_PSS3B\_lim} & \hyperref[doc:model-exc-ieee-ac]{\texttt{AC8C}}, with slot models for the limiters and the stabilizer \\
-Exciter & \texttt{IEEET5} & \hyperref[doc:model-exc-ieee-dc]{\texttt{DC3A}} \\
-Exciter & \texttt{SEXS}, \texttt{1ST\_ORDER} & \hyperref[doc:model-exc-ieee-ac]{\texttt{AC4C}} \\
-Exciter & \texttt{SEXS\_IEEEST}, \texttt{SEXS\_STAB3\_lim}, \texttt{ENTSOE\_simp} & \texttt{AC4C} with slot models (\texttt{ENTSOE\_simp}: \texttt{PSS2C}) \\
-Exciter & \texttt{kundur} & \hyperref[doc:model-exc-ieee-st]{\texttt{ST1C}} with \texttt{PSS1A} \\
-Exciter & \texttt{GENERIC} & \hyperref[doc:model-exc-ieee-ac]{\texttt{AC4C}} with \texttt{PSS1A} and \texttt{OEL3C} \\
-Exciter & \texttt{AC1A\_RETRO}, \texttt{AC1A\_RETRO\_PSS4B} & None; the nearest is \hyperref[doc:model-exc-ieee-st]{\texttt{ST3C}} \\
-Exciter & \texttt{EXPIC1}, \texttt{EXPIC1\_PSS2B}, \texttt{EXPIC1\_PSS2B\_MAXEX2} & None; the nearest is \hyperref[doc:model-exc-ieee-st]{\texttt{ST2C}} \\
-Governor & \texttt{ENTSOE\_simp} & \hyperref[doc:model-tor-ieee-steam]{\texttt{TGOV1}} \\
-Governor & \texttt{THERMAL\_GENERIC1} & \hyperref[doc:model-tor-ieee-steam]{\texttt{IEEEG1}} \\
-Governor & \texttt{HYDRO\_GENERIC1} & \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_PID}} \\
-Governor & \texttt{GOVCLASM}, \texttt{GOVNUC} & None; the nearest is \hyperref[doc:model-tor-ieee-steam]{\texttt{IEEEG1}} \\
-Governor & \texttt{GASTURBM} & None; the nearest is \hyperref[doc:model-tor-ieee-gas]{\texttt{GGOV1}} \\
-Governor & \texttt{GOVHYDR} & None; the nearest is \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_PID}} \\
+\texttt{CONSTANT}, \texttt{1ST\_ORDER}, \texttt{HYDRO\_DG} & \hyperref[doc:model-tor-generic]{Basic and Generic Governors} \\
+\texttt{DEGOV1} & \hyperref[doc:model-tor-other]{Other Governors} \\
+\texttt{GAST}, \texttt{HYGOV} & \hyperref[doc:model-tor-ieee-gas]{Gas} and \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
+\texttt{TGOV1}, \texttt{IEEEG1}, \texttt{IEEEG1\_LCFB1}, \texttt{IEESGO} & \hyperref[doc:model-tor-ieee-steam]{Steam Turbine Governors} \\
+\texttt{GGOV1}, \texttt{GT1}, \texttt{CIGRE\_GT}, \texttt{CIGRE\_CCPP} & \hyperref[doc:model-tor-ieee-gas]{Gas Turbine Governors} \\
+\texttt{HGOV\_MH}, \texttt{HGOV\_PID}, \texttt{HGOV\_DD}, \texttt{HGOV\_LL}, \texttt{HGOV\_PID\_KAPLAN} & \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
 \end{longtable}\end{small}
 
 \section{Injectors}\label{model-index:injectors}
@@ -159,15 +71,12 @@ Governor & \texttt{GOVHYDR} & None; the nearest is \hyperref[doc:model-tor-ieee-
 \hyperref[doc:model-inj]{Injector Models}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2892}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3361}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3747}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5063}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4937}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Data-file name
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-State
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Documented on
 \end{minipage} \\
@@ -175,53 +84,24 @@ Documented on
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{LOAD}, \texttt{RESTLD}, \texttt{THEVEQ} & Built in & \hyperref[doc:model-inj-loads]{Loads and Equivalents} \\
-\texttt{PQ}, \texttt{vfd\_load} & Registered & \hyperref[doc:model-inj-loads]{Loads and Equivalents} \\
-\texttt{INDMACH1}, \texttt{INDMACH2} & Built in & \hyperref[doc:model-inj-indmach]{Induction Machines} \\
-\texttt{INDM1} & Registered, since 3.79 & \hyperref[doc:model-inj-indmach]{Induction Machines} \\
-\texttt{WT3}, \texttt{WT4}, \texttt{BESS} & Registered & \hyperref[doc:model-inj-wecc]{WECC Wind and Storage} \\
-\texttt{IBG}, \texttt{GFOL}, \texttt{GFOR} & Registered & \hyperref[doc:model-inj-conv]{Converter Models} \\
-\texttt{PV} & Registered, since 3.79 & \hyperref[doc:model-inj-conv]{Converter Models} \\
-\texttt{SVC\_GENERIC1} & Built in & \hyperref[doc:model-inj-comp]{Compensation and Measurement} \\
-\texttt{PMU} & Registered & \hyperref[doc:model-inj-comp]{Compensation and Measurement} \\
-\texttt{VFAULT} & Registered, added automatically by RAMSES & \hyperref[ch-sync]{Dynamic Data Records} \\
-\texttt{inj\_norton} & Excluded from the build & \\
+\texttt{LOAD}, \texttt{RESTLD}, \texttt{THEVEQ}, \texttt{PQ}, \texttt{vfd\_load} & \hyperref[doc:model-inj-loads]{Loads and Equivalents} \\
+\texttt{INDMACH1}, \texttt{INDMACH2}, \texttt{INDM1} & \hyperref[doc:model-inj-indmach]{Induction Machines} \\
+\texttt{WT3}, \texttt{WT4}, \texttt{BESS} & \hyperref[doc:model-inj-wecc]{WECC Wind and Storage} \\
+\texttt{IBG}, \texttt{GFOL}, \texttt{GFOR}, \texttt{PV} & \hyperref[doc:model-inj-conv]{Converter Models} \\
+\texttt{SVC\_GENERIC1}, \texttt{PMU} & \hyperref[doc:model-inj-comp]{Compensation and Measurement} \\
 \end{longtable}\end{small}
 
 \section{Two-Port Models}\label{model-index:two-port-models}
 
 \hyperref[doc:model-twop]{Two-Port Models}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
-\toprule\noalign{}
-Data-file name & State \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{HVDC\_LCC} & Registered \\
-\texttt{HVDC\_VSC\_SC} & Registered \\
-\texttt{DCL\_WCL} & Registered \\
-\texttt{HVDC\_VSC} & Registered, since 3.79 \\
-\end{longtable}\end{small}
-
-\section{Discrete Controllers}\label{model-index:discrete-controllers}
-
-\hyperref[doc:model-dctl]{Discrete Controller Models}
-
-Discrete controllers take no prefix in the data file, though the dispatcher
-prepends \texttt{dctl\_} internally.
-
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3244}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2892}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3865}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5814}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4186}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Data-file name
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-State
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Documented on
 \end{minipage} \\
@@ -229,14 +109,31 @@ Documented on
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{LTC}, \texttt{LTC2}, \texttt{LTCINV}, \texttt{OLTC2} & Built in & \hyperref[doc:model-dctl-ltc]{Tap Changers} \\
-\texttt{PST} & Built in & \hyperref[doc:model-dctl-prot]{Protection and Control} \\
-\texttt{UVLS}, \texttt{UVPROT}, \texttt{FRT} & Built in & \hyperref[doc:model-dctl-prot]{Protection and Control} \\
-\texttt{MAIS} & Built in & \hyperref[doc:model-dctl]{Discrete Controller Models} \\
-\texttt{RT} & Built in & \hyperref[doc:model-dctl-prot]{Protection and Control} \\
-\texttt{SIM\_MINMAXVOLT}, \texttt{SIM\_MINMAXSPEED} & Built in & \hyperref[doc:model-dctl-mon]{Monitoring} \\
-\texttt{VOLT\_VAR} & Built in & \hyperref[doc:model-dctl-mon]{Monitoring} \\
-\texttt{line\_prot} & Registered as \texttt{dctl\_line\_prot} & \hyperref[doc:model-dctl-prot]{Protection and Control} \\
+\texttt{HVDC\_LCC}, \texttt{HVDC\_VSC}, \texttt{HVDC\_VSC\_SC}, \texttt{DCL\_WCL} & \hyperref[doc:model-twop]{Two-Port Models} \\
+\end{longtable}\end{small}
+
+\section{Discrete Controllers}\label{model-index:discrete-controllers}
+
+\hyperref[doc:model-dctl]{Discrete Controller Models}
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5778}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4222}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data-file name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Documented on
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{LTC}, \texttt{LTC2}, \texttt{LTCINV}, \texttt{OLTC2} & \hyperref[doc:model-dctl-ltc]{Tap Changers} \\
+\texttt{UVPROT}, \texttt{UVLS}, \texttt{FRT}, \texttt{injprot}, \texttt{LOSPROT}, \texttt{line\_prot} & \hyperref[doc:model-dctl-prot]{Protection and Control} \\
+\texttt{PST}, \texttt{MAIS}, \texttt{RT}, \texttt{HVDC\_LIM} & \hyperref[doc:model-dctl-prot]{Protection and Control} \\
+\texttt{SIM\_MINMAXVOLT}, \texttt{SIM\_MINMAXSPEED}, \texttt{VOLT\_VAR} & \hyperref[doc:model-dctl-mon]{Monitoring} \\
 \end{longtable}\end{small}
 
 \section{The Synchronous Machine}\label{model-index:the-synchronous-machine}
@@ -259,5 +156,7 @@ model, parameterised by the record's own fields.
 \item
   \hyperref[ch-sync]{Dynamic Data Records}, the record syntax that references these models
 \item
-  \hyperref[ch-user_models]{User-Defined Models}, write and register a model of your own
+  \hyperref[ch-user_models]{User-Defined Models}, write and compile a model of your own
+\item
+  \hyperref[doc:res-migrating]{Migrating to 4.00}, the model names RAMSES 4.00 removed and their replacements
 \end{itemize}

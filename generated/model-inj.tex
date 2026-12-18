@@ -6,35 +6,11 @@
 
 RAMSES injector models represent loads, induction machines, inverter-based resources (IBR), and battery energy storage systems (BESS) connected to network buses.
 
-\begin{docsnote}{Usage in Dynamic Data Files}
-
-Injector models are defined with the \texttt{INJEC} keyword as standalone records in the dynamic data file. The syntax is:
-
-\begin{Verbatim}
-INJEC model_name inj_name bus FP FQ P Q param1 param2 ... ;
-\end{Verbatim}
-
-Where \texttt{model\_name} is the model identifier, \texttt{inj\_name} is a unique instance name, \texttt{bus} is the connection bus, \texttt{FP}/\texttt{FQ} are participation factors, and \texttt{P}/\texttt{Q} are initial values in MW/Mvar (one of each pair must be zero, either the fraction or the absolute power).
-
-Recognised injector model names (case-sensitive):
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Uppercase short names} (no prefix): \texttt{LOAD}, \texttt{RESTLD}, \texttt{THEVEQ}, \texttt{INDMACH1}, \texttt{INDMACH2}, \texttt{SVC\_GENERIC1}.
-\item
-  \textbf{Prefixed names}: RAMSES adds the \texttt{inj\_} prefix automatically: \texttt{VFAULT}/\texttt{inj\_VFAULT}, \texttt{vfd\_load}/\texttt{inj\_vfd\_load}, \texttt{PQ}/\texttt{inj\_PQ}, \texttt{IBG}/\texttt{inj\_IBG}, \texttt{WT3}/\texttt{inj\_WT3}, \texttt{WT4}/\texttt{inj\_WT4}, \texttt{BESS}/\texttt{inj\_BESS}, \texttt{GFOL}/\texttt{inj\_GFOL}, \texttt{GFOR}/\texttt{inj\_GFOR}, \texttt{PMU}/\texttt{inj\_PMU}.
-\end{itemize}
-
-All of the above are built into every RAMSES distribution (standalone executable and shared library used by stepss). \texttt{INDM1} and \texttt{PV} have been callable since 3.79; before that they were compiled under no name. \texttt{inj\_norton} is excluded from the build entirely and is not available: it calls a Python bridge (\texttt{initialize\_model\_instance}, \texttt{call\_python\_evaluate}) that is not part of this source tree.
-
-\textbf{Note on case sensitivity.} Match the case used above exactly. The uppercase short names must be uppercase. For the prefixed family, \texttt{vfd\_load} and \texttt{VFAULT} use those exact cases. Most others follow the convention \texttt{inj\_\textless{}UPPERCASE\textgreater{}} (e.g.~\texttt{inj\_PQ}, \texttt{inj\_GFOR}).
-
-\end{docsnote}
+An injector is an \texttt{INJEC} record of its own in the dynamic data file; \hyperref[ch-sync]{Dynamic Data Records} gives the record. The \hyperref[doc:model-index]{Model Index} lists every name.
 
 \section{Model Families}\label{model-inj:model-families}
 
-The models are documented by family, one page each. Which names are built in or registered, and since which release, is stated once, on the \hyperref[doc:model-index]{Model Index}.
+The models are documented by family, one page each.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4922}}

@@ -64,8 +64,13 @@ A quantity may be followed by extra gnuplot commands, separated by \texttt{/}. T
 passed through into the \texttt{.plt} script the engine writes, for anyone who opens
 that file in gnuplot. They have no effect on the curves STEPSS draws.
 
-Live plotting needs nothing installed; see
-\hyperref[doc:gui-first-run]{First Run}.
+STEPSS GUI draws the run-time curves itself, with nothing to install. Each runtime observable gets a panel of its own, stacked on a shared time axis, and the window keeps drawing until the run ends. \textbf{Save PNG} and \textbf{Save CSV} keep the picture or the samples behind it, and \textbf{Reset zoom} returns to the full horizon after a drag.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/gui-runtime-curves-light}
+\caption{The Run-time curves window at the end of a Kundur run, titled Run-time curves (finished).}
+\end{figure}
 
 \subsection{Recording to file}\label{gui-interface:recording-to-file}
 
@@ -134,7 +139,7 @@ What it does
 \caption{The Power Flow Simulation tab after a successful run on the Kundur case.}
 \end{figure}
 
-Each of the four inspection buttons writes its table into the same pane, so the
+Each of the five inspection buttons writes its table into the same pane, so the
 run's log and the answer you asked for stay in one place.
 
 \textbf{Bus overview}
@@ -169,12 +174,10 @@ run's log and the answer you asked for stay in one place.
 \caption{The Power Flow Simulation pane showing the global power balance for the Kundur case, in MW and Mvar.}
 \end{figure}
 
-\textbf{Adjustable transformers} has no tab above it because the Kundur case has no
-adjustable transformer to report; on a case that has them, it lists each one's
-ratio and marks any that Helios moved.
+\textbf{Adjustable transformers} lists each adjustable transformer's ratio and marks any that Helios moved.
 
-A case that also loaded a one-line diagram gets a window of its own on every
-run, with the solved values substituted into the drawing.
+A case that also loaded a one-line diagram template gets a window of its own on every
+run, with the solved values substituted into the drawing; the template format is described under \hyperref[ch-pf]{Annotated one-line diagram}. Each run opens a new window, offset from the last one, so two runs can be compared side by side. The window offers Fit, Zoom in and Zoom out as buttons; the wheel zooms anchored at the pointer; dragging pans; double-click returns to Fit; and Save as PNG and Save as SVG save the whole diagram. A run that does not converge still opens a window, with a banner carrying the status shown in the status bar.
 
 \begin{figure}[htbp]
 \centering
@@ -191,10 +194,7 @@ early.
 The first press of \textbf{Stop simulation} asks RAMSES to finish the time step it is
 on and close its files, so everything computed up to that instant can still be
 plotted. A second press terminates the engine at once, for a run that does not
-answer. The request travels to the engine directly and no file is written for
-it, so nothing is left behind in the working directory. An engine from an older
-release cannot be asked to stop cleanly: the interface says so on the first
-press and terminates it on the second.
+answer.
 
 The pane reports the settings in force, the integration method and tolerances,
 whether parallelism is active, and on completion the elapsed time, the number of
@@ -228,31 +228,19 @@ trajectory. \textbf{Load trajectory} reads a trajectory from an earlier run.
 instant. Point it at a results directory, set a basename and the analysis time,
 then \textbf{Run small-signal stability analysis}.
 
-There are no thresholds here. There used to be a real-part limit and a
-participation factor threshold, and both decided what the engine would
-write; every mode is written now, and the thresholds live in the results window
-where changing one re-filters what is already on screen. See
+Every mode is computed, and the filters are in the results window, see
 \hyperref[doc:eigenanalysis]{Eigenanalysis}. Each run opens its own results window and
 leaves any already up alone, so two runs can be compared side by side. \textbf{Save dynamic
 Jacobian\ldots{}} and \textbf{Load dynamic Jacobian\ldots{}} write that run out as an archive
 and open it again later, each load in a window of its own too.
 
-The analysis needs \texttt{\$SCHEME\ DE}, and the button supplies it: it writes the
-record into one small data file read after your own, where being last is what
-makes it win. So a case set up for time-domain runs analyses as it stands, and
-your own solver settings are neither edited nor left changed afterwards. The
-reference frame stays the one your case sets; both \texttt{\$OMEGA\_REF\ SYN} and
-\texttt{\$OMEGA\_REF\ COI} are analysed and give the same spectrum. With an engine older
-than RAMSES 3.88, which refuses the centre-of-inertia frame, the button also
-writes \texttt{\$OMEGA\_REF\ SYN}.
+The analysis needs \texttt{\$SCHEME\ DE}, and the button sets it for the run without editing your case files. The reference frame stays the one your case sets.
 
 \textbf{Output}, below both sections, is where the tools on this tab report. The
 engine's small-signal run and both DYNGRAPH invocations behind \textbf{Extract
 curves} write here, so a run that produced nothing says why on the tab that
 started it. \textbf{Save output\ldots{}} writes the pane to a file and \textbf{Clear output}
-empties it. Before STEPSS 3.81 the engine wrote to the \textbf{Dynamic Simulation}
-tab instead, underneath whatever an earlier time-domain run had left there, and
-DYNGRAPH reported nothing at all unless it failed.
+empties it.
 
 This is performed by RAMSES itself.
 \hyperref[doc:eigenanalysis]{Eigenanalysis} explains the method, the settings and
@@ -325,30 +313,12 @@ Examples} and \textbf{Exit}.
 \caption{The File menu open, holding Save configuration with Ctrl+S, Load configuration with Ctrl+L, Open Examples, and Exit with Ctrl+Q.}
 \end{figure}
 
-\textbf{Save configuration} writes a \texttt{.cfg} holding everything a run is made of: the
-ten system data rows, the disturbance and observables files, the three runtime
-observable rows, and the four recording checkboxes. \textbf{Load configuration} puts
-them back, so a case set up once can be reopened and run in two clicks. A path
-inside the \texttt{.cfg}'s own folder is stored relative to it, which means the folder
-can be moved, copied or sent to a colleague whole; anything outside that folder
-is stored as an absolute path and stays tied to the machine that saved it.
-
-The file is plain text and documented key by key in
-\hyperref[ch-files]{Scenario File}, so one can be
-written by hand or generated by a script.
-
-Two things the file does not carry. The observable dialog's five picker lists
-are not saved, so a configuration saved with \textbf{Show observable dialog} ticked
-says so when it loads and the lists need filling in again. And \texttt{.cfg} files
-written by STEPSS releases before this format are refused rather than loaded:
-they hold absolute paths belonging to whoever last saved them, so what they
-name almost never exists on the machine opening them. Set the case up and save
-it again.
+\textbf{Save configuration} writes a \texttt{.cfg} scenario file holding the files and settings a run is made of, and \textbf{Load configuration} puts them back, so a case set up once can be reopened and run in two clicks. Paths inside the \texttt{.cfg}'s own folder are stored relative to it, so the folder can be moved or shared whole. The \hyperref[doc:gui-scenario]{Scenario File} page documents the file key by key; a \texttt{.cfg} in an older format is refused, so set the case up and save it again.
 
 \textbf{Tools} holds \textbf{Select external simulator} and \textbf{Close all curve windows};
 and, below a separator, the \textbf{Dark theme} toggle and \textbf{Check for updates at
-startup}. The last two are ticks rather than
-actions, and both are remembered between sessions.
+startup}. The last two are ticks rather than actions, and both are remembered
+between sessions, along with the window's size and position.
 
 \begin{figure}[htbp]
 \centering
@@ -356,10 +326,7 @@ actions, and both are remembered between sessions.
 \caption{The Tools menu open, holding Select external simulator with Ctrl+R and Close all curve windows with Ctrl+G, then below a separator the Dark theme and Check for updates at startup ticks, both unticked.}
 \end{figure}
 
-A case is saved and reopened through \textbf{File \textgreater{} Save configuration}, which
-writes the \hyperref[ch-files]{scenario file}.
-\hyperref[doc:quickstart]{Quick Start} compares the two ways to drive the
-engines.
+\hyperref[doc:quickstart]{Quick Start} compares the two ways to drive the engines.
 
 \section{The status bar}\label{gui-interface:the-status-bar}
 

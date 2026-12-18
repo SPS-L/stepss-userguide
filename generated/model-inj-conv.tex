@@ -8,7 +8,7 @@ Injector models for converter-interfaced units other than the WECC ones: a gener
 
 The \texttt{INJEC} record these models are entered with, and the rules on model names, are on the \hyperref[doc:model-inj]{Injector Models} page.
 
-\section{\texorpdfstring{IBG (\texttt{inj\_IBG}): Inverter-Based Generator (Generic IBR)}{IBG (inj\_IBG): Inverter-Based Generator (Generic IBR)}}\label{model-inj-conv:ibg-inj_ibg-inverter-based-generator-generic-ibr}
+\section{IBG: Inverter-Based Generator (Generic IBR)}\label{model-inj-conv:ibg-inverter-based-generator-generic-ibr}
 
 \subsection{Description}\label{model-inj-conv:description}
 
@@ -186,15 +186,7 @@ INJEC  IBG  IBG1  BUS_GEN
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{PV (\texttt{inj\_PV}): Photovoltaic Generator}{PV (inj\_PV): Photovoltaic Generator}}\label{model-inj-conv:pv-inj_pv-photovoltaic-generator}
-
-The data-file model name is \texttt{PV} (or \texttt{inj\_PV}).
-
-\begin{docsnote}{Note}
-
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-
-\end{docsnote}
+\section{PV: Photovoltaic Generator}\label{model-inj-conv:pv-photovoltaic-generator}
 
 \subsection{Description}\label{model-inj-conv:description-1}
 
@@ -333,9 +325,7 @@ INJEC  PV  PV1  BUS_PV
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{GFOR (\texttt{inj\_GFOR}): Grid-Forming Converter (VSM)}{GFOR (inj\_GFOR): Grid-Forming Converter (VSM)}}\label{model-inj-conv:gfor-inj_gfor-grid-forming-converter-vsm}
-
-The data-file model name is \texttt{GFOR} (or \texttt{inj\_GFOR}).
+\section{GFOR: Grid-Forming Converter (VSM)}\label{model-inj-conv:gfor-grid-forming-converter-vsm}
 
 \subsection{Description}\label{model-inj-conv:description-2}
 
@@ -355,7 +345,7 @@ with the analogous transformation for the converter-side currents \(i_{xt} = k\,
 
 \[v_{md} = \frac{v_d}{r} + R\, i_d - \omega_m L\, i_q, \qquad v_{mq} = \frac{v_q}{r} + R\, i_q + \omega_m L\, i_d\]
 
-\textbf{PLL.} The PLL only serves to estimate the grid angular frequency \(\tilde{\omega}_g\) for the damping term. It is the same model as in the grid-following converter (see the \hyperref[model-inj-conv:gfol-inj_gfol-grid-following-converter]{PLL diagram there}), with PI gains derived from the time constant \(T_{\mathrm{pll}}\):
+\textbf{PLL.} The PLL only serves to estimate the grid angular frequency \(\tilde{\omega}_g\) for the damping term. It is the same model as in the grid-following converter (see the \hyperref[model-inj-conv:gfol-grid-following-converter]{PLL diagram there}), with PI gains derived from the time constant \(T_{\mathrm{pll}}\):
 
 \[K_{p\omega} = \frac{10}{\omega_N T_{\mathrm{pll}}}, \qquad K_{i\omega} = \frac{25}{\omega_N T_{\mathrm{pll}}^2}, \qquad \omega_N = 2\pi f_N\]
 
@@ -503,9 +493,7 @@ At operating points where the initial current is below \(I_{\mathrm{max}}\), RAM
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{GFOL (\texttt{inj\_GFOL}): Grid-Following Converter}{GFOL (inj\_GFOL): Grid-Following Converter}}\label{model-inj-conv:gfol-inj_gfol-grid-following-converter}
-
-The data-file model name is \texttt{GFOL} (or \texttt{inj\_GFOL}).
+\section{GFOL: Grid-Following Converter}\label{model-inj-conv:gfol-grid-following-converter}
 
 \subsection{Description}\label{model-inj-conv:description-3}
 

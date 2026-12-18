@@ -4,26 +4,9 @@
 
 \chapter{Excitation controllers}\label{doc:model-exc}
 
-RAMSES excitation models cover the excitation systems of IEEE Std 421.5-2016 with its stabilizers and limiters, and a set of simpler and generic regulators. The IEEE models are written in the CODEGEN language and compiled into Fortran; the basic and generic ones are implemented directly in Fortran.
+RAMSES excitation models cover the excitation systems of IEEE Std 421.5-2016 with its stabilizers and limiters, and a set of simpler and generic regulators.
 
-\begin{docsnote}{Usage in Dynamic Data Files}
-
-Exciter models in RAMSES are defined as sub-records within a \texttt{SYNC\_MACH} block using the \texttt{EXC} keyword, followed by the model name and its parameters. They are not standalone records. The \texttt{EXC} line appears after the machine parameters and before the \texttt{TOR} (torque/governor) line. The entire block ends with a single \texttt{;} after the \texttt{TOR} record.
-
-\begin{Verbatim}
-SYNC_MACH name bus FP FQ P Q SNOM Pnom H D IBRATIO
-                    XT  Xl  Xd  X'd  X"d  Xq  X'q  X"q  m  n  Ra  T'do  T"do  T'qo  T"qo
-              EXC model_name  param1  param2  ...
-              [PSS model_name  param1  param2  ...]
-              [OEL model_name  param1  param2  ...]
-              [UEL model_name  param1  param2  ...]
-              [SCL model_name  param1  param2  ...]
-              TOR model_name  param1  param2  ... ;
-\end{Verbatim}
-
-RAMSES adds the \texttt{exc\_} prefix to the model name automatically, so both \texttt{AC1C} and \texttt{exc\_AC1C} are accepted. Which names exist, and since which release, is stated once, on the \hyperref[doc:model-index]{Model Index}.
-
-\end{docsnote}
+An exciter is the \texttt{EXC} line of a \texttt{SYNC\_MACH} record, and its stabilizer and limiters are the optional \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} lines after it; \hyperref[ch-sync]{Dynamic Data Records} gives the record. The \hyperref[doc:model-index]{Model Index} lists every name.
 
 \section{Stabilizer and limiter slots}\label{model-exc:stabilizer-and-limiter-slots}
 
@@ -95,7 +78,7 @@ Models
 \hyperref[doc:model-exc-generic]{Generic Exciters} & \hyperref[doc:model-exc-generic]{\texttt{GENERIC1}}, \hyperref[doc:model-exc-generic]{\texttt{AVR\_DG}}, \hyperref[doc:model-exc-generic]{\texttt{GENERIC2}} \\
 \end{longtable}\end{small}
 
-The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), RAMSES provides only the current one, and the section of each model gives the settings that make it reproduce the model it supersedes. The superseded names are refused; \hyperref[doc:model-index]{Names Removed in 4.00} lists them with their replacements.
+The IEEE models are named as in the standard. Where IEEE Std 421.5-2016 supersedes an earlier model (AC1A by AC1C, ST1A by ST1C, PSS2B by PSS2C and so on), the section of the current model gives the settings that make it reproduce the earlier one.
 
 \section{See Also}\label{model-exc:see-also}
 

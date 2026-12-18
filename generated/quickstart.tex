@@ -4,48 +4,30 @@
 
 \chapter{Driving the engines: GUI and Python}\label{doc:quickstart}
 
-You drive STEPSS one of two ways, and both are covered here.
+This page shows the shortest path through a study in each \hyperref[ch-overview]{edition}. New to STEPSS? \hyperref[doc:gui-first-run]{First Run} opens a bundled test system and simulates it without any data of your own.
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1842}}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1814}}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1603}}
-  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1014}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3726}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Edition
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Dynamic Simulator (RAMSES)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Power Flow (Helios)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-CODEGEN
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Use it for
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{STEPSS GUI} & yes & yes & yes & Interactive work: load a case, run it, watch curves, build models \\
-\textbf{STEPSS in Python} & yes & yes & & Scripting, parameter sweeps, and the scientific Python stack \\
-\end{longtable}\end{small}
+\section{Typical Workflow}\label{quickstart:typical-workflow}
 
-Those two are what you install; see
-\hyperref[ch-install]{Installation}. Pick the GUI if you want to see
-the system respond, Python if you want to automate. Neither wraps the other, so a
-case built in one runs unchanged in the other.
-
-New to STEPSS? \hyperref[doc:gui-first-run]{First Run} opens a bundled test system and
-simulates it without your having to prepare any data.
-
-The engines can also be invoked directly from a shell, which is what the
-\textbf{Command line} tab on each section below documents. It is not a third thing to
-install and most readers will not need it: the executables are not published
-separately, they ship inside STEPSS GUI, which unpacks them while it runs. It
-matters when you are wiring STEPSS into a job scheduler or another program.
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Define the network}: Specify buses, lines, transformers, and shunts
+\item
+  \textbf{Set up power flow data}: Define generators, loads, and the slack bus
+\item
+  \textbf{Run the power flow}: compute the initial operating point and export the LFRESV file
+\item
+  \textbf{Add dynamic models}: Specify synchronous machines, excitation systems, speed governors, loads, and controllers
+\item
+  \textbf{Configure solver}: Set integration method, time steps, and tolerances
+\item
+  \textbf{Define disturbances}: Specify faults, line trips, parameter changes, etc.
+\item
+  \textbf{Run the dynamic simulation}: from \textbf{Dynamic Simulation} in the GUI, or \texttt{sim.execSim(case)} in Python
+\item
+  \textbf{Analyze results}: Extract and visualize trajectories of voltages, frequencies, and powers
+\end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -64,7 +46,7 @@ The window is six tabs, used left to right:
 \item
   \textbf{Launch STEPSS}, from your applications
 \item
-  \textbf{Get a case.} \textbf{File}, then \textbf{Open Examples} ships three complete test
+  \textbf{Get a case.} \textbf{File}, then \textbf{Open Examples} offers four complete test
   systems and fills in every file slot. Otherwise load your own on the \textbf{System
   Data} tab, which takes the system data files and the disturbance file
 \item
@@ -141,12 +123,7 @@ See the \hyperref[doc:py-api]{Python API Reference} for the complete interface.
   voltages and angles, the generator table with its limits, and the system power
   balance
 \item
-  Inspect the result through \textbf{Bus overview}, \textbf{Branch flows}, \textbf{Generators \&
-  SVCs}, \textbf{Adjustable transformers} and \textbf{Global power balance}, which enable
-  once the run succeeds
-\item
-  \textbf{Add Helios results to data} feeds the solution back into the loaded case,
-  ready for the dynamic simulation
+  Inspect the result with the buttons below the pane, and press \textbf{Add Helios results to data} to feed the solution into the dynamic simulation
 \end{enumerate}
 
 See \hyperref[doc:gui-interface]{The Interface} for what each control does.
@@ -173,29 +150,6 @@ to data} feeds back into the case. See
 redispatch and contingency screening.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\section{Typical Workflow}\label{quickstart:typical-workflow}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Define the network}: Specify buses, lines, transformers, and shunts
-\item
-  \textbf{Set up power flow data}: Define generators, loads, and the slack bus
-\item
-  \textbf{Run the power flow}: compute the initial operating point and export the LFRESV file
-\item
-  \textbf{Add dynamic models}: Specify synchronous machines, excitation systems, speed governors, loads, and controllers
-\item
-  \textbf{Configure solver}: Set integration method, time steps, and tolerances
-\item
-  \textbf{Define disturbances}: Specify faults, line trips, parameter changes, etc.
-\item
-  \textbf{Run the dynamic simulation}: from \textbf{Dynamic Simulation} in the GUI, or \texttt{sim.execSim(case)} in Python
-\item
-  \textbf{Analyze results}: Extract and visualize trajectories of voltages, frequencies, and powers
-\end{enumerate}
 
 \section{Next Steps}\label{quickstart:next-steps}
 

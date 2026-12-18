@@ -6,7 +6,7 @@
 
 The \texttt{DCTL} record these models are entered with, and the rules on model names, are on the \hyperref[doc:model-dctl]{Discrete Controller Models} page.
 
-\section{\texorpdfstring{SIM\_MINMAXSPEED (\texttt{dctl\_sim\_minmaxspeed}): Speed Monitoring (Min/Max)}{SIM\_MINMAXSPEED (dctl\_sim\_minmaxspeed): Speed Monitoring (Min/Max)}}\label{model-dctl-mon:sim_minmaxspeed-dctl_sim_minmaxspeed-speed-monitoring-minmax}
+\section{SIM\_MINMAXSPEED: Speed Monitoring (Min/Max)}\label{model-dctl-mon:sim_minmaxspeed-speed-monitoring-minmax}
 
 \subsection{Description}\label{model-dctl-mon:description}
 
@@ -21,30 +21,20 @@ At each evaluation, the controller scans all synchronous machines and checks:
 
 \subsection{Parameters}\label{model-dctl-mon:parameters}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2690}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2437}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4873}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{omega\_max} & \texttt{w(1)} & Upper speed limit (pu) \\
-\texttt{omega\_min} & \texttt{w(2)} & Lower speed limit (pu) \\
-\texttt{deadtime} & \texttt{w(3)} & Deadtime before action (s) \\
-\texttt{stop\_sim} & \texttt{w(4)} & 1 = stop simulation on violation, 0 = warn only \\
+\texttt{omega\_max} & Upper speed limit (pu) \\
+\texttt{omega\_min} & Lower speed limit (pu) \\
+\texttt{deadtime} & Deadtime before action (s) \\
+\texttt{stop\_sim} & 1 = stop simulation on violation, 0 = warn only \\
 \end{longtable}\end{small}
 
-4 fields required. Internal: \texttt{w(5)} = last violation time.
+4 fields required.
 
 Parameter names exported: \texttt{SPEEDMIN}, \texttt{SPEEDMAX}, \texttt{DEADTIME}.
 
@@ -65,11 +55,11 @@ DCTL  SIM_MINMAXSPEED  SPEEDMON
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{SIM\_MINMAXVOLT (\texttt{dctl\_sim\_minmaxvolt}): Voltage Monitoring (Min/Max)}{SIM\_MINMAXVOLT (dctl\_sim\_minmaxvolt): Voltage Monitoring (Min/Max)}}\label{model-dctl-mon:sim_minmaxvolt-dctl_sim_minmaxvolt-voltage-monitoring-minmax}
+\section{SIM\_MINMAXVOLT: Voltage Monitoring (Min/Max)}\label{model-dctl-mon:sim_minmaxvolt-voltage-monitoring-minmax}
 
 \subsection{Description}\label{model-dctl-mon:description-1}
 
-Analogous to \texttt{dctl\_sim\_minmaxspeed} but for \textbf{bus voltages}. The controller scans all buses and checks whether any voltage violates the specified bounds. If the violation persists for longer than the deadtime, a warning is logged or the simulation is terminated.
+Analogous to \texttt{SIM\_MINMAXSPEED} but for \textbf{bus voltages}. The controller scans all buses and checks whether any voltage violates the specified bounds. If the violation persists for longer than the deadtime, a warning is logged or the simulation is terminated.
 
 \subsection{Logic Description}\label{model-dctl-mon:logic-description-1}
 
@@ -78,20 +68,20 @@ Analogous to \texttt{dctl\_sim\_minmaxspeed} but for \textbf{bus voltages}. The 
 
 \subsection{Parameters}\label{model-dctl-mon:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{V\_max} & \texttt{w(1)} & Upper voltage limit (pu) \\
-\texttt{V\_min} & \texttt{w(2)} & Lower voltage limit (pu) \\
-\texttt{deadtime} & \texttt{w(3)} & Deadtime before action (s) \\
-\texttt{stop\_sim} & \texttt{w(4)} & 1 = stop on violation, 0 = warn only \\
+\texttt{V\_max} & Upper voltage limit (pu) \\
+\texttt{V\_min} & Lower voltage limit (pu) \\
+\texttt{deadtime} & Deadtime before action (s) \\
+\texttt{stop\_sim} & 1 = stop on violation, 0 = warn only \\
 \end{longtable}\end{small}
 
-4 fields required. Internal: \texttt{w(5)} = last violation time.
+4 fields required.
 
 Parameter names exported: \texttt{VMIN}, \texttt{VMAX}, \texttt{DEADTIME}.
 
@@ -112,9 +102,7 @@ DCTL  SIM_MINMAXVOLT  VOLTMON
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{VOLT\_VAR (\texttt{dctl\_voltage\_variability}): Voltage Variability Monitor}{VOLT\_VAR (dctl\_voltage\_variability): Voltage Variability Monitor}}\label{model-dctl-mon:volt_var-dctl_voltage_variability-voltage-variability-monitor}
-
-The data-file model name is \texttt{VOLT\_VAR}.
+\section{VOLT\_VAR: Voltage Variability Monitor}\label{model-dctl-mon:volt_var-voltage-variability-monitor}
 
 \subsection{Description}\label{model-dctl-mon:description-2}
 
@@ -146,7 +134,7 @@ Description
 \texttt{nb\_list} & Number of buses to monitor (bus names follow in subsequent RAMSES data records) \\
 \end{longtable}\end{small}
 
-2 fields required. Only one \texttt{VOLT\_VAR} controller may exist per simulation. Parameters are stored in module-level variables (\texttt{volt\_var\_mod}) rather than \texttt{w(*)}.
+2 fields required. Only one \texttt{VOLT\_VAR} controller may exist per simulation.
 
 \subsection{Usage Example}\label{model-dctl-mon:usage-example-2}
 

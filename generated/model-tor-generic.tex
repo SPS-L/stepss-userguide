@@ -4,32 +4,21 @@
 
 \chapter{Basic and generic turbine governors}\label{doc:model-tor-generic}
 
-This page documents the two governors built into every RAMSES distribution, \texttt{CONSTANT} and \texttt{1ST\_ORDER}, which take no prefix and are written in uppercase, together with \texttt{HYDRO\_DG}, registered since 3.76. The generic thermal and hydro governors \texttt{THERMAL\_GENERIC1} and \texttt{HYDRO\_GENERIC1} were removed in RAMSES 4.00; \texttt{IEEEG1} and \texttt{HGOV\_PID} replace them (see \hyperref[doc:model-index]{Names Removed in 4.00}).
+This page documents the basic governors \texttt{CONSTANT} and \texttt{1ST\_ORDER}, and the diesel governor \texttt{HYDRO\_DG}.
 
 The \texttt{TOR} sub-record these models are entered with is described on the \hyperref[doc:model-tor]{Governor Models} page.
 
-\section{\texorpdfstring{CONSTANT (\texttt{tor\_constant})}{CONSTANT (tor\_constant)}}\label{model-tor-generic:constant-tor_constant}
-
-The data-file model name is \texttt{CONSTANT}.
+\section{CONSTANT}\label{model-tor-generic:constant}
 
 \subsection{Scientific Description}\label{model-tor-generic:scientific-description}
 
-The \texttt{tor\_constant} model provides a \textbf{constant mechanical torque} source. The mechanical torque is fixed at its initialisation value and does not respond to speed deviations or load changes:
+The \texttt{CONSTANT} model provides a \textbf{constant mechanical torque} source. The mechanical torque is fixed at its initialisation value and does not respond to speed deviations or load changes:
 
 \[T_m(t) = T_{m0} \quad \forall t\]
-
-The single algebraic state satisfies:
-
-\[f(1) = x(1) - T_{m0} = 0\]
 
 The observable output is mechanical power:
 
 \[P_m = T_m \cdot \omega\]
-
-\textbf{Implementation details:}
-- \texttt{nbxvar\ =\ 1}, \texttt{nbzvar\ =\ 0}, \texttt{nbdata\ =\ 0}
-- One additional parameter: \texttt{prm(1)\ =\ Tm0} (set at initialisation from load-flow)
-- Observable: \texttt{Pm\ =\ x(1)\ *\ omega}
 
 \subsection{Parameters}\label{model-tor-generic:parameters}
 
@@ -163,13 +152,11 @@ TOR  CONSTANT
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{1ST\_ORDER (\texttt{tor\_1storder})}{1ST\_ORDER (tor\_1storder)}}\label{model-tor-generic:st_order-tor_1storder}
-
-The data-file model name is \texttt{1ST\_ORDER} (uppercase, with the underscore).
+\section{1ST\_ORDER}\label{model-tor-generic:st_order}
 
 \subsection{Scientific Description}\label{model-tor-generic:scientific-description-1}
 
-The \texttt{tor\_1storder} model is a \textbf{first-order speed governor} with droop and a two-mass (HP/LP) turbine representation. It captures the primary frequency response through a proportional-droop speed controller with a first-order lag.
+The \texttt{1ST\_ORDER} model is a \textbf{first-order speed governor} with droop and a two-mass (HP/LP) turbine representation. It captures the primary frequency response through a proportional-droop speed controller with a first-order lag.
 
 \textbf{Speed controller with droop \(R\):}
 
@@ -187,21 +174,9 @@ The LP (shaft) torque is a weighted combination:
 
 where \(F_{HP}\) is the fraction of power generated in the HP stage.
 
-From the Fortran equations:
+The torque setpoint \(T_{set}\) starts at the initial torque \(T_{m0}\).
 
-\begin{Verbatim}
-f(1) = (-x(1) + (prm(4) - (omega-1.d0)/prm(3))) / prm(2)
-f(2) = (1.d0-prm(1))*x(1) + prm(1)*(prm(4)-(omega-1.d0)/prm(3)) - x(2)
-\end{Verbatim}
-
-i.e.:
-- \texttt{prm(1)\ =\ FHP} (HP fraction), \texttt{prm(2)\ =\ T2} (time constant), \texttt{prm(3)\ =\ R} (droop)
-- \texttt{prm(4)\ =\ P0}, the torque setpoint, set to the initial torque \(T_{m0}\) at initialisation
-
-\textbf{Implementation details:}
-- \texttt{nbxvar\ =\ 2}, \texttt{nbzvar\ =\ 0}, \texttt{nbdata\ =\ 3}
-- State 1 = HP torque \texttt{x(1)}, State 2 = LP torque \texttt{x(2)}
-- Observables: \texttt{HP\ torque}, \texttt{LP\ torque}
+\textbf{Observables:} \texttt{HP\ torque}, \texttt{LP\ torque}.
 
 \begin{figure}[htbp]
 \centering
@@ -223,7 +198,7 @@ Parameter & Description \\
 \texttt{R} & Speed droop (pu/pu) \\
 \end{longtable}\end{small}
 
-The additional parameter \texttt{P0} (index 4) is the torque setpoint, computed at initialisation and changed with \texttt{CHGPRM\ TOR\ \textless{}machine\textgreater{}\ P0}.
+The torque setpoint \texttt{P0} is computed at initialisation and can be changed during a simulation with \texttt{CHGPRM\ TOR\ \textless{}machine\textgreater{}\ P0}.
 
 \subsection{Usage Example}\label{model-tor-generic:usage-example-1}
 
@@ -344,9 +319,7 @@ TOR  1ST_ORDER
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{HYDRO\_DG (\texttt{tor\_HYDRO\_DG})}{HYDRO\_DG (tor\_HYDRO\_DG)}}\label{model-tor-generic:hydro_dg-tor_hydro_dg}
-
-The data-file model name is \texttt{HYDRO\_DG}. Registered since 3.76.
+\section{HYDRO\_DG}\label{model-tor-generic:hydro_dg}
 
 \subsection{Scientific Description}\label{model-tor-generic:scientific-description-2}
 
@@ -391,10 +364,9 @@ Parameter & Index & Description \\
 \texttt{TW} & 6 & Water starting time (s) \\
 \end{longtable}\end{small}
 
-\textbf{Implementation details:}
-- \texttt{nbxvar\ =\ 5}, \texttt{nbzvar\ =\ 2}, \texttt{nbdata\ =\ 6}, \texttt{nbaddpar\ =\ 1}
-- Additional: \texttt{prm(7)\ =\ Pset}, the initial electrical power, captured at initialisation
-- Observables: \texttt{z}, \texttt{Q}, \texttt{H}, \texttt{Pm}, \texttt{Pset}
+The power set-point \texttt{Pset} is the initial electrical power, computed at initialisation.
+
+\textbf{Observables:} \texttt{z}, \texttt{Q}, \texttt{H}, \texttt{Pm}, \texttt{Pset}.
 
 \begin{figure}[htbp]
 \centering

@@ -107,8 +107,8 @@ Operating Point B is the primary case for voltage stability studies; it features
 \section{Repository Contents}\label{ts-nordic:repository-contents}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3362}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6638}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3306}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6694}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -128,7 +128,7 @@ Description
 \texttt{trip\_gen.dst} / \texttt{trip\_branch.dst} & Generator and branch trip disturbance scenarios \\
 \texttt{short\_trip\_branch.dst} & Short-circuit followed by branch trip (\texttt{\_changeLTCs} variant modifies tap-changer behavior) \\
 \texttt{eigen.dst} / \texttt{dampJac.dst} & Jacobian export runs for \hyperref[doc:eigenanalysis]{eigenanalysis} \\
-\texttt{cmd.txt} / \texttt{sim\_*.cfg} & RAMSES command file and STEPSS GUI simulation configurations (\texttt{sim\_nothing}, \texttt{sim\_trip}, \texttt{sim\_short\_trip}) \\
+\texttt{cmd.txt} / \texttt{sim\_*.cfg} & Command file listing the data files (load it with \texttt{stepss.cfg(\textquotesingle{}cmd.txt\textquotesingle{})}) and STEPSS GUI scenario files (\texttt{sim\_nothing}, \texttt{sim\_trip}, \texttt{sim\_short\_trip}) \\
 \texttt{doc/} & Detailed system report (\texttt{Nordic\_test\_system\_V6.pdf}) and operating-point variants description (\texttt{variants.pdf}) \\
 \texttt{jupyterhub-tutorial/} & Self-contained tutorial with \texttt{Execute.ipynb}, a step-by-step voltage collapse notebook \\
 \end{longtable}\end{small}

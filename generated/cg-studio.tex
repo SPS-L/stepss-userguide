@@ -4,14 +4,18 @@
 
 \chapter{CODEGEN Studio}\label{doc:cg-studio}
 
-CODEGEN Studio is a browser-based visual editor for assembling \hyperref[ch-user_models]{User-Defined Models} using the \hyperref[ch-libray_blocks]{CODEGEN block library}. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid \texttt{.txt} file ready for the \texttt{codegen} binary.
+CODEGEN Studio is a browser-based visual editor for assembling \hyperref[ch-user_models]{User-Defined Models} using the \hyperref[ch-libray_blocks]{CODEGEN block library}. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid \texttt{.txt} file ready for CODEGEN.
 
 \section{Installation}\label{cg-studio:installation}
 
-\texttt{pip\ install\ stepss-cg-studio}, then run \texttt{cg-studio}. See
-\hyperref[ch-install]{Installing CODEGEN Studio}
-for the Python version it needs, the address it serves, and why the \textbf{Run
-Codegen} button needs a \texttt{codegen} executable you supply yourself.
+CODEGEN Studio needs Python 3.10 or later. Install and start it with:
+
+\begin{Verbatim}
+pip install stepss-cg-studio
+cg-studio
+\end{Verbatim}
+
+The editor opens in your browser at \texttt{http://127.0.0.1:8765}. CODEGEN is included in the package for Linux x86-64, Windows x86-64 and macOS Apple Silicon, so \textbf{Run Codegen} works without further setup. On macOS, also run \texttt{brew\ install\ gcc}.
 
 \subsection{CLI options}\label{cg-studio:cli-options}
 
@@ -21,14 +25,11 @@ cg-studio --host 0.0.0.0    # allow network access
 cg-studio --no-browser      # start server without opening browser
 \end{Verbatim}
 
-\subsection{Install from source (development)}\label{cg-studio:install-from-source-development}
+\begin{docsnote}{Caution}
 
-\begin{Verbatim}
-git clone https://github.com/SPS-L/stepss-cg-studio
-cd stepss-cg-studio
-pip install -e ".[dev]"
-cg-studio
-\end{Verbatim}
+\texttt{-\/-host\ 0.0.0.0} makes the editor reachable by anyone on your network, with no password. Use it only on a network you trust.
+
+\end{docsnote}
 
 \section{Interface Overview}\label{cg-studio:interface-overview}
 
@@ -463,7 +464,7 @@ master copy.
 
 \section{Running CODEGEN}\label{cg-studio:running-codegen}
 
-Click \textbf{``Run Codegen''} (the accent-coloured button with the play icon) to compile the model into Fortran.
+Click \textbf{``Run Codegen''} (the accent-coloured button with the play icon) to translate the model with CODEGEN.
 
 The same mandatory-output validation runs first. If validation passes:
 
@@ -473,7 +474,7 @@ The same mandatory-output validation runs first. If validation passes:
 \item
   The editor generates the DSL text
 \item
-  The backend writes it to a temporary file and invokes the bundled CODEGEN
+  CODEGEN translates it
 \item
   On \textbf{success}, a modal displays the generated \texttt{.f90} source code with options to \textbf{``Download .f90''} or \textbf{``Close''}
 \item
@@ -482,18 +483,7 @@ The same mandatory-output validation runs first. If validation passes:
 
 The downloaded \texttt{.f90} file follows the naming convention \texttt{exc\_simple\_avr.f90} (type prefix + model name) and is ready to compile and link with RAMSES.
 
-\begin{docsnote}{Nothing to install or configure}
-
-CODEGEN ships inside the wheel, for Linux x86-64, Windows x86-64 and macOS
-Apple Silicon, so this works on a fresh \texttt{pip\ install\ stepss-cg-studio}. There
-is no binary to obtain and no path to set; Settings shows which CODEGEN release
-this install runs, and the package version names it too.
-
-macOS is the one platform that needs anything else: \texttt{brew\ install\ gcc}, because
-Apple does not support fully static executables and that build links against
-\texttt{libgfortran}.
-
-\end{docsnote}
+Settings shows which CODEGEN release the editor runs.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -580,13 +570,7 @@ Description
 
 Changes to host and port require a server restart.
 
-\textbf{Bundled CODEGEN is not a setting.} It reports what the wheel carries, and
-the two leading components of the package's own version name the same release:
-\texttt{stepss-cg-studio} 5.3.0 and 5.3.1 both run CODEGEN 5.3, and 5.4.0 is the first
-release on CODEGEN 5.4. Running a different generator therefore means
-installing a different \texttt{stepss-cg-studio}, not repointing the editor. Earlier
-versions had a ``Codegen binary path'' field, which existed only because no
-CODEGEN was shipped; an upgrade drops it from \texttt{config.json} automatically.
+The CODEGEN release is fixed by the package version: \texttt{stepss-cg-studio} 5.3.0 and 5.3.1 both run CODEGEN 5.3. To use another CODEGEN release, install the matching \texttt{stepss-cg-studio}.
 
 Settings are stored in a platform-specific config file:
 

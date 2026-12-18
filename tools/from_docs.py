@@ -53,6 +53,7 @@ MANIFEST: list[tuple[str, str, str]] = [
     ("gui/first-run", "gui-first-run", "First run of STEPSS GUI"),
     ("gui/interface", "gui-interface", "The STEPSS GUI interface"),
     ("gui/running", "gui-running", "Running a simulation in STEPSS GUI"),
+    ("gui/scenario-file", "gui-scenario", "The scenario file"),
     # Part: dynamic simulation
     ("user-guide/eigenanalysis", "eigenanalysis", "Small-signal stability analysis"),
     ("models/discrete-controllers/index", "model-dctl", "Discrete controller models"),
@@ -95,7 +96,7 @@ MANIFEST: list[tuple[str, str, str]] = [
     ("developer/codegen-examples", "codegen-examples", "Worked CODEGEN examples"),
     ("developer/cg-studio", "cg-studio", "CODEGEN Studio"),
     # Part: Python
-    ("python/overview", "py-overview", "STEPSS in Python"),
+    ("python/index", "py-overview", "STEPSS in Python"),
     ("python/installation", "py-install", "Installing the Python package"),
     ("python/examples", "py-examples", "Python examples"),
     ("python/api-reference", "py-api", "Python API reference"),
@@ -106,6 +107,7 @@ MANIFEST: list[tuple[str, str, str]] = [
     ("test-systems/kundur", "ts-kundur", "The Kundur two-area system"),
     ("test-systems/nordic", "ts-nordic", "The IEEE Nordic test system"),
     ("test-systems/gb-network", "ts-gb", "The Great Britain network"),
+    ("resources/migrating-4-00", "res-migrating", "Migrating data files to 4.00"),
     ("resources/repositories", "res-repos", "Component repositories"),
     ("resources/references", "res-refs", "References"),
 ]
@@ -137,7 +139,7 @@ LABELS.update(
         "models/injectors": LABELS["models/injectors/index"],
         "models/discrete-controllers": LABELS["models/discrete-controllers/index"],
         "test-systems": LABELS["test-systems/index"],
-        "python": LABELS["python/overview"],
+        "python": LABELS["python/index"],
         "gui": LABELS["gui/interface"],
         "developer/codegen-blocks/algebraic": "ch-libray_blocks",
         "developer/codegen-blocks/automata": "ch-libray_blocks",

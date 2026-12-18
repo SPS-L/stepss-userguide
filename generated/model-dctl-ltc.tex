@@ -22,7 +22,7 @@ share the sequence below, and differ only in how the delay is computed.
 \caption{Tap changer timing diagram.}
 \end{figure}
 
-\section{\texorpdfstring{LTC (\texttt{dctl\_ltc}): Load Tap Changer (Standard)}{LTC (dctl\_ltc): Load Tap Changer (Standard)}}\label{model-dctl-ltc:ltc-dctl_ltc-load-tap-changer-standard}
+\section{LTC: Load Tap Changer (Standard)}\label{model-dctl-ltc:ltc-load-tap-changer-standard}
 
 \subsection{Description}\label{model-dctl-ltc:description}
 
@@ -47,7 +47,7 @@ Let \(V\) be the monitored bus voltage and \(V_{set}\) the setpoint:
 
 where \(\tau_{delay} = \tau_{first}\) for the first operation, \(\tau_{next}\) thereafter, and the tap is clamped to \([r_{\min}, r_{\max}]\).
 
-\textbf{State variable} \texttt{w(13)}:
+The controller state is:
 - \texttt{0}: voltage within deadband
 - \texttt{+1}: \(V < V_{set} - \delta V\) (tap must increase)
 - \texttt{\ensuremath{-}1}: \(V > V_{set} + \delta V\) (tap must decrease)
@@ -55,15 +55,12 @@ where \(\tau_{delay} = \tau_{first}\) for the first operation, \(\tau_{next}\) t
 \subsection{Parameters}\label{model-dctl-ltc:parameters}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2626}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1923}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5451}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3251}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6749}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} \\
@@ -71,15 +68,15 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{branch\_name} & \texttt{w(1)} & Transformer branch name (must be type \texttt{trfo}) \\
-\texttt{bus\_name} & \texttt{w(2)} & Monitored (controlled) bus name \\
-\texttt{direction} & \texttt{w(3)} & Sign convention: \textgreater0 means increasing ratio raises voltage \\
-\texttt{ratio\_min} & \texttt{w(4)} & Minimum transformer ratio (\textbf{\% of nominal}, e.g.~\texttt{85.} for 0.85 pu) \\
-\texttt{ratio\_max} & \texttt{w(5)} & Maximum transformer ratio (\textbf{\% of nominal}, e.g.~\texttt{115.} for 1.15 pu) \\
-\texttt{nb\_positions} & \texttt{w(6)} & Number of tap positions (step = (max\ensuremath{-}min)/(nb\ensuremath{-}1)) \\
-\texttt{half\_deadband} & \texttt{w(7)} & Voltage half-deadband \(\delta V\) (pu) \\
-\texttt{delay\_first} & \texttt{w(8)} & Delay before first tap change (s) \\
-\texttt{delay\_next} & \texttt{w(9)} & Delay between subsequent tap changes (s) \\
+\texttt{branch\_name} & Transformer branch name (must be type \texttt{trfo}) \\
+\texttt{bus\_name} & Monitored (controlled) bus name \\
+\texttt{direction} & Sign convention: \textgreater0 means increasing ratio raises voltage \\
+\texttt{ratio\_min} & Minimum transformer ratio (\textbf{\% of nominal}, e.g.~\texttt{85.} for 0.85 pu) \\
+\texttt{ratio\_max} & Maximum transformer ratio (\textbf{\% of nominal}, e.g.~\texttt{115.} for 1.15 pu) \\
+\texttt{nb\_positions} & Number of tap positions (step = (max\ensuremath{-}min)/(nb\ensuremath{-}1)) \\
+\texttt{half\_deadband} & Voltage half-deadband \(\delta V\) (pu) \\
+\texttt{delay\_first} & Delay before first tap change (s) \\
+\texttt{delay\_next} & Delay between subsequent tap changes (s) \\
 \end{longtable}\end{small}
 
 \begin{docsnote}{Caution}
@@ -115,37 +112,37 @@ DCTL  LTC  LTC_TR1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{LTC2 (\texttt{dctl\_ltc2}): Load Tap Changer (Variant 2)}{LTC2 (dctl\_ltc2): Load Tap Changer (Variant 2)}}\label{model-dctl-ltc:ltc2-dctl_ltc2-load-tap-changer-variant-2}
+\section{LTC2: Load Tap Changer (Variant 2)}\label{model-dctl-ltc:ltc2-load-tap-changer-variant-2}
 
 \subsection{Description}\label{model-dctl-ltc:description-1}
 
-Identical logic to \texttt{dctl\_ltc} but the \textbf{voltage setpoint is an explicit input parameter} rather than being taken from the initial operating point. This allows prescribing a setpoint different from the initial bus voltage, which is useful when the initial load-flow voltage differs from the desired operating voltage.
+Identical logic to \texttt{LTC} but the \textbf{voltage setpoint is an explicit input parameter} rather than being taken from the initial operating point. This allows prescribing a setpoint different from the initial bus voltage, which is useful when the initial load-flow voltage differs from the desired operating voltage.
 
 \subsection{Logic Description}\label{model-dctl-ltc:logic-description-1}
 
-Same deadband, direction, and timer logic as \texttt{dctl\_ltc}. The voltage setpoint \(V_{set}\) is read directly from the data field \texttt{Vset} instead of being captured at \(t = 0\).
+Same deadband, direction, and timer logic as \texttt{LTC}. The voltage setpoint \(V_{set}\) is read directly from the data field \texttt{Vset} instead of being captured at \(t = 0\).
 
 \[\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}: \quad \text{tap change}\]
 
 \subsection{Parameters}\label{model-dctl-ltc:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{branch\_name} & \texttt{w(1)} & Transformer branch (type \texttt{trfo}) \\
-\texttt{bus\_name} & \texttt{w(2)} & Monitored bus \\
-\texttt{direction} & \texttt{w(3)} & \textgreater0: ratio increase raises voltage \\
-\texttt{ratio\_min} & \texttt{w(4)} & Minimum ratio (\% of nominal) \\
-\texttt{ratio\_max} & \texttt{w(5)} & Maximum ratio (\% of nominal) \\
-\texttt{nb\_positions} & \texttt{w(6)} & Number of tap positions \\
-\texttt{half\_deadband} & \texttt{w(7)} & Voltage half-deadband (pu) \\
-\texttt{Vset} & \texttt{w(8)} & Voltage setpoint (pu) \\
-\texttt{delay\_first} & \texttt{w(9)} & First tap change delay (s) \\
-\texttt{delay\_next} & \texttt{w(10)} & Subsequent tap change delay (s) \\
+\texttt{branch\_name} & Transformer branch (type \texttt{trfo}) \\
+\texttt{bus\_name} & Monitored bus \\
+\texttt{direction} & \textgreater0: ratio increase raises voltage \\
+\texttt{ratio\_min} & Minimum ratio (\% of nominal) \\
+\texttt{ratio\_max} & Maximum ratio (\% of nominal) \\
+\texttt{nb\_positions} & Number of tap positions \\
+\texttt{half\_deadband} & Voltage half-deadband (pu) \\
+\texttt{Vset} & Voltage setpoint (pu) \\
+\texttt{delay\_first} & First tap change delay (s) \\
+\texttt{delay\_next} & Subsequent tap change delay (s) \\
 \end{longtable}\end{small}
 
 \subsection{Usage Example}\label{model-dctl-ltc:usage-example-1}
@@ -177,7 +174,7 @@ DCTL  LTC2  LTC2_TR1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{LTCINV (\texttt{dctl\_ltcinv}): Inverse-Time Load Tap Changer}{LTCINV (dctl\_ltcinv): Inverse-Time Load Tap Changer}}\label{model-dctl-ltc:ltcinv-dctl_ltcinv-inverse-time-load-tap-changer}
+\section{LTCINV: Inverse-Time Load Tap Changer}\label{model-dctl-ltc:ltcinv-inverse-time-load-tap-changer}
 
 \subsection{Description}\label{model-dctl-ltc:description-2}
 
@@ -197,27 +194,27 @@ A tap change fires when the integrated error exceeds a threshold derived from th
 
 where \(\tau_{max}\) is the maximum delay and \texttt{accel} is the acceleration factor (smaller value = faster response).
 
-\textbf{State variable} \texttt{w(13)}: same coding as \texttt{dctl\_ltc}.
+The controller state uses the same coding as \texttt{LTC}.
 
 \subsection{Parameters}\label{model-dctl-ltc:parameters-2}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{branch\_name} & \texttt{w(1)} & Transformer branch \\
-\texttt{bus\_name} & \texttt{w(2)} & Monitored bus \\
-\texttt{direction} & \texttt{w(3)} & Sign convention \\
-\texttt{ratio\_min} & \texttt{w(4)} & Minimum ratio (\% of nominal) \\
-\texttt{ratio\_max} & \texttt{w(5)} & Maximum ratio (\% of nominal) \\
-\texttt{nb\_positions} & \texttt{w(6)} & Number of tap positions \\
-\texttt{half\_deadband} & \texttt{w(7)} & Voltage half-deadband (pu) \\
-\texttt{Vset} & \texttt{w(8)} & Voltage setpoint (pu) \\
-\texttt{delay\_max} & \texttt{w(9)} & Maximum delay before tap change (s) \\
-\texttt{accel} & \texttt{w(10)} & Acceleration factor (s), smaller = faster \\
+\texttt{branch\_name} & Transformer branch \\
+\texttt{bus\_name} & Monitored bus \\
+\texttt{direction} & Sign convention \\
+\texttt{ratio\_min} & Minimum ratio (\% of nominal) \\
+\texttt{ratio\_max} & Maximum ratio (\% of nominal) \\
+\texttt{nb\_positions} & Number of tap positions \\
+\texttt{half\_deadband} & Voltage half-deadband (pu) \\
+\texttt{Vset} & Voltage setpoint (pu) \\
+\texttt{delay\_max} & Maximum delay before tap change (s) \\
+\texttt{accel} & Acceleration factor (s), smaller = faster \\
 \end{longtable}\end{small}
 
 \subsection{Usage Example}\label{model-dctl-ltc:usage-example-2}
@@ -249,7 +246,7 @@ DCTL  LTCINV  LTCINV_TR1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{OLTC2 (\texttt{dctl\_oltc2}): On-Load Tap Changer Type 2}{OLTC2 (dctl\_oltc2): On-Load Tap Changer Type 2}}\label{model-dctl-ltc:oltc2-dctl_oltc2-on-load-tap-changer-type-2}
+\section{OLTC2: On-Load Tap Changer Type 2}\label{model-dctl-ltc:oltc2-on-load-tap-changer-type-2}
 
 \subsection{Description}\label{model-dctl-ltc:description-3}
 
@@ -265,30 +262,30 @@ Compensated voltage seen by the controller:
 
 where \(I_{re}, I_{im}\) are the real and imaginary components of the transformer current. The deadband check and timer logic then operate on \(V_{comp}\).
 
-End-stop flags \texttt{w(15)} and \texttt{w(16)} prevent further tap changes when the ratio is already at its limit and the requested change would move it beyond.
+End-stop flags prevent further tap changes when the ratio is already at its limit and the requested change would move it beyond.
 
 \subsection{Parameters}\label{model-dctl-ltc:parameters-3}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{branch\_name} & \texttt{w(1)} & Transformer branch \\
-\texttt{bus\_name} & \texttt{w(2)} & Controlled bus \\
-\texttt{direction} & \texttt{w(3)} & Sign convention \\
-\texttt{ratio\_min} & \texttt{w(4)} & Minimum ratio (pu) \\
-\texttt{ratio\_max} & \texttt{w(5)} & Maximum ratio (pu) \\
-\texttt{nb\_positions} & \texttt{w(6)} & Number of tap positions \\
-\texttt{half\_deadband} & \texttt{w(7)} & Voltage half-deadband (pu) \\
-\texttt{Vset} & \texttt{w(8)} & Voltage setpoint (pu) \\
-\texttt{delay\_first} & \texttt{w(9)} & First tap change delay (s) \\
-\texttt{delay\_next} & \texttt{w(10)} & Subsequent tap change delay (s) \\
-\texttt{R\_comp} & \texttt{w(17)} & Line drop compensation resistance (pu) \\
-\texttt{X\_comp} & \texttt{w(18)} & Line drop compensation reactance (pu) \\
-\texttt{ratio2\_factor} & \texttt{w(20)} & Secondary ratio correction factor (pu) \\
+\texttt{branch\_name} & Transformer branch \\
+\texttt{bus\_name} & Controlled bus \\
+\texttt{direction} & Sign convention \\
+\texttt{ratio\_min} & Minimum ratio (pu) \\
+\texttt{ratio\_max} & Maximum ratio (pu) \\
+\texttt{nb\_positions} & Number of tap positions \\
+\texttt{half\_deadband} & Voltage half-deadband (pu) \\
+\texttt{Vset} & Voltage setpoint (pu) \\
+\texttt{delay\_first} & First tap change delay (s) \\
+\texttt{delay\_next} & Subsequent tap change delay (s) \\
+\texttt{R\_comp} & Line drop compensation resistance (pu) \\
+\texttt{X\_comp} & Line drop compensation reactance (pu) \\
+\texttt{ratio2\_factor} & Secondary ratio correction factor (pu) \\
 \end{longtable}\end{small}
 
 14 fields required (includes from-bus, to-bus, circuit ID for PSS/E format).

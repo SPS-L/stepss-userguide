@@ -393,9 +393,7 @@ ram.execSim(case, 10.0)    # start and pause at t = 10 s
 
 Calling \texttt{execSim()} with another case while this one is paused ends the paused
 case first, as \texttt{endSim()} would, and then runs the new one with its own data and
-settings files. Up to RAMSES 3.88 the call resumed the paused case instead, and
-the new case's files were never read; call \texttt{endSim()} before the next
-\texttt{execSim()} when the engine is that old.
+settings files.
 
 \subsubsection{\texorpdfstring{\texttt{contSim(t)}: continue to time t}{contSim(t): continue to time t}}\label{py-api:contsimt-continue-to-time-t}
 
@@ -672,7 +670,7 @@ RAMSES do the analysis instead, schedule an \texttt{EIG} disturbance; see
 
 \begin{docsnote}{Note}
 
-Under \texttt{\$SCHEME\ DE} the matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled \texttt{COI} in \texttt{py\_eqs.dat} and \texttt{py\_var.dat}. They are algebraic, so their rows of \texttt{E} are empty, and the order of \texttt{A} and \texttt{E} is the number of device and network equations plus the number of islands. Up to RAMSES 3.87 these rows were absent under \texttt{\$OMEGA\_REF\ SYN}.
+Under \texttt{\$SCHEME\ DE} the matrices are the linearised model the small-signal analysis reduces, in both reference frames. The last rows and columns are the centre-of-inertia speed equations, one per island, labelled \texttt{COI} in \texttt{py\_eqs.dat} and \texttt{py\_var.dat}. They are algebraic, so their rows of \texttt{E} are empty, and the order of \texttt{A} and \texttt{E} is the number of device and network equations plus the number of islands.
 
 \end{docsnote}
 
@@ -1178,9 +1176,6 @@ RAMSES performs the analysis itself and writes three files named from a
 basename. \texttt{stepss.ssa} drives that run and reads them back, so no parsing is
 needed.
 
-Needs RAMSES 3.79 or newer, which is what writes the v2 files this module
-reads.
-
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \subsection{Running}\label{py-api:running}
@@ -1189,13 +1184,9 @@ reads.
 
 Run one analysis and return its results. \texttt{t} is when to linearise, in
 seconds; left at \texttt{None} it defaults to the earliest instant the engine
-accepts, 0.001 s. The case is copied rather than modified, and the copy is
-given \texttt{\$SCHEME\ DE} in a generated file read last, because the engine refuses
-the analysis under the integrated scheme. The reference frame is left as the
-case set it: both \texttt{\$OMEGA\_REF\ SYN} and \texttt{\$OMEGA\_REF\ COI} are accepted and give
-the same spectrum. Anything already on disk under \texttt{basename} is
-cleared first, since the only evidence a run produced results is that its
-modes file is there afterwards.
+accepts, 0.001 s. The case is copied rather than modified, and the copy is run
+with \texttt{\$SCHEME\ DE}; the reference frame is left as the case set it. Results
+already on disk under \texttt{basename} are cleared first.
 
 \begin{Verbatim}
 import stepss
@@ -1248,18 +1239,7 @@ The return value is the member names that were \textbf{not} on disk, which for a
 made without \texttt{jacobian=True} is the four Jacobian tables. An empty list means
 every one of the seven was archived.
 
-Two refusals worth knowing. A run whose modes file is gone is refused, because
-there is no analysis to archive. And a basename of 45 characters or more is
-refused on the tar path alone: member names would pass the 100-byte limit that
-format allows, and the resulting archive is one the Java reader mangles without
-saying so. Save as \texttt{.zip}, or shorten the basename.
-
-The archive is written through a \texttt{.part} file and moved into place, so a failure
-partway through leaves no truncated file that looks like an archive until
-someone opens it.
-
-\texttt{ssa.save} is kept as an alias for the same function, because releases 3.81.1
-and 3.81.2 shipped under that name.
+A run whose modes file is gone is refused, because there is no analysis to archive. Basenames of 45 characters or more must be saved as \texttt{.zip}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1271,9 +1251,7 @@ The rotor band, one member of each conjugate pair, sorted by frequency.
 
 \subsubsection{\texorpdfstring{\texttt{res.dominant(real\_limit=-1.0)}}{res.dominant(real\_limit=-1.0)}}\label{py-api:res.dominantreal_limit-1.0}
 
-The modes whose real part is above the limit, strictly greater than. This is
-the filter that used to be a parameter of the run, and it is now a question
-asked of results already in hand: widening it costs nothing.
+The modes whose real part is above the limit, strictly greater than.
 
 Both return a \texttt{ModeView}, which composes and carries \texttt{.rows}, \texttt{.lam},
 \texttt{.table()} and \texttt{.to\_frame()}:

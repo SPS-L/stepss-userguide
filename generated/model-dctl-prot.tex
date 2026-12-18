@@ -17,7 +17,7 @@ that recovers first resets the timer, so a transient dip passes without action.
 \caption{Definite-time relay timing diagram.}
 \end{figure}
 
-\section{\texorpdfstring{UVPROT (\texttt{dctl\_uvprot}): Under-Voltage Protection Relay}{UVPROT (dctl\_uvprot): Under-Voltage Protection Relay}}\label{model-dctl-prot:uvprot-dctl_uvprot-under-voltage-protection-relay}
+\section{UVPROT: Under-Voltage Protection Relay}\label{model-dctl-prot:uvprot-under-voltage-protection-relay}
 
 \subsection{Description}\label{model-dctl-prot:description}
 
@@ -30,24 +30,22 @@ The relay monitors voltage \(V_{meas}\) at a specified bus:
 \[\text{if } V_{meas} < V_{\min}: \quad \text{start timer}\]
 \[\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1 \text{ (latched)}\]
 
-Once tripped (\texttt{w(8)\ =\ -1}), the controller is permanently latched and takes no further action.
+Once tripped, the controller is permanently latched and takes no further action.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{bus\_name} & \texttt{w(1)} & Monitored bus name \\
-\texttt{gen\_name} & \texttt{w(2)} & Synchronous machine to trip \\
-\texttt{Vmin} & \texttt{w(3)} & Under-voltage pickup threshold (pu) \\
-\texttt{T\_delay} & \texttt{w(4)} & Time delay before tripping (s) \\
+\texttt{bus\_name} & Monitored bus name \\
+\texttt{gen\_name} & Synchronous machine to trip \\
+\texttt{Vmin} & Under-voltage pickup threshold (pu) \\
+\texttt{T\_delay} & Time delay before tripping (s) \\
 \end{longtable}\end{small}
-
-Internal variables: \texttt{w(5)} = measured voltage, \texttt{w(6)} = start time of violation, \texttt{w(7)} = simulation time, \texttt{w(8)} = controller state.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example}
 
@@ -66,7 +64,7 @@ DCTL  UVPROT  UV_GEN1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{UVLS (\texttt{dctl\_uvls}): Under-Voltage Load Shedding}{UVLS (dctl\_uvls): Under-Voltage Load Shedding}}\label{model-dctl-prot:uvls-dctl_uvls-under-voltage-load-shedding}
+\section{UVLS: Under-Voltage Load Shedding}\label{model-dctl-prot:uvls-under-voltage-load-shedding}
 
 \subsection{Description}\label{model-dctl-prot:description-1}
 
@@ -92,37 +90,25 @@ Controller terminates when total shedding reaches the fraction \texttt{frac\_loa
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2466}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2227}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5307}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{bus\_name} & \texttt{w(1)} & Monitored bus \\
-\texttt{load\_name} & \texttt{w(2)} & Controlled load (injector) \\
-\texttt{V\_th} & \texttt{w(3)} & Voltage threshold (pu) \\
-\texttt{C} & \texttt{w(4)} & Maximum area \(\int(V_{th}-V) \, dt\) before shedding (pu\ensuremath{\cdot}s) \\
-\texttt{T\_min} & \texttt{w(5)} & Minimum delay between steps (s) \\
-\texttt{T\_max} & \texttt{w(6)} & Maximum delay between steps (s) \\
-\texttt{frac\_load} & \texttt{w(7)} & Maximum fraction of load that may be shed \\
-\texttt{K} & \texttt{w(8)} & Gain: area \ensuremath{\rightarrow} shed amount \\
-\texttt{P\_min\_step} & \texttt{w(9)} & Minimum load shedding per step (MW) \\
-\texttt{P\_max\_step} & \texttt{w(10)} & Maximum load shedding per step (MW) \\
-\texttt{max\_steps} & \texttt{w(11)} & Maximum number of shedding steps \\
+\texttt{bus\_name} & Monitored bus \\
+\texttt{load\_name} & Controlled load (injector) \\
+\texttt{V\_th} & Voltage threshold (pu) \\
+\texttt{C} & Maximum area \(\int(V_{th}-V) \, dt\) before shedding (pu\ensuremath{\cdot}s) \\
+\texttt{T\_min} & Minimum delay between steps (s) \\
+\texttt{T\_max} & Maximum delay between steps (s) \\
+\texttt{frac\_load} & Maximum fraction of load that may be shed \\
+\texttt{K} & Gain: area \ensuremath{\rightarrow} shed amount \\
+\texttt{P\_min\_step} & Minimum load shedding per step (MW) \\
+\texttt{P\_max\_step} & Maximum load shedding per step (MW) \\
+\texttt{max\_steps} & Maximum number of shedding steps \\
 \end{longtable}\end{small}
-
-Internal variables: \texttt{w(12)}--\texttt{w(18)} (previous voltage, timers, area accumulator, step counter, total shed).
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-1}
 
@@ -155,7 +141,7 @@ DCTL  UVLS  UVLS1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{FRT} (\texttt{dctl\_FRT}): Fault Ride-Through Controller}{FRT (dctl\_FRT): Fault Ride-Through Controller}}\label{model-dctl-prot:frt-dctl_frt-fault-ride-through-controller}
+\section{FRT: Fault Ride-Through Controller}\label{model-dctl-prot:frt-fault-ride-through-controller}
 
 \subsection{Description}\label{model-dctl-prot:description-2}
 
@@ -181,20 +167,17 @@ Condition & Action \\
 \(V > V_{al4}\) & Clear both timers \\
 \end{longtable}\end{small}
 
-Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only \(V_{al1}\) and \(V_{al2}\) can trip the unit until the voltage rises above \(V_{al4}\) and both timers are cleared. The thresholds must satisfy \(V_{al3} < V_{al4}\). The timers are held in \texttt{w(8)} and \texttt{w(9)}, and the trip is latched.
+Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only \(V_{al1}\) and \(V_{al2}\) can trip the unit until the voltage rises above \(V_{al4}\) and both timers are cleared. The thresholds must satisfy \(V_{al3} < V_{al4}\). The trip is latched.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-2}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1821}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2155}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6024}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2321}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7679}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} \\
@@ -202,14 +185,14 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{inj\_name} & \texttt{w(10)} & Controlled injector \\
-\texttt{Val1} & \texttt{w(1)} & Trip voltage on timer 1 between \texttt{t1} and \texttt{t2} (pu) \\
-\texttt{t1} & \texttt{w(2)} & End of the no-trip period of timer 1 (s) \\
-\texttt{Val2} & \texttt{w(3)} & Trip voltage on timer 1 after \texttt{t2} (pu) \\
-\texttt{t2} & \texttt{w(4)} & Time on timer 1 from which \texttt{Val2} applies (s) \\
-\texttt{Val3} & \texttt{w(5)} & Voltage below which timer 1 starts (pu) \\
-\texttt{t3} & \texttt{w(6)} & Time on timer 2 after which the unit trips if the voltage is still below \texttt{Val4} (s) \\
-\texttt{Val4} & \texttt{w(7)} & Voltage below which timer 2 starts; both timers clear above it (pu) \\
+\texttt{inj\_name} & Controlled injector \\
+\texttt{Val1} & Trip voltage on timer 1 between \texttt{t1} and \texttt{t2} (pu) \\
+\texttt{t1} & End of the no-trip period of timer 1 (s) \\
+\texttt{Val2} & Trip voltage on timer 1 after \texttt{t2} (pu) \\
+\texttt{t2} & Time on timer 1 from which \texttt{Val2} applies (s) \\
+\texttt{Val3} & Voltage below which timer 1 starts (pu) \\
+\texttt{t3} & Time on timer 2 after which the unit trips if the voltage is still below \texttt{Val4} (s) \\
+\texttt{Val4} & Voltage below which timer 2 starts; both timers clear above it (pu) \\
 \end{longtable}\end{small}
 
 8 fields required. Field 1 is the injector name, fields 2--8 map to \texttt{Val1,\ t1,\ Val2,\ t2,\ Val3,\ t3,\ Val4}.
@@ -239,13 +222,7 @@ DCTL  FRT  FRT_WTG1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{dctl\_injprot: Injector Protection}\label{model-dctl-prot:dctl_injprot-injector-protection}
-
-\begin{docsnote}{Note}
-
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-
-\end{docsnote}
+\section{injprot: Injector Protection}\label{model-dctl-prot:injprot-injector-protection}
 
 \subsection{Description}\label{model-dctl-prot:description-3}
 
@@ -258,7 +235,7 @@ The controller identifies the variable to monitor by name from the injector's ob
 \[\text{if } x_{obs} < L_{lower} \text{ or } x_{obs} > L_{upper}: \quad \text{start timer}\]
 \[\text{if timer} \ge T_{trip}: \quad \text{trip injector}, \quad \text{state} \leftarrow -1\]
 
-The controller latches once tripped and cannot reset. State variable \texttt{w(7)}:
+The controller latches once tripped and cannot reset. Its state is:
 - \texttt{1} = active (monitoring)
 - \texttt{0} = idle (within bounds)
 - \texttt{\ensuremath{-}1} = already tripped
@@ -266,15 +243,12 @@ The controller latches once tripped and cannot reset. State variable \texttt{w(7
 \subsection{Parameters}\label{model-dctl-prot:parameters-3}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2589}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2219}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5192}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3328}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6672}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} \\
@@ -282,11 +256,11 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{inj\_name} & \texttt{w(1)} & Monitored/controlled injector name \\
-\texttt{var\_name} & \texttt{w(2)} & Observable variable name (from injector's observable list) \\
-\texttt{lower\_bound} & \texttt{w(3)} & Lower bound for the variable \\
-\texttt{upper\_bound} & \texttt{w(4)} & Upper bound for the variable \\
-\texttt{T\_trip} & \texttt{w(5)} & Time out-of-bounds before tripping (s) \\
+\texttt{inj\_name} & Monitored/controlled injector name \\
+\texttt{var\_name} & Observable variable name (from injector's observable list) \\
+\texttt{lower\_bound} & Lower bound for the variable \\
+\texttt{upper\_bound} & Upper bound for the variable \\
+\texttt{T\_trip} & Time out-of-bounds before tripping (s) \\
 \end{longtable}\end{small}
 
 5 fields required.
@@ -310,13 +284,7 @@ DCTL  injprot  PROT_WTG1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{dctl\_losprot: Loss-of-Synchronism Protection}\label{model-dctl-prot:dctl_losprot-loss-of-synchronism-protection}
-
-\begin{docsnote}{Note}
-
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-
-\end{docsnote}
+\section{LOSPROT: Loss-of-Synchronism Protection}\label{model-dctl-prot:losprot-loss-of-synchronism-protection}
 
 \subsection{Description}\label{model-dctl-prot:description-4}
 
@@ -331,19 +299,19 @@ The timer resets if the speed returns within bounds. The controller latches perm
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-4}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-Field & Working variable & Description \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{gen\_name} & \texttt{w(1)} & Controlled synchronous generator name \\
-\texttt{omega\_max} & \texttt{w(2)} & Maximum rotor speed threshold (pu) \\
-\texttt{T\_delay} & \texttt{w(3)} & Time delay before tripping (s) \\
+\texttt{gen\_name} & Controlled synchronous generator name \\
+\texttt{omega\_max} & Maximum rotor speed threshold (pu) \\
+\texttt{T\_delay} & Time delay before tripping (s) \\
 \end{longtable}\end{small}
 
-3 fields required. Internal variables: \texttt{w(4)} = measured speed, \texttt{w(5)} = violation start time, \texttt{w(6)} = current time, \texttt{w(7)} = state.
+3 fields required.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-4}
 
@@ -360,15 +328,13 @@ DCTL  LOSPROT  LOS_GEN2
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{line\_prot (\texttt{dctl\_line\_prot}): Line Overcurrent Protection}{line\_prot (dctl\_line\_prot): Line Overcurrent Protection}}\label{model-dctl-prot:line_prot-dctl_line_prot-line-overcurrent-protection}
-
-The data-file model name is \texttt{line\_prot} (or \texttt{dctl\_line\_prot}). RAMSES adds the \texttt{dctl\_} prefix automatically.
+\section{line\_prot: Line Overcurrent Protection}\label{model-dctl-prot:line_prot-line-overcurrent-protection}
 
 \subsection{Description}\label{model-dctl-prot:description-5}
 
 Monitors the \textbf{apparent power flow on a set of lines} and trips them if they exceed their thermal rating (with a configurable oversize factor). It is designed to protect multiple lines simultaneously and disconnects any line whose flow exceeds \texttt{oversize\_factor\ \ensuremath{\times}\ S\_max}.
 
-The controller uses RAMSES' internal \texttt{smax\_bra} array (maximum apparent power ratings from the network data) and reads real-time power flows via \texttt{pqbra}.
+The controller compares each line's apparent power flow with the branch rating \texttt{SNOM} given in the network data.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-5}
 
@@ -381,15 +347,12 @@ The action is immediate (no time delay); the oversize factor allows temporary ov
 \subsection{Parameters}\label{model-dctl-prot:parameters-5}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2553}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2324}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5124}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3325}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6675}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} \\
@@ -397,9 +360,9 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{oversize\_factor} & \texttt{w(1)} & Allowed overload factor (e.g., 1.05 = 5\% overload permitted) \\
-\texttt{nb\_lines} & \texttt{w(2)} & Number of protected lines \\
-\texttt{line\_1}, \ldots{} & \texttt{w(3-)} & Names of protected branches (space-separated) \\
+\texttt{oversize\_factor} & Allowed overload factor (e.g., 1.05 = 5\% overload permitted) \\
+\texttt{nb\_lines} & Number of protected lines \\
+\texttt{line\_1}, \ldots{} & Names of protected branches (space-separated) \\
 \end{longtable}\end{small}
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-5}
@@ -419,11 +382,11 @@ DCTL  line_prot  LINEPROT1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{PST} (\texttt{dctl\_pst}): Phase-Shifting Transformer Control}{PST (dctl\_pst): Phase-Shifting Transformer Control}}\label{model-dctl-prot:pst-dctl_pst-phase-shifting-transformer-control}
+\section{PST: Phase-Shifting Transformer Control}\label{model-dctl-prot:pst-phase-shifting-transformer-control}
 
 \subsection{Description}\label{model-dctl-prot:description-6}
 
-Controls the phase angle of a phase-shifting transformer (PST) to hold the \textbf{active power flow} on a monitored branch, which may be the PST itself or another branch. It is structurally identical to \texttt{dctl\_ltc} but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
+Controls the phase angle of a phase-shifting transformer (PST) to hold the \textbf{active power flow} on a monitored branch, which may be the PST itself or another branch. It is structurally identical to \texttt{LTC} but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-6}
 
@@ -437,15 +400,12 @@ The direction parameter defines whether increasing the tap increases or decrease
 \subsection{Parameters}\label{model-dctl-prot:parameters-6}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2949}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2148}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4903}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3755}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6245}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} \\
@@ -453,18 +413,18 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{pst\_branch} & \texttt{w(1)} & PST branch name (must be type \texttt{trfo}) \\
-\texttt{mon\_branch} & \texttt{w(2)} & Branch whose active power flow is held at the setpoint \\
-\texttt{direction} & \texttt{w(3)} & Sign convention for power vs.~Angle \\
-\texttt{ratio\_min} & \texttt{w(4)} & Minimum PST ratio (pu) \\
-\texttt{ratio\_max} & \texttt{w(5)} & Maximum PST ratio (pu) \\
-\texttt{nb\_positions} & \texttt{w(6)} & Number of positions \\
-\texttt{half\_deadband} & \texttt{w(7)} & Power half-deadband (pu) \\
-\texttt{delay\_first} & \texttt{w(8)} & First change delay (s) \\
-\texttt{delay\_next} & \texttt{w(9)} & Subsequent change delay (s) \\
+\texttt{pst\_branch} & PST branch name (must be type \texttt{trfo}) \\
+\texttt{mon\_branch} & Branch whose active power flow is held at the setpoint \\
+\texttt{direction} & Sign convention for power vs.~Angle \\
+\texttt{ratio\_min} & Minimum PST ratio (pu) \\
+\texttt{ratio\_max} & Maximum PST ratio (pu) \\
+\texttt{nb\_positions} & Number of positions \\
+\texttt{half\_deadband} & Power half-deadband (pu) \\
+\texttt{delay\_first} & First change delay (s) \\
+\texttt{delay\_next} & Subsequent change delay (s) \\
 \end{longtable}\end{small}
 
-9 fields required. Internal variables: \texttt{w(10)} = power setpoint, \texttt{w(11)} = time of last change, \texttt{w(12)} = active delay, \texttt{w(13)} = state.
+9 fields required.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-6}
 
@@ -493,26 +453,51 @@ DCTL  PST  PST_L1
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{RT} (\texttt{dctl\_rt}): Real-Time Simulation Control}{RT (dctl\_rt): Real-Time Simulation Control}}\label{model-dctl-prot:rt-dctl_rt-real-time-simulation-control}
+\section{MAIS: Automatic Shunt Reactor Switching}\label{model-dctl-prot:mais-automatic-shunt-reactor-switching}
 
 \subsection{Description}\label{model-dctl-prot:description-7}
 
-Forces the RAMSES simulation to track \textbf{wall-clock time} at a configurable ratio, enabling hardware-in-the-loop (HIL) or real-time simulation testing. A ratio of 1.0 means the simulation runs in exact real time; a ratio of 2.0 allows the simulation to run up to twice as fast as real time (useful for digital twin applications).
+Switches shunt compensation at one bus in steps to keep its voltage within limits, in the manner of the automatic shunt reactor switching scheme used by Hydro-Qu\'ebec. Low voltage increases the shunt susceptance (reactors out), high voltage decreases it (reactors in). The bus needs at least one in-service \texttt{SHUNT}, and the steps are applied to its susceptance.
 
-At each time step, simulated time \(t\) is due at wall-clock time \((t - \text{lead\_time})/\text{ratio}\) after the start of the run. When the simulation is ahead of that, RAMSES sleeps until it is due, so the wait takes no CPU. When the simulation falls behind, it carries on at full speed; nothing stops the run. The optional \texttt{lead\_time} lets simulated time run that far ahead of scaled wall-clock time.
+\subsection{Logic Description}\label{model-dctl-prot:logic-description-7}
+
+Seven tests run on the monitored bus voltage \(V\), each with its own threshold, delay and susceptance step:
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3540}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4115}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2345}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Condition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Step
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Undervoltage 1, 2 & \(V < SO_k\) & \(+PXL\) \\
+Voltage drop 1, 2, 3 & \(V_0 - V > SH_k\), with \(V_0\) the initial voltage & \(+PXL\) \\
+Overvoltage 1, 2 & \(V > SU_k\) & \(PXL < 0\) \\
+\end{longtable}\end{small}
+
+A test starts its timer when its condition becomes true and resets it when the condition clears. When the timer reaches the delay, the step is applied, provided the total change since the start of the simulation stays within \texttt{LMLN} (increase) and \texttt{LMLP} (decrease). These two limits are also capped by what the shunts present at the bus can provide.
+
+Each test acts at most once. After a step, the timers of the other tests that are running restart from zero, so the next step waits a full delay. The controller does nothing while its bus is de-energised.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-7}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2296}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5662}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3132}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6868}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Description
 \end{minipage} \\
@@ -520,15 +505,80 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{ratio} & \texttt{w(1)} & Ratio to real time (1.0 = real time, \textgreater1 = faster) \\
-\texttt{lead\_time} & \texttt{w(2)} & How far simulated time may run ahead of scaled wall-clock time (s), optional, default 0 \\
+\texttt{bus\_name} & Monitored and controlled bus \\
+\texttt{SO1}, \texttt{TC1}, \texttt{PXL1} & First undervoltage test: threshold (pu), delay (s), step (Mvar, \(\ge 0\)) \\
+\texttt{SO2}, \texttt{TC2}, \texttt{PXL2} & Second undervoltage test: threshold (pu), delay (s), step (Mvar, \(\ge 0\)) \\
+\texttt{SH1}, \texttt{TC3}, \texttt{PXL3} & First voltage-drop test: drop from the initial voltage (pu), delay (s), step (Mvar, \(\ge 0\)) \\
+\texttt{SH2}, \texttt{TC4}, \texttt{PXL4} & Second voltage-drop test, as above \\
+\texttt{SH3}, \texttt{TC5}, \texttt{PXL5} & Third voltage-drop test, as above \\
+\texttt{SU1}, \texttt{TC6}, \texttt{PXL6} & First overvoltage test: threshold (pu), delay (s), step (Mvar, \(\le 0\)) \\
+\texttt{SU2}, \texttt{TC7}, \texttt{PXL7} & Second overvoltage test: threshold (pu), delay (s), step (Mvar, \(\le 0\)) \\
+\texttt{LMLN} & Maximum total increase of the susceptance (Mvar, \(\ge 0\)) \\
+\texttt{LMLP} & Maximum total decrease of the susceptance (Mvar, \(\le 0\)) \\
+\end{longtable}\end{small}
+
+24 fields required. Steps and limits are reactive powers at nominal voltage, as \texttt{QNOM} of a \hyperref[ch-network]{\texttt{SHUNT}}. A test is effectively disabled by a very long delay.
+
+\subsection{Usage Example}\label{model-dctl-prot:usage-example-7}
+
+\begin{Verbatim}
+DCTL  MAIS  MAIS701
+      # bus: monitored and controlled bus
+      701
+      # SO1, TC1, PXL1: first undervoltage test
+      0.965  11.0  330.0
+      # SO2, TC2, PXL2: second undervoltage test
+      0.965  16.0  330.0
+      # SH1, TC3, PXL3: first voltage-drop test
+      0.035  11.0  330.0
+      # SH2, TC4, PXL4: second voltage-drop test
+      0.035  999.0  330.0
+      # SH3, TC5, PXL5: third voltage-drop test
+      0.000  999.0  330.0
+      # SU1, TC6, PXL6: first overvoltage test
+      1.035  12.0  -330.0
+      # SU2, TC7, PXL7: second overvoltage test
+      1.07  1.5  -330.0
+      # LMLN, LMLP: limits on the total change
+      660.0  -660.0
+;
+\end{Verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{RT: Real-Time Simulation Control}\label{model-dctl-prot:rt-real-time-simulation-control}
+
+\subsection{Description}\label{model-dctl-prot:description-8}
+
+Forces the RAMSES simulation to track \textbf{wall-clock time} at a configurable ratio, enabling hardware-in-the-loop (HIL) or real-time simulation testing. A ratio of 1.0 means the simulation runs in exact real time; a ratio of 2.0 allows the simulation to run up to twice as fast as real time (useful for digital twin applications).
+
+At each time step, simulated time \(t\) is due at wall-clock time \((t - \text{lead\_time})/\text{ratio}\) after the start of the run. When the simulation is ahead of that, RAMSES sleeps until it is due, so the wait takes no CPU. When the simulation falls behind, it carries on at full speed; nothing stops the run. The optional \texttt{lead\_time} lets simulated time run that far ahead of scaled wall-clock time.
+
+\subsection{Parameters}\label{model-dctl-prot:parameters-8}
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2651}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7349}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{ratio} & Ratio to real time (1.0 = real time, \textgreater1 = faster) \\
+\texttt{lead\_time} & How far simulated time may run ahead of scaled wall-clock time (s), optional, default 0 \\
 \end{longtable}\end{small}
 
 1 or 2 fields. Only one \texttt{DCTL\ RT} controller may be active per simulation.
 
 Observable: \texttt{elapsed} (wall-clock elapsed time in seconds).
 
-\subsection{Usage Example}\label{model-dctl-prot:usage-example-7}
+\subsection{Usage Example}\label{model-dctl-prot:usage-example-8}
 
 \begin{Verbatim}
 DCTL  RT  RT_CTL
@@ -541,24 +591,18 @@ DCTL  RT  RT_CTL
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{dctl\_hvdc\_lim}: HVDC LCC Limiter/Controller}{dctl\_hvdc\_lim: HVDC LCC Limiter/Controller}}\label{model-dctl-prot:dctl_hvdc_lim-hvdc-lcc-limitercontroller}
+\section{HVDC\_LIM: HVDC LCC Limiter/Controller}\label{model-dctl-prot:hvdc_lim-hvdc-lcc-limitercontroller}
 
-\begin{docsnote}{Note}
+\subsection{Description}\label{model-dctl-prot:description-9}
 
-Callable since 3.79. Earlier releases compiled this model under no name, so a data file referring to it was rejected.
-
-\end{docsnote}
-
-\subsection{Description}\label{model-dctl-prot:description-8}
-
-A discrete controller that \textbf{supervises and adjusts an LCC-HVDC link} (\texttt{twop\_HVDC\_LCC}) by:
+A discrete controller that \textbf{supervises and adjusts an LCC-HVDC link} (\texttt{HVDC\_LCC}) by:
 - Moving rectifier and inverter transformer tap changers to maintain firing and extinction angles within desired ranges
 - Triggering reduced-current or blocked operation when AC voltages are too low for normal commutation
 - Setting the \texttt{alphamin}, \texttt{gammamin}, and \texttt{Idred} parameters of the HVDC model
 
 It interacts directly with the HVDC two-port model's internal parameters.
 
-\subsection{Logic Description}\label{model-dctl-prot:logic-description-7}
+\subsection{Logic Description}\label{model-dctl-prot:logic-description-8}
 
 \textbf{Rectifier tap changer}: if \(\alpha\) is outside \([\alpha_{min,des}, \alpha_{max,des}]\) for longer than \texttt{delay\_rect}, move rectifier transformer tap.
 
@@ -568,48 +612,38 @@ It interacts directly with the HVDC two-port model's internal parameters.
 
 \textbf{Blocked operation}: if conditions are unrecoverable (very low AC voltage), the HVDC is blocked (\texttt{rec\_ctl\ =\ 3}, \texttt{inv\_ctl\ =\ 3}).
 
-\subsection{Parameters}\label{model-dctl-prot:parameters-8}
+\subsection{Parameters}\label{model-dctl-prot:parameters-9}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2683}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2076}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5241}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Working variable
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{hvdc\_name} & \texttt{w(1)} & Target HVDC two-port device name \\
-\texttt{nr\_min} & \texttt{w(2)} & Minimum rectifier transformer ratio \\
-\texttt{nr\_max} & \texttt{w(3)} & Maximum rectifier transformer ratio \\
-\texttt{nr\_step} & \texttt{w(4)} & Rectifier tap step size \\
-\texttt{ni\_min} & \texttt{w(5)} & Minimum inverter transformer ratio \\
-\texttt{ni\_max} & \texttt{w(6)} & Maximum inverter transformer ratio \\
-\texttt{ni\_step} & \texttt{w(7)} & Inverter tap step size \\
-\texttt{alpha\_min\_des} & \texttt{w(8)} & Desired minimum firing angle (degrees) \\
-\texttt{alpha\_max\_des} & \texttt{w(9)} & Desired maximum firing angle (degrees) \\
-\texttt{gamma\_min\_des} & \texttt{w(10)} & Desired minimum extinction angle (degrees) \\
-\texttt{gamma\_max\_des} & \texttt{w(11)} & Desired maximum extinction angle (degrees) \\
-\texttt{V\_min\_des} & \texttt{w(12)} & Minimum desired DC voltage (kV) \\
-\texttt{V\_max\_des} & \texttt{w(13)} & Maximum desired DC voltage (kV) \\
-\texttt{delay\_rect} & \texttt{w(14)} & Delay between rectifier tap changes (s) \\
-\texttt{delay\_inv} & \texttt{w(15)} & Delay between inverter tap changes (s) \\
-\texttt{alphamin} & \texttt{w(16)} & Minimum firing angle limit (degrees) \\
-\texttt{Idred} & \texttt{w(17)} & Reduced DC current (kA) \\
-\texttt{gammamin} & \texttt{w(18)} & Minimum extinction angle (degrees) \\
+\texttt{hvdc\_name} & Target HVDC two-port device name \\
+\texttt{nr\_min} & Minimum rectifier transformer ratio \\
+\texttt{nr\_max} & Maximum rectifier transformer ratio \\
+\texttt{nr\_step} & Rectifier tap step size \\
+\texttt{ni\_min} & Minimum inverter transformer ratio \\
+\texttt{ni\_max} & Maximum inverter transformer ratio \\
+\texttt{ni\_step} & Inverter tap step size \\
+\texttt{alpha\_min\_des} & Desired minimum firing angle (degrees) \\
+\texttt{alpha\_max\_des} & Desired maximum firing angle (degrees) \\
+\texttt{gamma\_min\_des} & Desired minimum extinction angle (degrees) \\
+\texttt{gamma\_max\_des} & Desired maximum extinction angle (degrees) \\
+\texttt{V\_min\_des} & Minimum desired DC voltage (kV) \\
+\texttt{V\_max\_des} & Maximum desired DC voltage (kV) \\
+\texttt{delay\_rect} & Delay between rectifier tap changes (s) \\
+\texttt{delay\_inv} & Delay between inverter tap changes (s) \\
+\texttt{alphamin} & Minimum firing angle limit (degrees) \\
+\texttt{Idred} & Reduced DC current (kA) \\
+\texttt{gammamin} & Minimum extinction angle (degrees) \\
 \end{longtable}\end{small}
 
-18 fields required. Internal variables: \texttt{w(19)}--\texttt{w(22)} (operation modes and tap-change timers).
+18 fields required.
 
-\subsection{Usage Example}\label{model-dctl-prot:usage-example-8}
+\subsection{Usage Example}\label{model-dctl-prot:usage-example-9}
 
 \begin{Verbatim}
 DCTL  HVDC_LIM  HVDCLIM1

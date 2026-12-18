@@ -6,30 +6,11 @@
 
 RAMSES turbine-governor (torque) models cover the steam, gas and hydro turbine-governors of IEEE PES-TR1, ``Dynamic Models for Turbine-Governors in Power System Studies'' (2013), the CIGRE gas turbine and combined-cycle models, a diesel governor, and a set of basic and generic governors.
 
-\begin{docsnote}{Usage in Dynamic Data Files}
-
-Governor/torque models in RAMSES are defined as sub-records within a \texttt{SYNC\_MACH} block using the \texttt{TOR} keyword, followed by the model name and its parameters. They are not standalone records. The \texttt{TOR} line appears after the \texttt{EXC} (exciter) line, and the \texttt{;} at the end closes the entire \texttt{SYNC\_MACH} block.
-
-\begin{Verbatim}
-SYNC_MACH name bus FP FQ P Q SNOM Pnom H D IBRATIO
-                    XT  Xl  Xd  X'd  X"d  Xq  X'q  X"q  m  n  Ra  T'do  T"do  T'qo  T"qo
-              EXC model_name  param1  param2  ...
-              [PSS model_name  param1  param2  ...]
-              [OEL model_name  param1  param2  ...]
-              [UEL model_name  param1  param2  ...]
-              [SCL model_name  param1  param2  ...]
-              TOR model_name  param1  param2  ... ;
-\end{Verbatim}
-
-The optional \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} lines fill the stabilizer and limiter slots of the excitation system; they are described under \hyperref[doc:model-exc]{Stabilizer and limiter slots}. The \texttt{TOR} line always comes last.
-
-RAMSES adds the \texttt{tor\_} prefix to the model name automatically, so both \texttt{TGOV1} and \texttt{tor\_TGOV1} resolve to the same model. The built-in governors (\texttt{CONSTANT}, \texttt{1ST\_ORDER}) take no prefix and are written in uppercase.
-
-\end{docsnote}
+A governor is the \texttt{TOR} line of a \texttt{SYNC\_MACH} record, the last line before the closing \texttt{;}; \hyperref[ch-sync]{Dynamic Data Records} gives the record. The \hyperref[doc:model-index]{Model Index} lists every name.
 
 \section{Model Families}\label{model-tor:model-families}
 
-The models are documented by family, one page each. Which names are built in or registered, and since which release, is stated once, on the \hyperref[doc:model-index]{Model Index}.
+The models are documented by family, one page each.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4470}}

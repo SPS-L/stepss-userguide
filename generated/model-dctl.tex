@@ -4,45 +4,17 @@
 
 \chapter{Discrete controller models}\label{doc:model-dctl}
 
-Discrete controllers (DCTL) in RAMSES implement \textbf{event-driven logic} rather than continuous differential equations. They fire at specific simulation events (voltage crossing a threshold, a timer expiring, a tap position changing) and execute discrete actions such as tripping a generator, shedding load, or adjusting a transformer tap. They run inside RAMSES' event-driven loop and can call \texttt{disp\_disc} to log switching actions.
+Discrete controllers (DCTL) in RAMSES implement \textbf{event-driven logic} rather than continuous differential equations. They fire at specific simulation events (voltage crossing a threshold, a timer expiring, a tap position changing) and execute discrete actions such as tripping a generator, shedding load, or adjusting a transformer tap.
 
-The RAMSES data keyword is \texttt{DCTL}:
-
-\begin{Verbatim}
-DCTL  model_name  controller_name  field1  field2  ... ;
-\end{Verbatim}
-
-\begin{docsnote}{Usage in Dynamic Data Files}
-
-Discrete controllers are defined with the \texttt{DCTL} keyword as standalone records in the dynamic data file. The syntax is:
-
-\begin{Verbatim}
-DCTL model_name ctl_name param1 param2 ... ;
-\end{Verbatim}
-
-Where \texttt{model\_name} is the controller type, \texttt{ctl\_name} is a unique instance name, and the remaining parameters are model-specific.
-
-Recognised discrete-controller model names (case-sensitive):
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Uppercase short names} (no prefix): \texttt{PST}, \texttt{LTC}, \texttt{LTC2}, \texttt{OLTC2}, \texttt{LTCINV}, \texttt{MAIS}, \texttt{UVLS}, \texttt{RT}, \texttt{UVPROT}, \texttt{FRT}, \texttt{VOLT\_VAR}, \texttt{SIM\_MINMAXVOLT}, \texttt{SIM\_MINMAXSPEED}.
-\item
-  \textbf{Prefixed name}: RAMSES adds the \texttt{dctl\_} prefix automatically, so both \texttt{line\_prot} and \texttt{dctl\_line\_prot} resolve to the line-protection model.
-\end{itemize}
-
-All of the above are built into every RAMSES distribution (standalone executable and shared library used by stepss). \texttt{MAIS} is an automatic shunt-reactor switching scheme (\emph{Manoeuvre Automatique d'Inductances Shunt}) that switches susceptance at a monitored bus on under-voltage, voltage-drop and over-voltage thresholds; it does not have a dedicated documentation section below. \texttt{HVDC\_LIM}, \texttt{injprot} and \texttt{LOSPROT}, documented below, have been callable since 3.79; before that they were compiled under no name.
-
-\end{docsnote}
+A discrete controller is a \texttt{DCTL} record of its own in the dynamic data file; \hyperref[ch-sync]{Dynamic Data Records} gives the record. The \hyperref[doc:model-index]{Model Index} lists every name.
 
 \section{Model Families}\label{model-dctl:model-families}
 
 The controllers are documented by family, one page each.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3605}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6395}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3676}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6324}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -55,6 +27,6 @@ Models
 \bottomrule\noalign{}
 \endlastfoot
 \hyperref[doc:model-dctl-ltc]{Tap Changers} & \hyperref[doc:model-dctl-ltc]{\texttt{LTC}}, \hyperref[doc:model-dctl-ltc]{\texttt{LTC2}}, \hyperref[doc:model-dctl-ltc]{\texttt{LTCINV}}, \hyperref[doc:model-dctl-ltc]{\texttt{OLTC2}} \\
-\hyperref[doc:model-dctl-prot]{Protection and Control} & \hyperref[doc:model-dctl-prot]{\texttt{UVPROT}}, \hyperref[doc:model-dctl-prot]{\texttt{UVLS}}, \hyperref[doc:model-dctl-prot]{\texttt{FRT}}, \hyperref[doc:model-dctl-prot]{\texttt{dctl\_injprot}}, \hyperref[doc:model-dctl-prot]{\texttt{dctl\_losprot}}, \hyperref[doc:model-dctl-prot]{\texttt{line\_prot}}, \hyperref[doc:model-dctl-prot]{\texttt{PST}}, \hyperref[doc:model-dctl-prot]{\texttt{RT}}, \hyperref[doc:model-dctl-prot]{\texttt{dctl\_hvdc\_lim}} \\
+\hyperref[doc:model-dctl-prot]{Protection and Control} & \hyperref[doc:model-dctl-prot]{\texttt{UVPROT}}, \hyperref[doc:model-dctl-prot]{\texttt{UVLS}}, \hyperref[doc:model-dctl-prot]{\texttt{FRT}}, \hyperref[doc:model-dctl-prot]{\texttt{injprot}}, \hyperref[doc:model-dctl-prot]{\texttt{LOSPROT}}, \hyperref[doc:model-dctl-prot]{\texttt{line\_prot}}, \hyperref[doc:model-dctl-prot]{\texttt{PST}}, \hyperref[doc:model-dctl-prot]{\texttt{MAIS}}, \hyperref[doc:model-dctl-prot]{\texttt{RT}}, \hyperref[doc:model-dctl-prot]{\texttt{HVDC\_LIM}} \\
 \hyperref[doc:model-dctl-mon]{Monitoring} & \hyperref[doc:model-dctl-mon]{\texttt{SIM\_MINMAXSPEED}}, \hyperref[doc:model-dctl-mon]{\texttt{SIM\_MINMAXVOLT}}, \hyperref[doc:model-dctl-mon]{\texttt{VOLT\_VAR}} \\
 \end{longtable}\end{small}

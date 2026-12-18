@@ -4,13 +4,11 @@
 
 \chapter{Generic exciters}\label{doc:model-exc-generic}
 
-Generic voltage regulators with optional stabilizer and limiter stages, and the regulator of a diesel generator. \texttt{GENERIC1} and \texttt{GENERIC2} are built in and written in uppercase with no prefix; \texttt{AVR\_DG} is registered, and RAMSES adds the \texttt{exc\_} prefix automatically. The regulator \texttt{GENERIC} was removed in RAMSES 4.00; \texttt{AC4C} with \texttt{PSS1A} and \texttt{OEL3C} replaces it (see \hyperref[doc:model-index]{Names Removed in 4.00}).
+Generic voltage regulators with optional stabilizer and limiter stages, \texttt{GENERIC1} and \texttt{GENERIC2}, and the regulator of a diesel generator, \texttt{AVR\_DG}.
 
 The \texttt{EXC} sub-record these models are entered with is on the \hyperref[doc:model-exc]{Exciter Models} page. None of them reads the stabilizer and limiter slots: their stabilizer and limiters are built in.
 
-\section{\texorpdfstring{GENERIC1 (\texttt{exc\_generic1})}{GENERIC1 (exc\_generic1)}}\label{model-exc-generic:generic1-exc_generic1}
-
-The data-file model name is \texttt{GENERIC1}.
+\section{GENERIC1}\label{model-exc-generic:generic1}
 
 \begin{figure}[htbp]
 \centering
@@ -20,7 +18,7 @@ The data-file model name is \texttt{GENERIC1}.
 
 \subsection{Scientific Description}\label{model-exc-generic:scientific-description}
 
-The \texttt{exc\_generic1} model is a \textbf{generic AVR with a stabilizer and an overexcitation limiter}, implemented in Fortran: a lead-lag regulator and a first-order exciter, a stabilizer on rotor speed or active power, and an overexcitation limiter that takes over the regulator input after a time that depends on the field overcurrent.
+The \texttt{GENERIC1} model is a \textbf{generic AVR with a stabilizer and an overexcitation limiter}: a lead-lag regulator and a first-order exciter, a stabilizer on rotor speed or active power, and an overexcitation limiter that takes over the regulator input after a time that depends on the field overcurrent.
 
 \textbf{AVR:}
 
@@ -54,7 +52,7 @@ with \(d < 0\), so that the timer runs down below \(IFLIM + d\), holds in the ba
 
 \(K_2\) is negative, so the limiter lowers the excitation while the field current is above \(IFLIM\).
 
-\textbf{Parameters from Fortran source} (\texttt{prm} array):
+\textbf{Parameters}, in record order:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1468}}
@@ -63,7 +61,7 @@ with \(d < 0\), so that the timer runs down below \(IFLIM + d\), holds in the ba
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Index
+Field
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Name
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -98,7 +96,7 @@ Description
 23 & \texttt{DVMAX} & Stabilizer output upper limit (pu) \\
 \end{longtable}\end{small}
 
-The additional parameter \texttt{V0} (index 24) is the voltage reference computed at initialisation.
+The voltage reference \texttt{V0} is computed at initialisation.
 
 \subsection{Usage Example}\label{model-exc-generic:usage-example}
 
@@ -201,9 +199,7 @@ TOR  CONSTANT
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{AVR\_DG (\texttt{exc\_AVR\_DG})}{AVR\_DG (exc\_AVR\_DG)}}\label{model-exc-generic:avr_dg-exc_avr_dg}
-
-The data-file model name is \texttt{AVR\_DG}. Registered since 3.76.
+\section{AVR\_DG}\label{model-exc-generic:avr_dg}
 
 \begin{figure}[htbp]
 \centering
@@ -213,7 +209,7 @@ The data-file model name is \texttt{AVR\_DG}. Registered since 3.76.
 
 \subsection{Scientific Description}\label{model-exc-generic:scientific-description-1}
 
-An AVR for \textbf{dispersed generation}: the \hyperref[model-exc-generic:generic1-exc_generic1]{\texttt{GENERIC1}} excitation
+An AVR for \textbf{dispersed generation}: the \hyperref[model-exc-generic:generic1]{\texttt{GENERIC1}} excitation
 system, OEL and PSS, plus a \textbf{reactive-power PI controller} that trims the voltage
 reference so the unit holds a reactive-power setpoint.
 
@@ -235,12 +231,12 @@ model reduces to \texttt{GENERIC1}.
 
 \textbf{Parameters:}
 
-Indices 1 to 23 are exactly those of \hyperref[model-exc-generic:generic1-exc_generic1]{\texttt{GENERIC1}}. The four that
+Indices 1 to 23 are exactly those of \hyperref[model-exc-generic:generic1]{\texttt{GENERIC1}}. The four that
 follow are new:
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
-Index & Name & Description \\
+Field & Name & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -251,11 +247,9 @@ Index & Name & Description \\
 27 & \texttt{L6} & Regulator output upper limit (pu) \\
 \end{longtable}\end{small}
 
-\textbf{Implementation details:}
-- \texttt{nbxvar\ =\ 8}, \texttt{nbzvar\ =\ 7}, \texttt{nbdata\ =\ 27}, \texttt{nbaddpar\ =\ 2}
-- Additional: \texttt{prm(28)\ =\ V0} (voltage reference) and \texttt{prm(29)\ =\ Qset}, both captured at
-initialisation
-- Observables: those of \texttt{GENERIC1} plus \texttt{deltavq} and \texttt{Qset}
+The voltage reference \texttt{V0} and the reactive power set-point \texttt{Qset} are computed at initialisation.
+
+\textbf{Observables:} those of \texttt{GENERIC1} plus \texttt{deltavq} and \texttt{Qset}.
 
 \subsection{Usage Example}\label{model-exc-generic:usage-example-1}
 
@@ -396,9 +390,7 @@ TOR  HYDRO_DG
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{GENERIC2 (\texttt{exc\_generic2})}{GENERIC2 (exc\_generic2)}}\label{model-exc-generic:generic2-exc_generic2}
-
-The data-file model name is \texttt{GENERIC2}.
+\section{GENERIC2}\label{model-exc-generic:generic2}
 
 \begin{figure}[htbp]
 \centering
@@ -408,7 +400,7 @@ The data-file model name is \texttt{GENERIC2}.
 
 \subsection{Scientific Description}\label{model-exc-generic:scientific-description-2}
 
-The \texttt{exc\_generic2} model is a more detailed \textbf{generic AVR}, implemented in Fortran: a compensated voltage measurement, a regulator that is either a lead-lag or a PI controller, an amplifier, an optional rotating exciter with saturation, a stabilizer, and limiters that act on the limits of the field voltage.
+The \texttt{GENERIC2} model is a more detailed \textbf{generic AVR}: a compensated voltage measurement, a regulator that is either a lead-lag or a PI controller, an amplifier, an optional rotating exciter with saturation, a stabilizer, and limiters that act on the limits of the field voltage.
 
 \textbf{Voltage measurement:}
 
@@ -451,7 +443,7 @@ The input \(u\) is selected by \texttt{typss}: 0 none, 1 the speed deviation \(\
 
 or \(K_{PSS}\) in place of the washout (\(W \ne 1\)), clamped to \(\pm Lim\). With \(W = 1\) the washout gain \(K_{PSS}\) is in pu\ensuremath{\cdot}s, and \(K_{PSS} = 0\) disables the stabilizer: a gain \(K\) given for the form \(K\,sT_W/(1+sT_W)\), as in the IEEE PSS1A stabilizer, is entered as \(K_{PSS} = K\,T_W\).
 
-\textbf{Parameters from Fortran \texttt{associate} block} (39 data parameters + 4 additional):
+\textbf{Parameters}, in record order:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1421}}
@@ -460,7 +452,7 @@ or \(K_{PSS}\) in place of the washout (\(W \ne 1\)), clamped to \(\pm Lim\). Wi
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Index
+Field
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Name
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -511,7 +503,7 @@ Description
 39 & \texttt{LimInf} & Field current below which the lower field voltage limit is raised to this value (pu) \\
 \end{longtable}\end{small}
 
-The additional parameters are \texttt{Vref} (index 40), computed at initialisation, and three internal values of the limiters.
+The voltage reference \texttt{Vref} is computed at initialisation.
 
 \subsection{Usage Example}\label{model-exc-generic:usage-example-2}
 

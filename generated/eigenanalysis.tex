@@ -9,14 +9,6 @@ linearised differential-algebraic model to a state matrix, solves the dense
 eigenproblem, and writes eigenvalues, damping ratios, participation factors and
 mode shapes to file. No external tool is involved.
 
-\begin{docsnote}{Requires a RAMSES newer than v3.60}
-
-An older engine accepts the \texttt{EIG} disturbance and writes no results files. The
-\texttt{stepss} package version's leading components name the bundled RAMSES, so
-\texttt{stepss.\_\_version\_\_} tells you directly.
-
-\end{docsnote}
-
 \section{Watch it}\label{eigenanalysis:watch-it}
 
 Episode 7 of the video series, \emph{Small Signal Stability and Eigenanalysis}, covers this page.
@@ -133,42 +125,19 @@ rotor angle. It is computed more accurately under \texttt{COI}, where the angles
 bounded; under \texttt{SYN} it can appear as a small real number of either sign, which
 is not an instability.
 
-Up to RAMSES 3.87 the analysis was refused under \texttt{\$OMEGA\_REF\ COI}, and under
-\texttt{SYN} it held the centre-of-inertia speed constant. With a damping coefficient
-\(D \neq 0\) on a machine, results of the two versions therefore differ; see the
-\hyperref[doc:model-sync]{synchronous machine model}.
+One optional setting, \hyperref[ch-settings]{\texttt{\$PF\_THRES}}, sets the floor below which a participation entry is not written; see \hyperref[eigenanalysis:name_pfdat]{\texttt{\textless{}name\textgreater{}\_pf.dat}} below.
 
-One optional setting, \texttt{\$PF\_THRES\ x}, sets the floor below which a participation
-entry is not written, default \texttt{1e-3}. It is a size guard on the one output that
-is quadratic in the state count, in the same family as \texttt{\$EIG\_MAX\_STATES}, and
-not a threshold anyone is meant to tune per analysis; see
-\hyperref[eigenanalysis:name_pfdat]{\texttt{\textless{}name\textgreater{}\_pf.dat}} below.
-
-\texttt{ssa.run()} above writes \texttt{\$SCHEME\ DE} into a generated file read last, so the
-case itself needs no edit. The graphical interface's
-\textbf{Run small-signal stability analysis} does the same, into an extra data
-file read after the case's own, so a case configured for time-domain runs
-analyses without being edited. Neither changes the reference frame of the
-case. Settings are applied in the order they are
-read and the last of each kind wins, which is what makes that an override rather
-than a conflict.
+\texttt{ssa.run()} and the GUI's \textbf{Run small-signal stability analysis} set \texttt{\$SCHEME\ DE} themselves, so the case files need no edit, and neither changes the reference frame of the case.
 
 \section{Output files}\label{eigenanalysis:output-files}
 
 Three files per analysis, named from the basename given to \texttt{EIG}, each starting
 with a \texttt{\#} comment header. \texttt{\textless{}name\textgreater{}\_modes.dat} is numeric throughout, so
 \texttt{numpy.loadtxt} reads it directly. \texttt{\textless{}name\textgreater{}\_pf.dat} and \texttt{\textless{}name\textgreater{}\_ms.dat} also
-carry a device name, written as the engine stored it rather than justified for
-splitting, so a name may carry a leading or embedded blank and splitting on
-whitespace misreads those columns silently. Both are read by fixed column
-offset instead, and \texttt{stepss.ssa} does this for you.
+carry a device name, which may contain blanks, so read them by fixed column
+offset; \texttt{stepss.ssa} does this for you.
 
-\textbf{All three carry every mode.} Nothing the engine writes decides which modes
-are worth looking at; that is the reader's job, and both interfaces filter live
-against the full set. The only floor anywhere is \texttt{\$PF\_THRES}, on participation
-alone, and its reason is size rather than significance.
-
-The first line of each file is a version banner, and these three are at \textbf{v2}.
+All three carry every mode, and both interfaces filter the modes for display.
 
 \subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_modes.dat}}{\textless name\textgreater\_modes.dat}}\label{eigenanalysis:name_modes.dat}
 
@@ -191,17 +160,6 @@ Column & Meaning \\
 The header records \texttt{nstates}, \texttt{nalg}, the time, \texttt{gap\_tol}, and \texttt{pf\_floor}, the
 participation floor the run applied.
 
-\begin{docsnote}{Reading a v1 file}
-
-v1 carried a \texttt{dom} column between \texttt{freq\_hz} and \texttt{smp}, holding the engine's
-verdict on whether the mode passed the \texttt{real\_limit} it was given, and recorded
-\texttt{real\_limit} and \texttt{pf\_threshold} in the header instead of \texttt{pf\_floor}. The two
-layouts have the same field widths, so a reader that ignores the banner does
-not fail on the wrong one: it reads \texttt{smp} out of the \texttt{dom} column and answers
-wrongly. Check the first line.
-
-\end{docsnote}
-
 \subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_pf.dat}}{\textless name\textgreater\_pf.dat}}\label{eigenanalysis:name_pf.dat}
 
 Participation factors, one line per mode and state:
@@ -214,15 +172,7 @@ entry is 1.
 
 Written for every mode, and for every entry above
 \hyperref[ch-settings]{\texttt{\$PF\_THRES}}, so a state that is absent is below
-that floor rather than exactly zero. This is the one output quadratic in the
-state count: one row per (mode, state) pair, so at the \texttt{\$EIG\_MAX\_STATES} ceiling
-of 5000 states an unfloored file would be 25 million rows and roughly 2 GB,
-nearly all of it entries too small to read. At the default the same run writes
-on the order of a hundred thousand.
-
-\textbf{No mode can be emptied by the floor} for any value below 1, because
-normalisation puts one entry at exactly 1 in every mode. Raise it to bound the
-file on a large system; lower it to see smaller entries.
+that floor rather than exactly zero. Without the floor, a system at the \texttt{\$EIG\_MAX\_STATES} ceiling of 5000 states would write 25 million rows. No mode is emptied by the floor, because normalisation puts one entry at exactly 1 in every mode. Raise it to bound the file on a large system; lower it to see smaller entries.
 
 \subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_ms.dat}}{\textless name\textgreater\_ms.dat}}\label{eigenanalysis:name_ms.dat}
 
@@ -231,9 +181,7 @@ Mode shapes, one line per mode and machine:
 
 Rotor-speed components for every mode, normalised so the largest magnitude in
 each mode is 1, with \textbf{angles relative to that largest entry}, because an
-eigenvector's absolute phase is arbitrary. No floor applies: this carries one
-row per machine per mode, which is linear in the state count rather than
-quadratic.
+eigenvector's absolute phase is arbitrary. No floor applies.
 
 \section{Saving a run as one archive}\label{eigenanalysis:saving-a-run-as-one-archive}
 
@@ -248,8 +196,8 @@ any window already up alone, so an archived run and a fresh one can be read side
 by side.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4599}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5401}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5386}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4614}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -260,7 +208,7 @@ In the archive
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{stepss-ssa.txt} & The manifest: the basename, the engine version and \texttt{t} (older archives also carry the \texttt{real\_limit} and \texttt{pf\_threshold} their run was given) \\
+\texttt{stepss-ssa.txt} & The manifest: the basename, the engine version and \texttt{t} \\
 \texttt{\textless{}name\textgreater{}\_modes.dat}, \texttt{\textless{}name\textgreater{}\_pf.dat}, \texttt{\textless{}name\textgreater{}\_ms.dat} & The results above \\
 \texttt{\textless{}name\textgreater{}\_eqs.dat}, \texttt{\textless{}name\textgreater{}\_var.dat}, \texttt{\textless{}name\textgreater{}\_val.dat}, \texttt{\textless{}name\textgreater{}\_struc.dat} & The unreduced Jacobian \\
 \end{longtable}\end{small}
@@ -271,19 +219,10 @@ not in it. It is something to hand to a colleague, attach to an issue, or come
 back to in a year and still be able to read; re-running the analysis needs the
 case, which is a separate thing to keep.
 
-The manifest is what makes it readable that much later. None of the results
-files records which engine wrote them, so an archive analysed by an older build
-is otherwise indistinguishable from one made today: STEPSS names the recorded
-version when it opens one, and says so when it differs from the engine now in
-use. An archive carrying no manifest is refused with a reason rather than opened
-into an empty window.
+When it opens an archive, STEPSS names the engine version recorded in the manifest, and says so when it differs from the engine now in use. An archive carrying no manifest is refused with a reason.
 
 Both formats are ordinary archives that \texttt{unzip} and \texttt{tar\ xzf} read, and
-everything sits under one directory named for the run. The archive is also the
-only way back into the interface: results sitting loose in a directory, from a
-run made at a terminal for instance, are read by \texttt{ssa.load()} rather than by
-STEPSS GUI, which opens a run either by producing it or by loading one of
-these.
+everything sits under one directory named for the run. Results sitting loose in a directory are read by \texttt{ssa.load()} in Python; STEPSS GUI opens a run either by producing it or by loading an archive.
 
 \section{\texorpdfstring{Degenerate modes, and why the \texttt{smp} column matters}{Degenerate modes, and why the smp column matters}}\label{eigenanalysis:degenerate-modes-and-why-the-smp-column-matters}
 
@@ -303,12 +242,12 @@ interpret participation factors or mode shapes for a mode flagged 0.}
 \section{Refusals}\label{eigenanalysis:refusals}
 
 The analysis refuses rather than returning a result it cannot justify. Every
-refusal writes no results files, states the reason in the log and through
-\hyperref[doc:py-api]{\texttt{getLastErr()}}, and exits with code \textbf{78}.
+refusal writes no results files and states the reason in the log of the GUI and through
+\hyperref[doc:py-api]{\texttt{getLastErr()}} in Python.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4099}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5901}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3684}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6316}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -323,20 +262,8 @@ Reason
 \texttt{\$SCHEME\ IN} & The pure DAE values are not available at that point \\
 States above \texttt{\$EIG\_MAX\_STATES} & The dense solve is not practical at that size \\
 Singular \(g_y\) & The model is not index-1 \\
-\texttt{EIG} carrying parameters & The record takes a basename and nothing else \\
+\texttt{EIG} carrying parameters & The record takes a basename and nothing else. Remove the extra fields; the participation floor is set with \texttt{\$PF\_THRES} \\
 \end{longtable}\end{small}
-
-That last one is a migration, not a mistake in the usual sense. \texttt{EIG} used to
-accept an optional \texttt{real\_limit} and \texttt{pf\_threshold} pair; \texttt{real\_limit} decided
-which modes got participation and mode-shape output, and \texttt{pf\_threshold} became
-the \texttt{\$PF\_THRES} solver setting. A \texttt{.dst} still carrying them is refused rather
-than having them ignored, because the values changed what the old engine wrote
-and accepting one silently would produce a results set that looks entirely
-normal and answers a different question. Remove the parameters; if you want the
-old participation floor, write \texttt{\$PF\_THRES\ 0.05\ ;} in your solver settings.
-
-A run that produced nothing and exited \textbf{0} is a different problem, most likely
-an engine older than v3.60.
 
 The size ceiling is
 \hyperref[ch-settings]{\texttt{\$EIG\_MAX\_STATES}},
@@ -382,11 +309,6 @@ Control}, Example 12.6.
 Participation factors separate the two local modes without any prior knowledge
 of the topology: the 1.085 Hz mode lists only G1 and G2, the 1.116 Hz mode only
 G3 and G4, and the inter-area mode lists all four.
-
-Every one of those numbers is available for every mode, which was not always
-true: the engine used to write participation factors and mode shapes only for
-modes above a \texttt{real\_limit} fixed before the run, so answering a question about
-a mode outside it meant running the case again.
 
 In STEPSS GUI the same run is read from the small-signal results window, which
 \textbf{Run small-signal stability analysis} on the
@@ -435,11 +357,9 @@ What it does
 \textbf{participation factor at least} & Trims the Participation panel to entries at or above the value beside it \\
 \end{longtable}\end{small}
 
-The count underneath says how many modes survive, so a filter that empties the
-table reads as a filter rather than as a broken load.
+The count underneath says how many modes are shown.
 
-\textbf{real part above} is the one that used to be the \texttt{real\_limit} parameter of the
-run. It is worth reaching for on a full spectrum: this case is 70 states, most
+\textbf{real part above} is worth reaching for on a full spectrum: this case is 70 states, most
 of them fast controller and network dynamics that no rotor participates in, and
 a handful of them sit far enough to the left to stretch the s-plane's real axis
 until everything worth reading is squashed against the boundary. The plot refits
@@ -468,26 +388,7 @@ same damping.
 
 It is drawn at \textbf{0.05} by default, the usual planning criterion, and the box
 beside \textbf{real part above} moves it. Type any value from 0 up to (but not
-including) 1; anything else is refused and the box returns to what it was.
-
-\begin{docsnote}{Note}
-
-Earlier releases drew two rays, at 0.05 and 0.10. On any window wide enough to
-hold a real spectrum they are indistinguishable, because \(\arcsin 0.05\) and
-\(\arcsin 0.10\) are 2.87\ensuremath{^\circ} and 5.74\ensuremath{^\circ}: both arrive as a single smudge beside the
-boundary. One adjustable ray answers more questions than two fixed ones.
-
-\end{docsnote}
-
-\begin{docsnote}{Note}
-
-This screenshot is light in both site themes. The window itself follows the
-application's theme from v3.74.20, plot panels included; before that release the
-s-plane and the mode shape stayed white under the dark theme. A plot saved with
-\textbf{Save plot\ldots{}} is drawn on white whatever theme is in use, since it is meant
-for a report rather than the screen.
-
-\end{docsnote}
+including) 1; anything else is refused and the box returns to what it was. A plot saved with \textbf{Save plot\ldots{}} is drawn on white whatever theme is in use.
 
 \section{See Also}\label{eigenanalysis:see-also}
 

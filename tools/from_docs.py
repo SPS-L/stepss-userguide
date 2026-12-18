@@ -130,6 +130,7 @@ MANIFEST: list[tuple[str, str, str]] = [
     ("test-systems/kundur", "ts-kundur", "The Kundur two-area system"),
     ("test-systems/nordic", "ts-nordic", "The IEEE Nordic test system"),
     ("test-systems/gb-network", "ts-gb", "The Great Britain network"),
+    ("test-systems/victorian", "ts-victorian", "The Victorian transmission system"),
     ("resources/migrating-4-00", "res-migrating", "Migrating data files to 4.00"),
     ("resources/repositories", "res-repos", "Component repositories"),
     ("resources/references", "res-refs", "References"),
@@ -697,7 +698,7 @@ def build_page(slug: str, stem: str, title: str, used: set[str], unresolved: set
     out = subprocess.run(
         [
             "pandoc",
-            "--from=markdown+raw_tex",
+            "--from=markdown+raw_tex+gfm_auto_identifiers",
             "--to=latex",
             "--syntax-highlighting=none",
             "--top-level-division=section",

@@ -4,7 +4,7 @@
 
 \chapter{Python API reference}\label{doc:py-api}
 
-\section{\texorpdfstring{\texttt{stepss.cfg}: Test Case Configuration}{stepss.cfg: Test Case Configuration}}\label{py-api:stepss.cfg-test-case-configuration}
+\section{\texorpdfstring{\texttt{stepss.cfg}: Test Case Configuration}{stepss.cfg: Test Case Configuration}}\label{py-api:stepsscfg-test-case-configuration}
 
 The \texttt{stepss.cfg} class defines a simulation scenario: data files, disturbance file, output files, observables, and runtime options.
 
@@ -336,7 +336,7 @@ Nothing needs to be installed for run-time observables.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{stepss.sim}: Simulation Control}{stepss.sim: Simulation Control}}\label{py-api:stepss.sim-simulation-control}
+\section{\texorpdfstring{\texttt{stepss.sim}: Simulation Control}{stepss.sim: Simulation Control}}\label{py-api:stepsssim-simulation-control}
 
 The \texttt{stepss.sim} class runs simulations. It wraps the RAMSES dynamic library and supports start/pause/continue, runtime queries, and disturbance injection.
 
@@ -676,7 +676,7 @@ Under \texttt{\$SCHEME\ DE} the matrices are the linearised model the small-sign
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{stepss.extractor}: Result Extraction}{stepss.extractor: Result Extraction}}\label{py-api:stepss.extractor-result-extraction}
+\section{\texorpdfstring{\texttt{stepss.extractor}: Result Extraction}{stepss.extractor: Result Extraction}}\label{py-api:stepssextractor-result-extraction}
 
 The \texttt{stepss.extractor} class extracts and visualises time-series results from a trajectory file produced during simulation.
 
@@ -991,7 +991,7 @@ ext.getLoad('L_1').P.plot()
 
 \subsection{Multi-Curve Plotting}\label{py-api:multi-curve-plotting}
 
-\subsubsection{\texorpdfstring{\texttt{stepss.curplot(curves)}}{stepss.curplot(curves)}}\label{py-api:stepss.curplotcurves}
+\subsubsection{\texorpdfstring{\texttt{stepss.curplot(curves)}}{stepss.curplot(curves)}}\label{py-api:stepsscurplotcurves}
 
 Display multiple curve objects on the same axes. Each curve's \texttt{msg} field is used as the legend label.
 
@@ -1010,7 +1010,7 @@ stepss.curplot(curves)
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{stepss.monitor}: Live Plotting}{stepss.monitor: Live Plotting}}\label{py-api:stepss.monitor-live-plotting}
+\section{\texorpdfstring{\texttt{stepss.monitor}: Live Plotting}{stepss.monitor: Live Plotting}}\label{py-api:stepssmonitor-live-plotting}
 
 \texttt{monitor} plots chosen quantities while a simulation runs. It steps the engine
 forward in slices, reads those quantities at every pause, and redraws a stacked
@@ -1035,7 +1035,7 @@ curves = mon.run(step=0.5)                # run to the end of the scenario
 The simulation must already be initialised and paused, which \texttt{execSim} does when
 given a \texttt{pause} time.
 
-\subsection{\texorpdfstring{\texttt{monitor(ram,\ observables,\ title=None,\ refresh=0.2,\ show=True)}}{monitor(ram, observables, title=None, refresh=0.2, show=True)}}\label{py-api:monitorram-observables-titlenone-refresh0.2-showtrue}
+\subsection{\texorpdfstring{\texttt{monitor(ram,\ observables,\ title=None,\ refresh=0.2,\ show=True)}}{monitor(ram, observables, title=None, refresh=0.2, show=True)}}\label{py-api:monitorram-observables-titlenone-refresh02-showtrue}
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2506}}
@@ -1099,7 +1099,7 @@ mon = stepss.monitor(ram, [
 ])
 \end{Verbatim}
 
-\subsection{\texorpdfstring{\texttt{run(step=1.0,\ until=None)}}{run(step=1.0, until=None)}}\label{py-api:runstep1.0-untilnone}
+\subsection{\texorpdfstring{\texttt{run(step=1.0,\ until=None)}}{run(step=1.0, until=None)}}\label{py-api:runstep10-untilnone}
 
 Advance the simulation, sampling and redrawing at each pause, and return one
 \texttt{cur} per observable. Returns when the engine reports the end of the scenario,
@@ -1170,7 +1170,7 @@ the window mid-run stops the redraws and leaves the run going.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{\texorpdfstring{\texttt{stepss.ssa}: Small-Signal Stability Analysis}{stepss.ssa: Small-Signal Stability Analysis}}\label{py-api:stepss.ssa-small-signal-stability-analysis}
+\section{\texorpdfstring{\texttt{stepss.ssa}: Small-Signal Stability Analysis}{stepss.ssa: Small-Signal Stability Analysis}}\label{py-api:stepssssa-small-signal-stability-analysis}
 
 RAMSES performs the analysis itself and writes three files named from a
 basename. \texttt{stepss.ssa} drives that run and reads them back, so no parsing is
@@ -1180,7 +1180,7 @@ needed.
 
 \subsection{Running}\label{py-api:running}
 
-\subsubsection{\texorpdfstring{\texttt{ssa.run(case,\ basename=\textquotesingle{}ssa\textquotesingle{},\ t=None,\ workdir=None,\ jacobian=False,\ ram=None,\ keep\_open=False)}}{ssa.run(case, basename=\textquotesingle ssa\textquotesingle, t=None, workdir=None, jacobian=False, ram=None, keep\_open=False)}}\label{py-api:ssa.runcase-basenamessa-tnone-workdirnone-jacobianfalse-ramnone-keep_openfalse}
+\subsubsection{\texorpdfstring{\texttt{ssa.run(case,\ basename=\textquotesingle{}ssa\textquotesingle{},\ t=None,\ workdir=None,\ jacobian=False,\ ram=None,\ keep\_open=False)}}{ssa.run(case, basename=\textquotesingle ssa\textquotesingle, t=None, workdir=None, jacobian=False, ram=None, keep\_open=False)}}\label{py-api:ssaruncase-basenamessa-tnone-workdirnone-jacobianfalse-ramnone-keep_openfalse}
 
 Run one analysis and return its results. \texttt{t} is when to linearise, in
 seconds; left at \texttt{None} it defaults to the earliest instant the engine
@@ -1200,7 +1200,7 @@ res.summary()
 Pass \texttt{jacobian=True} to write the four Jacobian tables at the instant of the
 reduction as well.
 
-\subsubsection{\texorpdfstring{\texttt{ssa.load(directory,\ basename)} and \texttt{ssa.basenames(directory)}}{ssa.load(directory, basename) and ssa.basenames(directory)}}\label{py-api:ssa.loaddirectory-basename-and-ssa.basenamesdirectory}
+\subsubsection{\texorpdfstring{\texttt{ssa.load(directory,\ basename)} and \texttt{ssa.basenames(directory)}}{ssa.load(directory, basename) and ssa.basenames(directory)}}\label{py-api:ssaloaddirectory-basename-and-ssabasenamesdirectory}
 
 Read a run produced anywhere, and list the runs in a directory.
 
@@ -1209,7 +1209,7 @@ print(ssa.basenames('run1'))     # ['ssa']
 res = ssa.load('run1', 'ssa')
 \end{Verbatim}
 
-\subsubsection{\texorpdfstring{\texttt{ssa.load\_archive(path,\ into=None)}}{ssa.load\_archive(path, into=None)}}\label{py-api:ssa.load_archivepath-intonone}
+\subsubsection{\texorpdfstring{\texttt{ssa.load\_archive(path,\ into=None)}}{ssa.load\_archive(path, into=None)}}\label{py-api:ssaload_archivepath-intonone}
 
 Open a \texttt{.ssa} archive, in \texttt{.zip} or \texttt{.tar.gz}, whichever interface wrote it.
 Returns \texttt{(results,\ manifest)}. The manifest records the run's basename, the
@@ -1220,7 +1220,7 @@ something other than STEPSS, is refused rather than read.
 The results are read from there and the returned \texttt{Results} goes on naming it, so
 that directory has to outlive the object.
 
-\subsubsection{\texorpdfstring{\texttt{ssa.save\_archive(results,\ path,\ saved\_by=None)}}{ssa.save\_archive(results, path, saved\_by=None)}}\label{py-api:ssa.save_archiveresults-path-saved_bynone}
+\subsubsection{\texorpdfstring{\texttt{ssa.save\_archive(results,\ path,\ saved\_by=None)}}{ssa.save\_archive(results, path, saved\_by=None)}}\label{py-api:ssasave_archiveresults-path-saved_bynone}
 
 Write one run to a \texttt{.ssa} archive the graphical interface opens with \textbf{Load
 dynamic Jacobian}. \texttt{res.save(path)} is the same thing as a method.
@@ -1245,11 +1245,11 @@ A run whose modes file is gone is refused, because there is no analysis to archi
 
 \subsection{Filtering}\label{py-api:filtering}
 
-\subsubsection{\texorpdfstring{\texttt{res.electromechanical(lo=0.1,\ hi=2.5)}}{res.electromechanical(lo=0.1, hi=2.5)}}\label{py-api:res.electromechanicallo0.1-hi2.5}
+\subsubsection{\texorpdfstring{\texttt{res.electromechanical(lo=0.1,\ hi=2.5)}}{res.electromechanical(lo=0.1, hi=2.5)}}\label{py-api:reselectromechanicallo01-hi25}
 
 The rotor band, one member of each conjugate pair, sorted by frequency.
 
-\subsubsection{\texorpdfstring{\texttt{res.dominant(real\_limit=-1.0)}}{res.dominant(real\_limit=-1.0)}}\label{py-api:res.dominantreal_limit-1.0}
+\subsubsection{\texorpdfstring{\texttt{res.dominant(real\_limit=-1.0)}}{res.dominant(real\_limit=-1.0)}}\label{py-api:resdominantreal_limit-10}
 
 The modes whose real part is above the limit, strictly greater than.
 
@@ -1264,13 +1264,13 @@ res.electromechanical().dominant(-1.0).table()
 
 \subsection{Reading one mode}\label{py-api:reading-one-mode}
 
-\subsubsection{\texorpdfstring{\texttt{res.participation(mode,\ floor=0.05,\ allow\_degenerate=False)}}{res.participation(mode, floor=0.05, allow\_degenerate=False)}}\label{py-api:res.participationmode-floor0.05-allow_degeneratefalse}
+\subsubsection{\texorpdfstring{\texttt{res.participation(mode,\ floor=0.05,\ allow\_degenerate=False)}}{res.participation(mode, floor=0.05, allow\_degenerate=False)}}\label{py-api:resparticipationmode-floor005-allow_degeneratefalse}
 
 Participation factors, largest first. \texttt{floor} is applied here, not by the
 engine: the file carries every entry above the run's own \texttt{pf\_floor}, so
 lowering it shows more without re-running anything.
 
-\subsubsection{\texorpdfstring{\texttt{res.mode\_shape(mode,\ allow\_degenerate=False)}}{res.mode\_shape(mode, allow\_degenerate=False)}}\label{py-api:res.mode_shapemode-allow_degeneratefalse}
+\subsubsection{\texorpdfstring{\texttt{res.mode\_shape(mode,\ allow\_degenerate=False)}}{res.mode\_shape(mode, allow\_degenerate=False)}}\label{py-api:resmode_shapemode-allow_degeneratefalse}
 
 Each machine's rotor-speed phasor: magnitude normalised so the largest is 1,
 angle relative to that entry.
@@ -1283,13 +1283,13 @@ come out differently on another machine.
 
 \subsection{Plotting}\label{py-api:plotting}
 
-\subsubsection{\texorpdfstring{\texttt{view.splane(ax=None,\ zeta=0.05,\ annotate=True,\ interactive=None)}}{view.splane(ax=None, zeta=0.05, annotate=True, interactive=None)}}\label{py-api:view.splaneaxnone-zeta0.05-annotatetrue-interactivenone}
+\subsubsection{\texorpdfstring{\texttt{view.splane(ax=None,\ zeta=0.05,\ annotate=True,\ interactive=None)}}{view.splane(ax=None, zeta=0.05, annotate=True, interactive=None)}}\label{py-api:viewsplaneaxnone-zeta005-annotatetrue-interactivenone}
 
 The s-plane, fitted to the modes on screen. Under an interactive backend
 (\texttt{\%matplotlib\ widget}) clicking a pole prints it, dragging a rectangle zooms,
 and a double click restores the fitted window.
 
-\subsubsection{\texorpdfstring{\texttt{res.mode\_shape\_plot(mode,\ ax=None,\ allow\_degenerate=False)} and \texttt{res.participation\_plot(mode,\ floor=0.05,\ ax=None,\ allow\_degenerate=False)}}{res.mode\_shape\_plot(mode, ax=None, allow\_degenerate=False) and res.participation\_plot(mode, floor=0.05, ax=None, allow\_degenerate=False)}}\label{py-api:res.mode_shape_plotmode-axnone-allow_degeneratefalse-and-res.participation_plotmode-floor0.05-axnone-allow_degeneratefalse}
+\subsubsection{\texorpdfstring{\texttt{res.mode\_shape\_plot(mode,\ ax=None,\ allow\_degenerate=False)} and \texttt{res.participation\_plot(mode,\ floor=0.05,\ ax=None,\ allow\_degenerate=False)}}{res.mode\_shape\_plot(mode, ax=None, allow\_degenerate=False) and res.participation\_plot(mode, floor=0.05, ax=None, allow\_degenerate=False)}}\label{py-api:resmode_shape_plotmode-axnone-allow_degeneratefalse-and-resparticipation_plotmode-floor005-axnone-allow_degeneratefalse}
 
 The polar dial and a horizontal bar chart. Each takes and returns an \texttt{Axes}, so
 two runs go side by side in one figure.
@@ -1298,13 +1298,13 @@ two runs go side by side in one figure.
 
 \subsection{The state matrix}\label{py-api:the-state-matrix}
 
-\subsubsection{\texorpdfstring{\texttt{res.state\_matrix}}{res.state\_matrix}}\label{py-api:res.state_matrix}
+\subsubsection{\texorpdfstring{\texttt{res.state\_matrix}}{res.state\_matrix}}\label{py-api:resstate_matrix}
 
 The matrix the engine reduced, as an \texttt{(nstates,\ nstates)} array. It lives in
 the engine rather than in any file, so it is available on a live run only, and
 a later analysis replaces it: read it before starting the next one.
 
-\subsubsection{\texorpdfstring{\texttt{sim.runSsa(basename,\ t=None)} and \texttt{sim.getStateMatrix()}}{sim.runSsa(basename, t=None) and sim.getStateMatrix()}}\label{py-api:sim.runssabasename-tnone-and-sim.getstatematrix}
+\subsubsection{\texorpdfstring{\texttt{sim.runSsa(basename,\ t=None)} and \texttt{sim.getStateMatrix()}}{sim.runSsa(basename, t=None) and sim.getStateMatrix()}}\label{py-api:simrunssabasename-tnone-and-simgetstatematrix}
 
 The low-level entries \texttt{ssa.run} is built on, for a caller driving the run
 themselves.

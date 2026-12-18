@@ -127,7 +127,7 @@ offset; \texttt{stepss.ssa} does this for you.
 
 All three carry every mode, and both interfaces filter the modes for display.
 
-\subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_modes.dat}}{\textless name\textgreater\_modes.dat}}\label{eigenanalysis:name_modes.dat}
+\subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_modes.dat}}{\textless name\textgreater\_modes.dat}}\label{eigenanalysis:name_modesdat}
 
 One line per mode, every mode written.
 
@@ -148,7 +148,7 @@ Column & Meaning \\
 The header records \texttt{nstates}, \texttt{nalg}, the time, \texttt{gap\_tol}, and \texttt{pf\_floor}, the
 participation floor the run applied.
 
-\subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_pf.dat}}{\textless name\textgreater\_pf.dat}}\label{eigenanalysis:name_pf.dat}
+\subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_pf.dat}}{\textless name\textgreater\_pf.dat}}\label{eigenanalysis:name_pfdat}
 
 Participation factors, one line per mode and state:
 \texttt{mode}, \texttt{state}, \texttt{pf}, \texttt{family}, \texttt{device}, \texttt{variable}. The \texttt{pf} column is the
@@ -162,7 +162,7 @@ Written for every mode, and for every entry above
 \hyperref[doc:solver-settings]{\texttt{\$PF\_THRES}}, so a state that is absent is below
 that floor rather than exactly zero. Without the floor, a system at the \texttt{\$EIG\_MAX\_STATES} ceiling of 5000 states would write 25 million rows. No mode is emptied by the floor, because normalisation puts one entry at exactly 1 in every mode. Raise it to bound the file on a large system; lower it to see smaller entries.
 
-\subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_ms.dat}}{\textless name\textgreater\_ms.dat}}\label{eigenanalysis:name_ms.dat}
+\subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_ms.dat}}{\textless name\textgreater\_ms.dat}}\label{eigenanalysis:name_msdat}
 
 Mode shapes, one line per mode and machine:
 \texttt{mode}, \texttt{state}, \texttt{magnitude}, \texttt{angle\_deg}, \texttt{device}.

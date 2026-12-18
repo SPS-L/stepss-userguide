@@ -17,10 +17,12 @@ Episode 7 of the video series, \emph{Small Signal Stability and Eigenanalysis}, 
 
 The linearised model is a set of differential-algebraic equations,
 
-\[\begin{aligned}
+\[
+\begin{aligned}
 \Delta\dot{x} &= f_x\,\Delta x + f_y\,\Delta y \\
 0 &= g_x\,\Delta x + g_y\,\Delta y
-\end{aligned}\]
+\end{aligned}
+\]
 
 with states \(x\) and algebraic variables \(y\). Eliminating \(\Delta y\) gives the
 state matrix
@@ -82,27 +84,13 @@ Results are computed at the instant the event fires, so where you pause
 determines what you get. Small-signal results are only meaningful at an
 operating point: pausing mid-swing linearises about a non-equilibrium.
 
-\subsection{Required settings}\label{eigenanalysis:required-settings}
+\subsection{Integration scheme}\label{eigenanalysis:integration-scheme}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2752}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7248}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Setting
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Why
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{\$SCHEME\ DE} & Under the integrated scheme the pure differential-algebraic values exist only briefly inside the Newton loop \\
-\end{longtable}\end{small}
-
-The integrated scheme is refused rather than approximated. See
-\hyperref[eigenanalysis:refusals]{Refusals} below.
+The analysis runs only under the decomposed scheme, \texttt{\$SCHEME\ DE}.
+\texttt{ssa.run()} and the GUI's \textbf{Run small-signal stability analysis} set it for
+the run themselves, whatever the case's solver settings say, so neither needs
+an edit to the case. Only a case you run yourself with an \texttt{EIG} record in its
+disturbance file must set \texttt{\$SCHEME\ DE} in its own solver settings.
 
 \subsection{Reference frame}\label{eigenanalysis:reference-frame}
 
@@ -118,16 +106,16 @@ it cannot be, so it is solved with the other algebraic variables. An island
 with an infinite bus has \(\omega_{coi} = 1\).
 
 The two spectra agree to the accuracy of the derivatives, which RAMSES takes by
-forward differences with the \hyperref[ch-settings]{\texttt{\$FIN\_DIFFER}} step:
+forward differences with the \hyperref[doc:solver-settings]{\texttt{\$FIN\_DIFFER}} step:
 about \(10^{-4}\) relative at the default step, and \(10^{-6}\) with a tighter step
 and Newton tolerance. Each island has one zero eigenvalue, for the common
 rotor angle. It is computed more accurately under \texttt{COI}, where the angles stay
 bounded; under \texttt{SYN} it can appear as a small real number of either sign, which
 is not an instability.
 
-One optional setting, \hyperref[ch-settings]{\texttt{\$PF\_THRES}}, sets the floor below which a participation entry is not written; see \hyperref[eigenanalysis:name_pfdat]{\texttt{\textless{}name\textgreater{}\_pf.dat}} below.
+One optional setting, \hyperref[doc:solver-settings]{\texttt{\$PF\_THRES}}, sets the floor below which a participation entry is not written; see \hyperref[eigenanalysis:name_pfdat]{\texttt{\textless{}name\textgreater{}\_pf.dat}} below.
 
-\texttt{ssa.run()} and the GUI's \textbf{Run small-signal stability analysis} set \texttt{\$SCHEME\ DE} themselves, so the case files need no edit, and neither changes the reference frame of the case.
+Neither \texttt{ssa.run()} nor the GUI changes the reference frame of the case.
 
 \section{Output files}\label{eigenanalysis:output-files}
 
@@ -171,7 +159,7 @@ built from the left and right eigenvectors and normalised so each mode's largest
 entry is 1.
 
 Written for every mode, and for every entry above
-\hyperref[ch-settings]{\texttt{\$PF\_THRES}}, so a state that is absent is below
+\hyperref[doc:solver-settings]{\texttt{\$PF\_THRES}}, so a state that is absent is below
 that floor rather than exactly zero. Without the floor, a system at the \texttt{\$EIG\_MAX\_STATES} ceiling of 5000 states would write 25 million rows. No mode is emptied by the floor, because normalisation puts one entry at exactly 1 in every mode. Raise it to bound the file on a large system; lower it to see smaller entries.
 
 \subsection{\texorpdfstring{\texttt{\textless{}name\textgreater{}\_ms.dat}}{\textless name\textgreater\_ms.dat}}\label{eigenanalysis:name_ms.dat}
@@ -187,7 +175,7 @@ eigenvector's absolute phase is arbitrary. No floor applies.
 
 The three files above are only useful together, and a spectrum is only worth
 much beside the matrix it was reduced from. \textbf{STEPSS GUI} writes all of
-them, plus the Jacobian that the \hyperref[ch-disturb]{\texttt{JAC}
+them, plus the Jacobian that the \hyperref[doc:disturbances]{\texttt{JAC}
 disturbance} dumped at the
 same instant, into a single \texttt{.zip} or \texttt{.tar.gz}: \textbf{Save dynamic Jacobian\ldots{}} on
 the Analysis tab, with the format chosen in the dialog. \textbf{Load dynamic
@@ -239,37 +227,72 @@ The \texttt{smp} column is 1 when the gap from this eigenvalue to every other ex
 \texttt{gap\_tol} (default \texttt{1e-6}, recorded in the header), and 0 otherwise. \textbf{Do not
 interpret participation factors or mode shapes for a mode flagged 0.}
 
-\section{Refusals}\label{eigenanalysis:refusals}
+\section{When no results are produced}\label{eigenanalysis:when-no-results-are-produced}
 
-The analysis refuses rather than returning a result it cannot justify. Every
-refusal writes no results files and states the reason in the log of the GUI and through
-\hyperref[doc:py-api]{\texttt{getLastErr()}} in Python.
+Some cases have no spectrum that can be trusted. RAMSES then stops at the
+\texttt{EIG} event instead of writing results that would look normal but be wrong.
+When that happens:
+
+\begin{itemize}
+\tightlist
+\item
+  none of the three results files is written;
+\item
+  the simulation ends at the \texttt{EIG} event, so nothing after it in the
+  disturbance file runs;
+\item
+  the reason is the last message the engine prints.
+\end{itemize}
+
+Where that message reaches you depends on how you ran the analysis:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3684}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6316}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3384}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6616}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Condition
+You ran it from
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Reason
+What you see
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{\$SCHEME\ IN} & The pure DAE values are not available at that point \\
-States above \texttt{\$EIG\_MAX\_STATES} & The dense solve is not practical at that size \\
-Singular \(g_y\) & The model is not index-1 \\
-\texttt{EIG} carrying parameters & The record takes a basename and nothing else. Remove the extra fields; the participation floor is set with \texttt{\$PF\_THRES} \\
+STEPSS GUI & A warning above the tabs saying no results were produced. The engine's reason is at the end of the run output below it \\
+\texttt{ssa.run()} in Python & A \texttt{RAMSESError} carrying the engine's reason, which \hyperref[doc:py-api]{\texttt{getLastErr()}} also returns \\
+A case of your own & The reason at the end of the log \\
 \end{longtable}\end{small}
 
-The size ceiling is
-\hyperref[ch-settings]{\texttt{\$EIG\_MAX\_STATES}},
-default 5000. Systems beyond it need sparse shift-invert methods, which
-\texttt{scipy.sparse.linalg.eigs} can drive from the descriptor matrices
-\hyperref[doc:py-api]{\texttt{getJac()}} returns.
+The message names the cause. The ones you can meet, and what to do about each:
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2750}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3428}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3822}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+The message says
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it means
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What to do
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+the system has \emph{N} states, above the \texttt{\$EIG\_MAX\_STATES} limit & The system is too large for the dense eigensolver at the current limit, 5000 states by default & Raise \hyperref[doc:solver-settings]{\texttt{\$EIG\_MAX\_STATES}} if the machine has the memory, or compute selected modes with \texttt{scipy.sparse.linalg.eigs} from the descriptor matrices that \hyperref[doc:py-api]{\texttt{getJac()}} returns \\
+the system has no differential states to analyse & The case has no dynamic models with states & Check that the dynamic data file is loaded \\
+the algebraic block gy could not be factorized & The network and algebraic equations cannot be solved for the algebraic variables at this operating point, so no state matrix exists & Check that the case starts from a converged power flow in steady state, and that the operating point is not at a voltage stability limit \\
+\texttt{EIG}: takes a basename only & The \texttt{EIG} record carries more than a basename & Write it as \texttt{EIG\ \textquotesingle{}name\textquotesingle{}}. The participation floor is set with \hyperref[doc:solver-settings]{\texttt{\$PF\_THRES}} \\
+\texttt{EIG}: small-signal analysis needs \texttt{\$SCHEME\ DE} & A case of your own runs under \texttt{\$SCHEME\ IN} & Add \texttt{\$SCHEME\ DE\ ;} to its solver settings \\
+\end{longtable}\end{small}
+
+Any other message comes from the eigensolver itself failing on the state
+matrix. That is not something a setting fixes; report it with the case.
 
 \section{Worked example}\label{eigenanalysis:worked-example}
 
@@ -395,7 +418,7 @@ including) 1; anything else is refused and the box returns to what it was. A plo
 \begin{itemize}
 \tightlist
 \item
-  \hyperref[ch-disturb]{Export Jacobian Matrix}, the
+  \hyperref[doc:disturbances]{Export Jacobian Matrix}, the
   \texttt{JAC} disturbance, for exporting the matrices instead of analysing them
 \item
   \hyperref[doc:py-api]{\texttt{getJac()}}, the descriptor matrices as SciPy

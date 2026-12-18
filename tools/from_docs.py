@@ -8,9 +8,10 @@ library, small-signal analysis, the Python API or the test systems. Writing
 those by hand would have produced a second copy that drifts, so they are
 generated from the site's own Markdown instead.
 
-Hand-written chapters are never touched. `MANIFEST` lists only the pages that
-have no counterpart in the guide, and every file it writes carries a header
-saying it is generated and must not be edited by hand.
+Every chapter of the guide that has a page on the site is generated from it:
+`MANIFEST` lists them, and every file it writes carries a header saying it is
+generated and must not be edited by hand. The site is the one source; the
+guide is its printed form.
 
     ./tools/from_docs.py            # regenerate everything in MANIFEST
     ./tools/from_docs.py --check    # fail if any output is stale
@@ -47,14 +48,26 @@ BANNER = (
 # page slug -> (output stem, chapter title). Order is the order they appear in
 # the guide; stepss_doc.tex includes them by stem.
 MANIFEST: list[tuple[str, str, str]] = [
-    # Part: getting started
+    # Front matter
+    ("getting-started/license", "license", "Licence"),
+    # Part: general
+    ("getting-started/overview", "overview", "A quick overview of STEPSS"),
+    ("getting-started/installation", "install", "Installing STEPSS"),
     ("getting-started/quickstart", "quickstart", "Driving the engines: GUI and Python"),
+    ("user-guide/file-formats", "files", "Organisation of the data files"),
+    ("user-guide/network", "network", "Modelling of network components"),
     # Part: STEPSS GUI
     ("gui/first-run", "gui-first-run", "First run of STEPSS GUI"),
     ("gui/interface", "gui-interface", "The STEPSS GUI interface"),
     ("gui/running", "gui-running", "Running a simulation in STEPSS GUI"),
     ("gui/scenario-file", "gui-scenario", "The scenario file"),
+    # Part: power flow
+    ("user-guide/power-flow", "power-flow", "Power flow with Helios"),
     # Part: dynamic simulation
+    ("user-guide/reference-frames", "ref-init", "Reference frames and initialisation"),
+    ("user-guide/dynamic-models", "dyn-records", "Dynamic data records"),
+    ("user-guide/disturbances", "disturbances", "Disturbances"),
+    ("user-guide/solver-settings", "solver-settings", "Solver settings"),
     ("user-guide/eigenanalysis", "eigenanalysis", "Small-signal stability analysis"),
     ("models/discrete-controllers/index", "model-dctl", "Discrete controller models"),
     ("models/discrete-controllers/tap-changers", "model-dctl-ltc", "Tap changer controllers"),
@@ -93,6 +106,16 @@ MANIFEST: list[tuple[str, str, str]] = [
     ),
     ("models/two-port-models", "model-twop", "Two-port models"),
     # Part: CODEGEN
+    ("developer/user-models", "user-models", "User-defined models"),
+    ("developer/codegen-blocks/index", "cg-blocks", "Library of modelling blocks"),
+    ("developer/codegen-blocks/algebraic", "cg-blocks-algebraic", "Algebraic and mathematical blocks"),
+    ("developer/codegen-blocks/transfer-functions", "cg-blocks-tf", "Transfer function blocks"),
+    ("developer/codegen-blocks/integrators", "cg-blocks-int", "Integrator blocks"),
+    ("developer/codegen-blocks/controllers", "cg-blocks-ctl", "Controller blocks"),
+    ("developer/codegen-blocks/limiters", "cg-blocks-lim", "Limiter and switching blocks"),
+    ("developer/codegen-blocks/frequency", "cg-blocks-freq", "Frequency estimation blocks"),
+    ("developer/codegen-blocks/automata", "cg-blocks-fsa", "Automata and timer blocks"),
+    ("developer/codegen-blocks/functions", "cg-blocks-fun", "Functions reference"),
     ("developer/codegen-examples", "codegen-examples", "Worked CODEGEN examples"),
     ("developer/cg-studio", "cg-studio", "CODEGEN Studio"),
     # Part: Python
@@ -112,24 +135,8 @@ MANIFEST: list[tuple[str, str, str]] = [
     ("resources/references", "res-refs", "References"),
 ]
 
-# Every slug the guide can link to, generated or hand-written.
+# Every slug the guide can link to.
 LABELS: dict[str, str] = {slug: f"doc:{stem}" for slug, stem, _ in MANIFEST}
-LABELS.update(
-    {
-        "getting-started/overview": "ch-overview",
-        "getting-started/installation": "ch-install",
-        "getting-started/license": "ch-legal",
-        "user-guide/file-formats": "ch-files",
-        "user-guide/network": "ch-network",
-        "user-guide/power-flow": "ch-pf",
-        "user-guide/reference-frames": "ch-refinit",
-        "user-guide/dynamic-models": "ch-sync",
-        "user-guide/disturbances": "ch-disturb",
-        "user-guide/solver-settings": "ch-settings",
-        "developer/user-models": "ch-user_models",
-        "developer/codegen-blocks": "ch-libray_blocks",
-    }
-)
 # Section index pages are linked both with and without the /index suffix.
 LABELS.update(
     {
@@ -141,14 +148,7 @@ LABELS.update(
         "test-systems": LABELS["test-systems/index"],
         "python": LABELS["python/index"],
         "gui": LABELS["gui/interface"],
-        "developer/codegen-blocks/algebraic": "ch-libray_blocks",
-        "developer/codegen-blocks/automata": "ch-libray_blocks",
-        "developer/codegen-blocks/controllers": "ch-libray_blocks",
-        "developer/codegen-blocks/frequency": "ch-libray_blocks",
-        "developer/codegen-blocks/functions": "ch-libray_blocks",
-        "developer/codegen-blocks/integrators": "ch-libray_blocks",
-        "developer/codegen-blocks/limiters": "ch-libray_blocks",
-        "developer/codegen-blocks/transfer-functions": "ch-libray_blocks",
+        "developer/codegen-blocks": LABELS["developer/codegen-blocks/index"],
     }
 )
 
@@ -170,7 +170,8 @@ CODE_MAP = {
     "\u25ba": ">", "\u25c4": "<", "\u279c": "->", "\u2022": "*",
     "\u00b7": "*", "\u00d7": "x", "\u2212": "-", "\u2013": "-", "\u2014": "-",
     "\u2264": "<=", "\u2265": ">=", "\u2260": "!=", "\u00b3": "^3", "\u2032": "'", "\u221a": "sqrt", "\u00b1": "+/-", "\u222b": "integral",
-    "\u2713": "yes", "\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"',
+    "\u2026": "...", "\u2070": "^0", "\u2208": " in ",
+    "\u2713": "yes", "\u274c": "<-- wrong:", "\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"',
     "\u0391": "Alpha", "\u0392": "Beta", "\u0393": "Gamma", "\u0394": "Delta",
     "\u03a9": "Ohm", "\u03a3": "Sigma", "\u03a6": "Phi", "\u03a8": "Psi",
     "\u03b1": "alpha", "\u03b2": "beta", "\u03b3": "gamma", "\u03b4": "delta",
@@ -187,6 +188,8 @@ TEXT_MAP = {
     "\u00b7": "\\ensuremath{\\cdot}", "\u2192": "\\ensuremath{\\rightarrow}", "\u2190": "\\ensuremath{\\leftarrow}",
     "\u2194": "\\ensuremath{\\leftrightarrow}", "\u2264": "\\ensuremath{\\le}", "\u2265": "\\ensuremath{\\ge}", "\u2260": "\\ensuremath{\\ne}", "\u00b3": "\\ensuremath{^3}", "\u2032": "\\ensuremath{'}", "\u221a": "\\ensuremath{\\surd}",
     "\u00b1": "\\ensuremath{\\pm}", "\u222b": "\\ensuremath{\\int}", "\u2713": "yes",
+    "\u274c": "wrong:", "\u2026": "\\ldots{}", "\u2070": "\\ensuremath{^0}",
+    "\u2208": "\\ensuremath{\\in}",
     "\u2019": "'", "\u2018": "`", "\u201c": "``", "\u201d": "''",
     "\u00e9": "\\'e", "\u00e8": "\\`e", "\u00c9": "\\'E", "\u00e0": "\\`a",
     "\u00fc": '\\"u',
@@ -358,6 +361,13 @@ def convert_components(text: str) -> str:
         text,
     )
     text = re.sub(r"(?m)^[ \t]*</(TabItem|Card)>[ \t]*$", "", text)
+    # A button is a link with an icon; the printed page keeps the link.
+    text = re.sub(
+        r'<LinkButton\s+href="([^"]*)"[^>]*>(.*?)</LinkButton>',
+        lambda m: f"[{m.group(2).strip()}]({m.group(1)})",
+        text,
+        flags=re.S,
+    )
     return text
 
 

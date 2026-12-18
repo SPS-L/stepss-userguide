@@ -4,7 +4,7 @@
 
 This repository holds the LaTeX sources, figures, and compiled PDF of the official user documentation: a models reference and user guide covering the Helios, RAMSES, and CODEGEN modules, the two user interfaces and the model library, part of the [STEPSS](https://stepss.sps-lab.org/) power system simulation platform.
 
-The guide and [the documentation site](https://stepss.sps-lab.org/) carry the same material. Chapters that exist on both are generated from the site's Markdown by `tools/from_docs.py` rather than written twice; see [Generated chapters](#generated-chapters).
+The guide is the printed form of [the documentation site](https://stepss.sps-lab.org/). Every chapter is generated from the site's Markdown by `tools/from_docs.py` rather than written twice; see [Generated chapters](#generated-chapters).
 
 ## Building the Documentation
 
@@ -38,11 +38,8 @@ is the only downstream copy.
 stepss_doc.tex        the document: parts, chapters, and nothing else
 sps-report.cls        the SPS-L report class
 docs-preamble.tex     what the generated chapters need on top of the class
-frontmatter/          legal.tex, the licence printed at the front
-mainmatter/           the hand-written chapters
-mainmatter/codegen/   one .tex per CODEGEN modelling block
-generated/            chapters mirrored from stepss-docs; do not edit
-figures/              every image, including figures/codegen/ block diagrams
+generated/            every chapter, mirrored from stepss-docs; do not edit
+figures/              every image
 models/               standalone companion notes for individual device models
 tools/                the generator
 ```
@@ -51,12 +48,13 @@ The guide is in eight parts:
 
 | Part | Covers | From |
 |---|---|---|
-| I | All modules: overview, installation, quick start, data files, network | `mainmatter/` + `generated/quickstart` |
+| Front | Licence | `generated/license` |
+| I | All modules: overview, installation, quick start, data files, network | `generated/overview`, `install`, `quickstart`, `files`, `network` |
 | II | The graphical interface | `generated/gui-*` |
-| III | Power flow with Helios | `mainmatter/power-flow-data.tex` |
-| IV | Dynamic simulation with RAMSES | `mainmatter/` + `generated/model-dctl`, `generated/eigenanalysis` |
+| III | Power flow with Helios | `generated/power-flow` |
+| IV | Dynamic simulation with RAMSES | `generated/ref-init`, `dyn-records`, `disturbances`, `solver-settings`, `model-dctl*`, `eigenanalysis` |
 | V | Model library | `generated/model-*` |
-| VI | User-defined models with CODEGEN | `mainmatter/user_models.tex`, `mainmatter/library_blocks.tex`, `mainmatter/codegen/`, `generated/codegen-examples`, `generated/cg-studio` |
+| VI | User-defined models with CODEGEN | `generated/user-models`, `cg-blocks*`, `codegen-examples`, `cg-studio` |
 | VII | STEPSS in Python | `generated/py-*`, `generated/uramses` |
 | VIII | Test systems and resources | `generated/ts-*`, `generated/res-*` |
 
@@ -75,10 +73,9 @@ files: edit the page named in each one's header comment, then
 ```
 
 The outputs are committed, so the guide builds with no checkout of the site
-present. Hand-written chapters are never touched by the generator, and its
-`MANIFEST` lists only pages that have no hand-written counterpart here: the
-data-format and CODEGEN-block chapters remain the authoritative, deeper
-treatment and are not generated from anything.
+present. There are no hand-written chapters: a change to the guide's content
+is a change to the site, followed by a regeneration. The generator needs
+pandoc 3.8 or later and `rsvg-convert`.
 
 Figures are collected the same way. `figures/` mirrors the images those pages
 reference, with SVG sources converted to PDF; the screenshots come from the
@@ -129,7 +126,7 @@ This guide (the LaTeX sources, the figures, and the built PDF) is licensed under
 
 **The software it documents is not, and it is not under one licence.** STEPSS is an umbrella over components licensed separately: the two user interfaces are Apache 2.0, while the engines are not. RAMSES is the property of the University of Liège (Belgium) and is proprietary, free for non-commercial use; Helios and CODEGEN are under Academic Public Licenses. The free-of-charge terms limit a model to 1000 buses and parallelisation to 2 cores, lifted by a `$LICENSE` record in the data files rather than by a different build.
 
-[**Licensing**](https://stepss.sps-lab.org/getting-started/license/) on the documentation site is the single owner of these facts, and the terms printed at the front of the guide come from `legal.tex`. Summarising them here beyond the paragraph above only creates a second copy to drift: this file previously described the whole of STEPSS as Academic Public License, which is one component's terms applied to the platform.
+[**Licensing**](https://stepss.sps-lab.org/getting-started/license/) on the documentation site is the single owner of these facts, and the terms printed at the front of the guide are generated from that page. Summarising them here beyond the paragraph above only creates a second copy to drift: this file previously described the whole of STEPSS as Academic Public License, which is one component's terms applied to the platform.
 
 See [NOTICE](NOTICE).
 

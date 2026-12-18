@@ -27,8 +27,12 @@ Trips a \textbf{generator or injector} when the voltage at a monitored bus falls
 
 The relay monitors voltage \(V_{meas}\) at a specified bus:
 
-\[\text{if } V_{meas} < V_{\min}: \quad \text{start timer}\]
-\[\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1 \text{ (latched)}\]
+\[
+\text{if } V_{meas} < V_{\min}: \quad \text{start timer}
+\]
+\[
+\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1 \text{ (latched)}
+\]
 
 Once tripped, the controller is permanently latched and takes no further action.
 
@@ -76,15 +80,21 @@ After each shedding step, the controller resets the integral and waits a minimum
 
 Area integral (trapezoidal):
 
-\[A(t) = \int_{t_{start}}^{t} \max(V_{th} - V_{meas}, 0) \, dt'\]
+\[
+A(t) = \int_{t_{start}}^{t} \max(V_{th} - V_{meas}, 0) \, dt'
+\]
 
 Shedding condition:
 
-\[\text{if } A \ge C \text{ and } (t - t_{last}) \ge T_{\min}: \quad \text{shed load step}\]
+\[
+\text{if } A \ge C \text{ and } (t - t_{last}) \ge T_{\min}: \quad \text{shed load step}
+\]
 
 Amount shed per step (bounded):
 
-\[\Delta P_{shed} = \text{clip}\left(K \cdot A, \; P_{\min,step}, \; P_{\max,step}\right)\]
+\[
+\Delta P_{shed} = \text{clip}\left(K \cdot A, \; P_{\min,step}, \; P_{\max,step}\right)
+\]
 
 Controller terminates when total shedding reaches the fraction \texttt{frac\_load} of initial load or when \texttt{max\_steps} is exhausted.
 
@@ -232,8 +242,12 @@ The controller identifies the variable to monitor by name from the injector's ob
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-3}
 
-\[\text{if } x_{obs} < L_{lower} \text{ or } x_{obs} > L_{upper}: \quad \text{start timer}\]
-\[\text{if timer} \ge T_{trip}: \quad \text{trip injector}, \quad \text{state} \leftarrow -1\]
+\[
+\text{if } x_{obs} < L_{lower} \text{ or } x_{obs} > L_{upper}: \quad \text{start timer}
+\]
+\[
+\text{if timer} \ge T_{trip}: \quad \text{trip injector}, \quad \text{state} \leftarrow -1
+\]
 
 The controller latches once tripped and cannot reset. Its state is:
 - \texttt{1} = active (monitoring)
@@ -292,8 +306,12 @@ Trips a \textbf{synchronous generator} when its rotor speed exceeds a maximum th
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-4}
 
-\[\text{if } \omega > \omega_{max}: \quad \text{start timer}\]
-\[\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1\]
+\[
+\text{if } \omega > \omega_{max}: \quad \text{start timer}
+\]
+\[
+\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1
+\]
 
 The timer resets if the speed returns within bounds. The controller latches permanently after tripping.
 
@@ -340,7 +358,9 @@ The controller compares each line's apparent power flow with the branch rating \
 
 For each monitored branch \(k\):
 
-\[\text{if } |S_k| > \text{oversize\_factor} \times S_{max,k}: \quad \text{disconnect branch } k\]
+\[
+\text{if } |S_k| > \text{oversize\_factor} \times S_{max,k}: \quad \text{disconnect branch } k
+\]
 
 The action is immediate (no time delay); the oversize factor allows temporary overloads.
 
@@ -392,8 +412,12 @@ Controls the phase angle of a phase-shifting transformer (PST) to hold the \text
 
 Let \(P_{meas}\) be the active power flow on the monitored branch and \(P_{set}\) the setpoint (initialised at \(t=0\)):
 
-\[\text{if } |P_{meas} - P_{set}| > \delta P: \quad \text{start timer}\]
-\[\text{if timer} \ge \tau_{delay}: \quad \text{advance/retard PST angle by } \Delta\phi\]
+\[
+\text{if } |P_{meas} - P_{set}| > \delta P: \quad \text{start timer}
+\]
+\[
+\text{if timer} \ge \tau_{delay}: \quad \text{advance/retard PST angle by } \Delta\phi
+\]
 
 The direction parameter defines whether increasing the tap increases or decreases power flow.
 
@@ -517,7 +541,7 @@ Description
 \texttt{LMLP} & Maximum total decrease of the susceptance (Mvar, \(\le 0\)) \\
 \end{longtable}\end{small}
 
-24 fields required. Steps and limits are reactive powers at nominal voltage, as \texttt{QNOM} of a \hyperref[ch-network]{\texttt{SHUNT}}. A test is effectively disabled by a very long delay.
+24 fields required. Steps and limits are reactive powers at nominal voltage, as \texttt{QNOM} of a \hyperref[doc:network]{\texttt{SHUNT}}. A test is effectively disabled by a very long delay.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-7}
 

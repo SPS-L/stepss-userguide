@@ -4,7 +4,7 @@
 
 \chapter{CODEGEN Studio}\label{doc:cg-studio}
 
-CODEGEN Studio is a browser-based visual editor for assembling \hyperref[ch-user_models]{User-Defined Models} using the \hyperref[ch-libray_blocks]{CODEGEN block library}. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid \texttt{.txt} file ready for CODEGEN.
+CODEGEN Studio is a browser-based visual editor for assembling \hyperref[doc:user-models]{User-Defined Models} using the \hyperref[doc:cg-blocks]{CODEGEN block library}. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid \texttt{.txt} file ready for CODEGEN.
 
 \section{Installation}\label{cg-studio:installation}
 
@@ -125,13 +125,13 @@ Mandatory outputs
 \texttt{twop} & \texttt{vx1}, \texttt{vy1}, \texttt{vx2}, \texttt{vy2}, \texttt{omega1}, \texttt{omega2} & \texttt{ix1}, \texttt{iy1}, \texttt{ix2}, \texttt{iy2} \\
 \end{longtable}\end{small}
 
-The \texttt{exc} type also reserves \texttt{if} as a RAMSES name (usable in DSL expressions such as \texttt{{[}if{]}}) but it is not a palette input. See \hyperref[ch-user_models]{User-Defined Models} for the complete list of reserved names.
+The \texttt{exc} type also reserves \texttt{if} as a RAMSES name (usable in DSL expressions such as \texttt{{[}if{]}}) but it is not a palette input. See \hyperref[doc:user-models]{User-Defined Models} for the complete list of reserved names.
 
 \end{docsnote}
 
 \subsection{2. Add Blocks to the Canvas}\label{cg-studio:add-blocks-to-the-canvas}
 
-The left palette lists all available blocks from the \hyperref[ch-libray_blocks]{CODEGEN Blocks} reference, organised by category (Transfer Functions, Limiters, Controllers, etc.).
+The left palette lists all available blocks from the \hyperref[doc:cg-blocks]{CODEGEN Blocks} reference, organised by category (Transfer Functions, Limiters, Controllers, etc.).
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -166,7 +166,7 @@ If your connections form a cycle, the status bar shows \textbf{``Cycle detected'
 in place of the block and wire count. Feedback loops in control systems are valid
 in RAMSES, but the loop must be broken by declaring the fed-back signal as a
 \texttt{\%state} with an explicit initial value. See
-\hyperref[ch-user_models]{User-Defined Models, States} for details.
+\hyperref[doc:user-models]{User-Defined Models, States} for details.
 
 The warning is advisory: it does not stop you exporting or running the model. It
 also does not yet account for a loop that a \texttt{\%state} already breaks, so a valid
@@ -355,7 +355,7 @@ Clicking \textbf{``New''} resets the editor to a blank state. A confirmation dia
 
 \section{Importing a DSL File}\label{cg-studio:importing-a-dsl-file}
 
-Click \textbf{``Load DSL''} and select a \texttt{.txt} file written in the \hyperref[ch-user_models]{CODEGEN DSL format}.
+Click \textbf{``Load DSL''} and select a \texttt{.txt} file written in the \hyperref[doc:user-models]{CODEGEN DSL format}.
 
 The backend parser extracts all sections and blocks from the file, and the editor reconstructs the canvas:
 
@@ -444,7 +444,7 @@ The emitted DSL may not compile. Wire the connectors up before exporting.
 Note that \textbf{Run Codegen} applies only the first of the two. A model that exports
 with a floating-state warning will be sent to the codegen binary without one.
 
-The exported file follows the \hyperref[ch-user_models]{strict DSL section order}: model type, model name, \texttt{\%data}, \texttt{\%parameters}, \texttt{\%states}, \texttt{\%observables}, \texttt{\%models}. Blocks are emitted in topologically-sorted order (dependencies before dependents).
+The exported file follows the \hyperref[doc:user-models]{strict DSL section order}: model type, model name, \texttt{\%data}, \texttt{\%parameters}, \texttt{\%states}, \texttt{\%observables}, \texttt{\%models}. Blocks are emitted in topologically-sorted order (dependencies before dependents).
 
 \begin{docsnote}{Round-trip fidelity}
 
@@ -689,9 +689,9 @@ Switch to the \textbf{\%observables} tab and add \texttt{vf}.
 \begin{itemize}
 \tightlist
 \item
-  \hyperref[ch-user_models]{User-Defined Models}, DSL file format and model framework
+  \hyperref[doc:user-models]{User-Defined Models}, DSL file format and model framework
 \item
-  \hyperref[ch-libray_blocks]{CODEGEN Blocks}, complete block reference
+  \hyperref[doc:cg-blocks]{CODEGEN Blocks}, complete block reference
 \item
   \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, annotated model files for all four types
 \end{itemize}

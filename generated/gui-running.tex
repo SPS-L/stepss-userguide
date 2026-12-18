@@ -39,7 +39,7 @@ What it holds
 \endlastfoot
 System data 1 & \texttt{lf.dat} & The network and the power-flow data \\
 System data 2 & \texttt{dyn.dat} & The dynamic models: machines, exciters, governors, loads \\
-System data 3 & \texttt{solveroptions.dat} & \hyperref[ch-settings]{Solver settings} \\
+System data 3 & \texttt{solveroptions.dat} & \hyperref[doc:solver-settings]{Solver settings} \\
 Disturbance & \texttt{disturb.dst} & What happens, and when \\
 \end{longtable}\end{small}
 
@@ -52,7 +52,7 @@ The disturbance is three lines, and worth reading before running anything:
 \end{Verbatim}
 
 At \texttt{t\ =\ 1\ s} the active power set point of load \texttt{L9} is stepped by \texttt{+0.5} pu, and
-the run ends at 60 s. \hyperref[ch-disturb]{Disturbances} is the reference
+the run ends at 60 s. \hyperref[doc:disturbances]{Disturbances} is the reference
 for these records.
 
 \section{2. Choose what to record}\label{gui-running:choose-what-to-record}
@@ -185,9 +185,9 @@ is why the case ships both files.
 \begin{itemize}
 \tightlist
 \item
-  \hyperref[ch-disturb]{Disturbances}, to change what happens and when
+  \hyperref[doc:disturbances]{Disturbances}, to change what happens and when
 \item
-  \hyperref[ch-settings]{Solver Settings}, to change how it is solved
+  \hyperref[doc:solver-settings]{Solver Settings}, to change how it is solved
 \item
   \hyperref[doc:eigenanalysis]{Eigenanalysis}, to get this mode's frequency and
   damping as numbers instead of reading them off a curve

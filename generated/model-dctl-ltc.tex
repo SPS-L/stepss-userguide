@@ -8,7 +8,7 @@ The \texttt{DCTL} record these models are entered with, and the rules on model n
 
 \begin{docsnote}{TRFO and DCTL LTC}
 
-The \hyperref[ch-network]{TRFO record} combines the transformer model with load tap changer data (tap range, positions, controlled bus, voltage setpoint), but this data is used \textbf{only by the power flow} for ratio adjustment. To control a transformer's ratio during dynamic simulation with RAMSES, a DCTL LTC controller (below) must be associated with the transformer, whether it was defined with TRANSFO or TRFO.
+The \hyperref[doc:network]{TRFO record} combines the transformer model with load tap changer data (tap range, positions, controlled bus, voltage setpoint), but this data is used \textbf{only by the power flow} for ratio adjustment. To control a transformer's ratio during dynamic simulation with RAMSES, a DCTL LTC controller (below) must be associated with the transformer, whether it was defined with TRANSFO or TRFO.
 
 \end{docsnote}
 
@@ -34,7 +34,9 @@ The first tap change uses a longer delay (\texttt{delay\_first}); subsequent cha
 
 Let \(V\) be the monitored bus voltage and \(V_{set}\) the setpoint:
 
-\[\text{Error} = V_{set} - V\]
+\[
+\text{Error} = V_{set} - V
+\]
 
 \textbf{Deadband check}: No action if \(|V - V_{set}| \le \delta V\) (half-deadband).
 
@@ -42,8 +44,10 @@ Let \(V\) be the monitored bus voltage and \(V_{set}\) the setpoint:
 
 \textbf{Timer logic}:
 
-\[\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}:
-\quad \text{tap} \leftarrow \text{tap} \pm \Delta r, \quad t_{last} \leftarrow t\]
+\[
+\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}:
+\quad \text{tap} \leftarrow \text{tap} \pm \Delta r, \quad t_{last} \leftarrow t
+\]
 
 where \(\tau_{delay} = \tau_{first}\) for the first operation, \(\tau_{next}\) thereafter, and the tap is clamped to \([r_{\min}, r_{\max}]\).
 
@@ -122,7 +126,9 @@ Identical logic to \texttt{LTC} but the \textbf{voltage setpoint is an explicit 
 
 Same deadband, direction, and timer logic as \texttt{LTC}. The voltage setpoint \(V_{set}\) is read directly from the data field \texttt{Vset} instead of being captured at \(t = 0\).
 
-\[\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}: \quad \text{tap change}\]
+\[
+\text{if } |V - V_{set}| > \delta V \text{ and } (t - t_{last}) \ge \tau_{delay}: \quad \text{tap change}
+\]
 
 \subsection{Parameters}\label{model-dctl-ltc:parameters-1}
 
@@ -186,11 +192,15 @@ This implements behaviour analogous to inverse-time overcurrent relays, applied 
 
 The controller integrates the signed voltage deviation over time:
 
-\[\Sigma = \int_{t_0}^{t} (V_{set} - V) \, dt'\]
+\[
+\Sigma = \int_{t_0}^{t} (V_{set} - V) \, dt'
+\]
 
 A tap change fires when the integrated error exceeds a threshold derived from the maximum delay and acceleration parameter:
 
-\[\text{if } |\Sigma| \ge \frac{\tau_{max} \cdot \delta V}{\text{accel}}: \quad \text{tap change}, \quad \Sigma \leftarrow 0\]
+\[
+\text{if } |\Sigma| \ge \frac{\tau_{max} \cdot \delta V}{\text{accel}}: \quad \text{tap change}, \quad \Sigma \leftarrow 0
+\]
 
 where \(\tau_{max}\) is the maximum delay and \texttt{accel} is the acceleration factor (smaller value = faster response).
 
@@ -258,7 +268,9 @@ The \textbf{Ratio2-factor} enables a secondary correction factor for the transfo
 
 Compensated voltage seen by the controller:
 
-\[V_{comp} = V_{meas} - R_{comp} \, I_{re} - X_{comp} \, I_{im}\]
+\[
+V_{comp} = V_{meas} - R_{comp} \, I_{re} - X_{comp} \, I_{im}
+\]
 
 where \(I_{re}, I_{im}\) are the real and imaginary components of the transformer current. The deadband check and timer logic then operate on \(V_{comp}\).
 

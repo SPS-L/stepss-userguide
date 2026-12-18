@@ -16,8 +16,12 @@ A \textbf{simulation monitoring} controller that checks whether any synchronous 
 
 At each evaluation, the controller scans all synchronous machines and checks:
 
-\[\text{if } \omega > \omega_{max} \text{ or } \omega < \omega_{min}: \quad \text{record violation time}\]
-\[\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}\]
+\[
+\text{if } \omega > \omega_{max} \text{ or } \omega < \omega_{min}: \quad \text{record violation time}
+\]
+\[
+\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}
+\]
 
 \subsection{Parameters}\label{model-dctl-mon:parameters}
 
@@ -63,8 +67,12 @@ Analogous to \texttt{SIM\_MINMAXSPEED} but for \textbf{bus voltages}. The contro
 
 \subsection{Logic Description}\label{model-dctl-mon:logic-description-1}
 
-\[\text{if } V > V_{max} \text{ or } V < V_{min}: \quad \text{record violation time}\]
-\[\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}\]
+\[
+\text{if } V > V_{max} \text{ or } V < V_{min}: \quad \text{record violation time}
+\]
+\[
+\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}
+\]
 
 \subsection{Parameters}\label{model-dctl-mon:parameters-1}
 
@@ -110,7 +118,9 @@ Computes a \textbf{running Exponential Moving Average (EMA)} of voltage variabil
 
 The EMA uses two decay constants (\(\lambda_1\), \(\lambda_2\)) derived from the averaging time window, enabling a computationally efficient recursive estimation:
 
-\[\text{EMA}(t) = \lambda_1 \cdot \text{EMA}(t-1) + (1 - \lambda_1) \cdot V(t) + (\lambda_1 - \lambda_2)(V(t) - V(t-1))\]
+\[
+\text{EMA}(t) = \lambda_1 \cdot \text{EMA}(t-1) + (1 - \lambda_1) \cdot V(t) + (\lambda_1 - \lambda_2)(V(t) - V(t-1))
+\]
 
 The controller accumulates per-bus variances and a system-wide sum.
 

@@ -9,8 +9,8 @@ choose what to record, solve the initial operating point, run the simulation,
 then analyse the result. The sixth builds your own models.
 
 This page says what each tab is for. It does not describe the file formats
-themselves; \hyperref[ch-files]{File Formats} and
-\hyperref[ch-sync]{Dynamic Data Records} own those.
+themselves; \hyperref[doc:files]{File Formats} and
+\hyperref[doc:dyn-records]{Dynamic Data Records} own those.
 
 \section{System Data}\label{gui-interface:system-data}
 
@@ -34,7 +34,7 @@ The last row takes an \textbf{annotated SVG one-line diagram}, a drawing of the
 network with placeholder codes typed into it. Every \textbf{Run power flow} fills
 those codes in with the solved values and opens the result in a window of its
 own;
-\hyperref[ch-pf]{Annotated One-line Diagram}
+\hyperref[doc:power-flow]{Annotated One-line Diagram}
 owns the codes and the authoring.
 
 \section{Observables}\label{gui-interface:observables}
@@ -81,7 +81,7 @@ to \texttt{init.trace}; hover any of the four for what it records.
 
 The \textbf{observables file} below them is required whenever a trajectory is saved,
 because it is what says which quantities the trajectory should contain.
-\hyperref[ch-files]{Observables File} gives its syntax
+\hyperref[doc:files]{Observables File} gives its syntax
 and the eight equipment types it accepts. \textbf{Show observable dialog} builds one
 interactively instead of writing it by hand.
 
@@ -104,7 +104,7 @@ filled in again.
 Where the power flow is solved, giving the operating point the dynamic simulation
 starts from.
 
-\textbf{Run power flow} calls \hyperref[ch-pf]{Helios} and reports into the
+\textbf{Run power flow} calls \hyperref[doc:power-flow]{Helios} and reports into the
 pane above: bus voltages and angles, the generator table with its limits, the
 system power balance, and the files it exported.
 
@@ -177,7 +177,7 @@ run's log and the answer you asked for stay in one place.
 \textbf{Adjustable transformers} lists each adjustable transformer's ratio and marks any that Helios moved.
 
 A case that also loaded a one-line diagram template gets a window of its own on every
-run, with the solved values substituted into the drawing; the template format is described under \hyperref[ch-pf]{Annotated one-line diagram}. Each run opens a new window, offset from the last one, so two runs can be compared side by side. The window offers Fit, Zoom in and Zoom out as buttons; the wheel zooms anchored at the pointer; dragging pans; double-click returns to Fit; and Save as PNG and Save as SVG save the whole diagram. A run that does not converge still opens a window, with a banner carrying the status shown in the status bar.
+run, with the solved values substituted into the drawing; the template format is described under \hyperref[doc:power-flow]{Annotated one-line diagram}. Each run opens a new window, offset from the last one, so two runs can be compared side by side. The window offers Fit, Zoom in and Zoom out as buttons; the wheel zooms anchored at the pointer; dragging pans; double-click returns to Fit; and Save as PNG and Save as SVG save the whole diagram. A run that does not converge still opens a window, with a banner carrying the status shown in the status bar.
 
 \begin{figure}[htbp]
 \centering
@@ -188,7 +188,7 @@ run, with the solved values substituted into the drawing; the template format is
 \section{Dynamic Simulation}\label{gui-interface:dynamic-simulation}
 
 Where the case is run. \textbf{Run dynamic simulation} starts
-\hyperref[ch-overview]{RAMSES} and \textbf{Stop simulation} ends it
+\hyperref[doc:overview]{RAMSES} and \textbf{Stop simulation} ends it
 early.
 
 The first press of \textbf{Stop simulation} asks RAMSES to finish the time step it is
@@ -276,7 +276,7 @@ What it does
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Load files for Codegen} & Takes one or more model descriptions in the \hyperref[ch-user_models]{CODEGEN language} \\
+\textbf{Load files for Codegen} & Takes one or more model descriptions in the \hyperref[doc:user-models]{CODEGEN language} \\
 \textbf{Run Codegen} & Translates them into Fortran, reporting each block with its equation and state counts \\
 \textbf{Display loaded files} & Lists the Fortran files generated so far, not the descriptions that were read \\
 \textbf{Save converted files} & Writes the generated \texttt{.f90} out \\
@@ -295,10 +295,10 @@ exists, simulations run on it rather than on the bundled engine.
 
 Compiling needs a Fortran toolchain on the machine; translating a model does
 not. The apt and Homebrew routes install the toolchain with STEPSS, and the
-Windows tab of \hyperref[ch-install]{Installation}
+Windows tab of \hyperref[doc:install]{Installation}
 says what to add there.
 
-\hyperref[ch-user_models]{User-Defined Models} is the reference for the model
+\hyperref[doc:user-models]{User-Defined Models} is the reference for the model
 language, and \hyperref[doc:cg-studio]{CODEGEN Studio} assembles models visually
 instead of by hand.
 

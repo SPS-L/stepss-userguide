@@ -162,17 +162,13 @@ Click and drag from an \textbf{output port} (right side) of one block to an \tex
 
 \begin{docsnote}{Cycle detection}
 
-If your connections form a cycle, the status bar shows \textbf{``Cycle detected''} in red
-in place of the block and wire count. Feedback loops in control systems are valid
-in RAMSES, but the loop must be broken by declaring the fed-back signal as a
-\texttt{\%state} with an explicit initial value. See
+If your connections form a loop in which no signal is declared in \texttt{\%states}, the
+status bar shows \textbf{``Cycle detected''} in red in place of the block and wire count.
+Feedback loops in control systems are valid in RAMSES, but the loop must be broken
+by declaring the fed-back signal as a \texttt{\%state} with an explicit initial value. See
 \hyperref[doc:user-models]{User-Defined Models, States} for details.
 
-The warning is advisory: it does not stop you exporting or running the model. It
-also does not yet account for a loop that a \texttt{\%state} already breaks, so a valid
-model with feedback can show it. Two of the editor's own example models do,
-\texttt{exc\_AC1A} among them. Read it as a prompt to check your states rather than as a
-verdict.
+The warning is advisory: it does not stop you exporting or running the model.
 
 \end{docsnote}
 
@@ -292,18 +288,26 @@ Click \textbf{``+ Add row''} to append a row. Click the \textbf{x} button on a r
 
 The bottom-right panel shows a \textbf{live syntax-highlighted preview} of the generated DSL code. It updates automatically (with a 600 ms debounce) after every change. The preview uses colour coding:
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3914}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6086}}
+@{}}
 \toprule\noalign{}
-Colour & Meaning \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Colour
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Orange, bold & Section headers (\texttt{\%data}, \texttt{\%parameters}, etc.) \\
+Amber, bold & Section headers (\texttt{\%data}, \texttt{\%parameters}, etc.) \\
 Gray, italic & Comments (\texttt{!\ ...}) \\
-Blue & Numeric literals \\
-Purple & Data/parameter references (\texttt{\{KA\}}) \\
-Cyan & State/input references (\texttt{{[}omega{]}}) \\
+Orange & Numeric literals \\
+White (black in the light theme) & Data/parameter references (\texttt{\{KA\}}) \\
+Violet & State/input references (\texttt{{[}omega{]}}) \\
+Indigo & Everything else: names, block headers, operators \\
 \end{longtable}\end{small}
 
 Click the \textbf{copy button} in the preview header to copy the DSL text to your clipboard.
@@ -452,12 +456,6 @@ You can import an exported DSL file back into the editor. Unknown block types (n
 in the catalogue) are preserved through \texttt{rawArgLines} and re-emitted verbatim, so
 the structure survives a round trip even for custom or future blocks.
 
-One exception, in \textbf{comments}: the parser keeps the leading \texttt{!} as part of the
-comment text and the emitter adds another, so \texttt{!\ gain} comes back as \texttt{!\ !\ gain},
-and a further marker accrues on each pass. It is cosmetic, and \texttt{codegen} ignores
-comments, but strip the extra markers before keeping a re-exported file as the
-master copy.
-
 \end{docsnote}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -547,9 +545,9 @@ Click the \textbf{gear icon} in the topbar to configure:
 \end{figure}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2826}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2488}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4686}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2475}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2244}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5282}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -564,6 +562,7 @@ Description
 \bottomrule\noalign{}
 \endlastfoot
 \textbf{Bundled CODEGEN} & (read-only) & Which CODEGEN release this install runs \\
+\textbf{Theme} & System & System follows the light or dark setting of your computer; Light or Dark pins the editor to one \\
 \textbf{Server host} & \texttt{127.0.0.1} & Bind address (change to \texttt{0.0.0.0} for network access) \\
 \textbf{Server port} & \texttt{8765} & HTTP port \\
 \end{longtable}\end{small}

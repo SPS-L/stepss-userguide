@@ -158,16 +158,12 @@ Default: \texttt{1e-05}.
 \subsection{Solution Scheme}\label{solver-settings:solution-scheme}
 
 \begin{Verbatim}
-$SCHEME DE/IN ;
+$SCHEME DE ;
 \end{Verbatim}
 
-\begin{itemize}
-\tightlist
-\item
-  \texttt{DE}: Decomposed scheme
-\item
-  \texttt{IN}: Integrated scheme
-\end{itemize}
+RAMSES solves the network and the injectors with the decomposed scheme, which is
+the only one, so this record can be left out. Any other value is refused when the
+settings are read, and the simulation does not start.
 
 \subsection{Small-Signal Analysis Size Limit}\label{solver-settings:small-signal-analysis-size-limit}
 
@@ -306,9 +302,6 @@ FNOM 50. ;
 
 # Reference frame (COI for long-term)
 $OMEGA_REF COI ;
-
-# Solution scheme
-$SCHEME IN ;
 
 # Solver tolerances
 $NEWTON_TOLER 1e-03 5e-04 5e-04 ;

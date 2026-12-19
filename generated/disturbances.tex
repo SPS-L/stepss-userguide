@@ -222,35 +222,14 @@ This means the parameter P0 (resp. Q0) of the injector L\_11 is ramped by +50\% 
 time(s) JAC 'name_of_filename'
 \end{Verbatim}
 
-Under \texttt{\$SCHEME\ DE} the export works in both reference frames, and the matrix
+The export works in both reference frames, and the matrix
 written is exactly the linearised model that \hyperref[disturbances:run-small-signal-analysis]{\texttt{EIG}}
 reduces. Its last rows and columns are the centre-of-inertia speed equations,
 one per island, labelled \texttt{COI} in \texttt{\textless{}name\textgreater{}\_eqs.dat} and \texttt{\textless{}name\textgreater{}\_var.dat}
 (variable \texttt{omegaCOI1}, \texttt{omegaCOI2}, \ldots); see \hyperref[doc:eigenanalysis]{Reference frame}.
 
-Under \texttt{\$SCHEME\ IN} the export has no centre-of-inertia equations, and under
-\texttt{\$OMEGA\_REF\ COI} RAMSES logs a warning and writes nothing. Use \texttt{\$SCHEME\ DE} for
-anything that feeds an eigenanalysis.
-
-The number of files written depends on the integration scheme:
-
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4298}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5702}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Scheme
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Files written
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{\$SCHEME\ IN} (integrated) & \texttt{\textless{}name\textgreater{}\_val.dat}, \texttt{\textless{}name\textgreater{}\_eqs.dat}, \texttt{\textless{}name\textgreater{}\_var.dat} \\
-\texttt{\$SCHEME\ DE} (decomposed) & the same three, plus \texttt{\textless{}name\textgreater{}\_struc.dat} \\
-\end{longtable}\end{small}
+It writes four files: \texttt{\textless{}name\textgreater{}\_val.dat}, \texttt{\textless{}name\textgreater{}\_eqs.dat}, \texttt{\textless{}name\textgreater{}\_var.dat} and
+\texttt{\textless{}name\textgreater{}\_struc.dat}.
 
 These files are the raw matrices. To have RAMSES analyse them instead, use \texttt{EIG}
 below. A run that does both keeps the matrices and the analysis together if you
@@ -266,7 +245,7 @@ Reduces the linearised model to a state matrix, solves the eigenproblem, and
 writes \texttt{\textless{}name\textgreater{}\_modes.dat}, \texttt{\textless{}name\textgreater{}\_pf.dat} and \texttt{\textless{}name\textgreater{}\_ms.dat}, all three
 carrying every mode.
 
-The record takes a basename and nothing else, and needs \texttt{\$SCHEME\ DE} in the solver settings. \hyperref[doc:eigenanalysis]{Eigenanalysis} describes the output files, the reference frames and the conditions under which the analysis refuses to run.
+The record takes a basename and nothing else. \hyperref[doc:eigenanalysis]{Eigenanalysis} describes the output files, the reference frames and the conditions under which the analysis refuses to run.
 
 \section{Export Load Flow Snapshot}\label{disturbances:export-load-flow-snapshot}
 

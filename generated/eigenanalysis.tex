@@ -84,14 +84,6 @@ Results are computed at the instant the event fires, so where you pause
 determines what you get. Small-signal results are only meaningful at an
 operating point: pausing mid-swing linearises about a non-equilibrium.
 
-\subsection{Integration scheme}\label{eigenanalysis:integration-scheme}
-
-The analysis runs only under the decomposed scheme, \texttt{\$SCHEME\ DE}.
-\texttt{ssa.run()} and the GUI's \textbf{Run small-signal stability analysis} set it for
-the run themselves, whatever the case's solver settings say, so neither needs
-an edit to the case. Only a case you run yourself with an \texttt{EIG} record in its
-disturbance file must set \texttt{\$SCHEME\ DE} in its own solver settings.
-
 \subsection{Reference frame}\label{eigenanalysis:reference-frame}
 
 The analysis runs under \texttt{\$OMEGA\_REF\ SYN} and \texttt{\$OMEGA\_REF\ COI} alike, and the two
@@ -268,9 +260,9 @@ A case of your own & The reason at the end of the log \\
 The message names the cause. The ones you can meet, and what to do about each:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2750}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3428}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3822}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2653}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3450}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3897}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -288,7 +280,6 @@ the system has \emph{N} states, above the \texttt{\$EIG\_MAX\_STATES} limit & Th
 the system has no differential states to analyse & The case has no dynamic models with states & Check that the dynamic data file is loaded \\
 the algebraic block gy could not be factorized & The network and algebraic equations cannot be solved for the algebraic variables at this operating point, so no state matrix exists & Check that the case starts from a converged power flow in steady state, and that the operating point is not at a voltage stability limit \\
 \texttt{EIG}: takes a basename only & The \texttt{EIG} record carries more than a basename & Write it as \texttt{EIG\ \textquotesingle{}name\textquotesingle{}}. The participation floor is set with \hyperref[doc:solver-settings]{\texttt{\$PF\_THRES}} \\
-\texttt{EIG}: small-signal analysis needs \texttt{\$SCHEME\ DE} & A case of your own runs under \texttt{\$SCHEME\ IN} & Add \texttt{\$SCHEME\ DE\ ;} to its solver settings \\
 \end{longtable}\end{small}
 
 Any other message comes from the eigensolver itself failing on the state

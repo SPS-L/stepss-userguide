@@ -80,7 +80,9 @@ Unit
 10 & \texttt{LF} & Load factor (for SNOM inference) & \\
 \end{longtable}\end{small}
 
-The run stops, with a message that names the motor and gives \texttt{SNOM} and the rating derived from \texttt{LF}, at the first time step where the rating is not positive. A \texttt{CHGPRM} that sets \texttt{SNOM} to 0 on a motor given with \texttt{SNOM} \textgreater{} 0, or makes \texttt{SNOM} negative, does this, and so does a ramp that passes through 0.
+The resistances, inductances and \texttt{H} are on the machine base. Three additional parameters are computed at initialization: \texttt{BSH}, the shunt susceptance that compensates the motor's reactive power, and \texttt{TM0}, the initial load torque, both on the machine base; and \texttt{SNOMLF}, the rating derived from \texttt{LF} in pu of the system base, which is 0 when \texttt{SNOM} is given. Every parameter keeps the value written in the data file, so a \texttt{CHGPRM\ INJ\ \textless{}name\textgreater{}\ SNOM} changes the rating in MVA and scales the whole motor, and a \texttt{CHGPRM} on a resistance, an inductance or \texttt{H} is read on the machine base. For a motor given with \texttt{SNOM} = 0, change \texttt{SNOMLF} instead.
+
+The run stops, with a message that names the motor and gives \texttt{SNOM} and \texttt{SNOMLF}, at the first time step where the rating is not positive: for example after a \texttt{CHGPRM} that sets \texttt{SNOM} to 0 on a motor given with \texttt{SNOM} \textgreater{} 0, sets \texttt{SNOMLF} to 0 on a motor given with \texttt{SNOM} = 0, or ramps either through 0.
 
 \subsection{State Variables}\label{model-inj-indmach:state-variables}
 

@@ -87,7 +87,7 @@ pandoc. Run it after any change to a page it lists, and `--check` in review to
 catch a stale one. The outputs are committed so the guide builds without the
 site checked out.
 
-Four things about it are load-bearing:
+Six things about it are load-bearing:
 
 - **`MANIFEST` is the guide's table of contents.** Every chapter is a page
   listed there; a new chapter is a new page on the site plus a line in
@@ -108,12 +108,21 @@ Four things about it are load-bearing:
   one, which is legal in both modes. The mapping runs on the finished LaTeX,
   after pandoc has decided what is math: doing it to the Markdown puts a dollar
   next to one pandoc has not resolved and it pairs the wrong two.
+- **pandoc is pinned.** `PANDOC_VERSION` in the script names the release the
+  committed chapters came from, and the script refuses any other: another
+  release lays display math out differently and rewrites every chapter. An
+  upgrade is a bump of that constant plus the regenerated chapters, in one
+  commit.
+- **An SVG figure is converted only when its source changes.**
+  `figures/.sources.sha256` holds the SHA-256 of the SVG behind each PDF, and
+  `--check` fails on a mismatch or a missing PDF. `rsvg-convert` picks up the
+  machine's fonts, so a conversion on every run would rewrite every PDF.
 
 ## Key Directories
 
 - `models/`, standalone companion notes for individual device models (wind turbines, thermal torque controllers, discrete controllers). Compiled separately, not part of this document.
 - `generated/`, every chapter, mirrored from stepss-docs. Generated; do not edit.
-- `figures/`, every image. The ones the generator collects from stepss-docs are overwritten on each run; the rest, `cover.jpg` and the two logos, are not.
+- `figures/`, every image. The ones the generator collects from stepss-docs are its output: raster images are copied on each run, SVGs are converted to PDF when their hash in `figures/.sources.sha256` no longer matches. The rest, `cover.jpg` and the two logos, are not touched.
 - `tools/`, the generator.
 
 ## LaTeX Conventions

@@ -75,11 +75,13 @@ files: edit the page named in each one's header comment, then
 The outputs are committed, so the guide builds with no checkout of the site
 present. There are no hand-written chapters: a change to the guide's content
 is a change to the site, followed by a regeneration. The generator needs
-pandoc 3.8 or later and `rsvg-convert`.
+`rsvg-convert` and exactly the pandoc release named by `PANDOC_VERSION` in
+`tools/from_docs.py`, which explains why and how to move to a new one.
 
 Figures are collected the same way. `figures/` mirrors the images those pages
 reference, with SVG sources converted to PDF; the screenshots come from the
-capture harness in `stepss-docs/tools/`.
+capture harness in `stepss-docs/tools/`. An SVG is converted again only when
+it no longer matches its SHA-256 in `figures/.sources.sha256`.
 
 ## What is STEPSS?
 

@@ -749,16 +749,23 @@ def sha256(path: pathlib.Path) -> str:
 def figure_targets(used: set[str]) -> dict[str, pathlib.Path]:
     """Maps each file under figures/ to the stepss-docs image it comes from.
 
-    Figures are flattened to their file name, so two sources with the same
-    name write the same target and the last in sorted order is the one kept.
+    Figures are flattened to their file name, and the chapters include them by
+    that name, so two sources that flatten to one name would give both chapters
+    the same figure. That is refused: rename one of the sources in stepss-docs.
     """
-    targets = {}
+    targets: dict[str, pathlib.Path] = {}
     for src in sorted(used):
         source = PUBLIC / src.lstrip("/")
         if not source.exists():
             print(f"  ! missing figure {src}", file=sys.stderr)
             continue
-        targets[f"{source.stem}.pdf" if source.suffix == ".svg" else source.name] = source
+        name = f"{source.stem}.pdf" if source.suffix == ".svg" else source.name
+        if name in targets and targets[name] != source:
+            raise SystemExit(
+                f"figures/{name} would come from both {targets[name].relative_to(PUBLIC)} "
+                f"and {source.relative_to(PUBLIC)}; rename one of them in stepss-docs"
+            )
+        targets[name] = source
     return targets
 
 

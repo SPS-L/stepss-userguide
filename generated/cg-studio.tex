@@ -160,18 +160,6 @@ Click and drag from an \textbf{output port} (right side) of one block to an \tex
   The status bar below the canvas toolbar shows the current block and wire count
 \end{itemize}
 
-\begin{docsnote}{Cycle detection}
-
-If your connections form a loop in which no signal is declared in \texttt{\%states}, the
-status bar shows \textbf{``Cycle detected''} in red in place of the block and wire count.
-Feedback loops in control systems are valid in RAMSES, but the loop must be broken
-by declaring the fed-back signal as a \texttt{\%state} with an explicit initial value. See
-\hyperref[doc:user-models]{User-Defined Models, States} for details.
-
-The warning is advisory: it does not stop you exporting or running the model.
-
-\end{docsnote}
-
 \subsection{4. Edit Block Properties}\label{cg-studio:4-edit-block-properties}
 
 Click a block on the canvas to select it. The \textbf{Block Inspector} (right panel) shows:

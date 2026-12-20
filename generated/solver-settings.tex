@@ -220,9 +220,7 @@ $NET_FREQ_UPD T/F ;
 
 Default: \texttt{F}. With \texttt{F}, every admittance is computed once at the nominal frequency \(f_N\), which is the usual quasi-static phasor assumption. With \texttt{T}, each network element is rescaled at every time step with the per-unit center-of-inertia speed of its island,
 
-\[
-\nu = \frac{\omega_{COI}}{\omega_N},
-\]
+\[\nu = \frac{\omega_{COI}}{\omega_N},\]
 
 taken from the previous time step. The rescaling applies under both reference frames, \texttt{\$OMEGA\_REF\ SYN} and \texttt{\$OMEGA\_REF\ COI}. An inductive reactance \(X = \omega L\) and a capacitive susceptance \(B = \omega C\) grow with frequency, a capacitive reactance \(X = -1/(\omega C)\) and an inductive susceptance \(B = -1/(\omega L)\) shrink with it, and resistances are unchanged:
 

@@ -78,13 +78,11 @@ None.
 
 \textbf{Equations}
 
-\[
-\begin{cases}
+\[\begin{cases}
 T \, \dot{x}_j = G \, x_i - x_j & \text{if } z \in \{-2, 0, 2\} \\
 0 = x_j - x_{max} & \text{if } z = 1 \\
 0 = x_j - x_{min} & \text{if } z = -1
-\end{cases}
-\]
+\end{cases}\]
 
 \textbf{Discrete Transitions}
 
@@ -154,13 +152,11 @@ None.
 
 \textbf{Equations}
 
-\[
-\begin{cases}
+\[\begin{cases}
 T \, \dot{x}_j = G \, x_i - x_j & \text{if } z = 0 \\
 0 = x_j - x_{max} & \text{if } z = 1 \\
 0 = x_j - x_{min} & \text{if } z = -1
-\end{cases}
-\]
+\end{cases}\]
 
 \textbf{Discrete Transitions}
 
@@ -224,21 +220,17 @@ data name, parameter name or math expression for dx_max/dt
 
 \textbf{Equations}
 
-\[
-\begin{cases}
+\[\begin{cases}
 0 = x_1 - G \, x_i + x_j & \text{if } z_1 = 0 \\
 0 = x_1 - T \, \dot{x}_{max} & \text{if } z_1 = 1 \\
 0 = x_1 - T \, \dot{x}_{min} & \text{if } z_1 = -1
-\end{cases}
-\]
+\end{cases}\]
 
-\[
-\begin{cases}
+\[\begin{cases}
 T \, \dot{x}_j = x_1 & \text{if } z_2 = 0 \\
 0 = x_j - x_{max} & \text{if } z_2 = 1 \\
 0 = x_j - x_{min} & \text{if } z_2 = -1
-\end{cases}
-\]
+\end{cases}\]
 
 \(\dot{x}_{max}\) (resp. \(\dot{x}_{min}\)) is the maximum (resp. Minimum) rate of change of \(x_j\) with time.
 
@@ -357,13 +349,11 @@ None.
 
 \textbf{Equations}
 
-\[
-\begin{aligned}
+\[\begin{aligned}
 T_p \, \dot{x}_1 &= x_i - x_1 \\
 0 &= G \left( T_z \, x_i + (T_p - T_z) \, x_1 \right) - T_p \, x_j & \text{if } T_p \geq 0.005 \\
 0 &= G \, x_i - x_j & \text{if } T_p < 0.005
-\end{aligned}
-\]
+\end{aligned}\]
 
 \textbf{Initialization}
 
@@ -422,13 +412,11 @@ None.
 
 Whenever \(d_2 > 0\), however small, the block is of second order, in controllable canonical form:
 
-\[
-\begin{aligned}
+\[\begin{aligned}
 \dot{x}_1 &= x_2 \\
 d_2 \, \dot{x}_2 &= -x_1 - d_1 x_2 + d_2 x_i \\
 0 &= G \left[ (d_2 - n_2) x_1 + (n_1 d_2 - d_1 n_2) x_2 + n_2 d_2 x_i \right] / d_2^2 - x_j
-\end{aligned}
-\]
+\end{aligned}\]
 
 The output equation is divided by \(d_2^2\) rather than \(x_j\) multiplied by it, so that its scaling does not degrade as \(d_2\) goes to zero.
 
@@ -482,12 +470,10 @@ None.
 
 \textbf{Equations}
 
-\[
-\begin{aligned}
+\[\begin{aligned}
 T \, \dot{x}_1 &= x_j \\
 0 &= G \, x_i - x_1 - x_j
-\end{aligned}
-\]
+\end{aligned}\]
 
 \textbf{Initialization}
 
@@ -525,13 +511,11 @@ None.
 
 \textbf{Equations}
 
-\[
-\begin{aligned}
+\[\begin{aligned}
 T_W \, \dot{x}_1 &= x_i - x_1 \\
 0 &= K \, (x_i - x_1) - x_j & \text{if } T_W \neq 0 \\
 0 &= K \, x_i - x_j & \text{if } T_W = 0
-\end{aligned}
-\]
+\end{aligned}\]
 
 \textbf{Initialization}
 
@@ -586,14 +570,12 @@ The state \(x_1\) follows the limited output with time constant \(T_1\), and the
 
 so that \(x_j = y = K (1 + sT_1)/(1 + sT_2)\, x_i\) while no limit acts, and the output leaves a limit as soon as \(y\) re-enters the range. For \(T_1 > 0\), \(T_2 > 0\), \(T_1 \neq T_2\):
 
-\[
-T_1 \, \dot{x}_1 = x_j - x_1, \qquad
+\[T_1 \, \dot{x}_1 = x_j - x_1, \qquad
 \begin{cases}
 0 = y - x_j & \text{if } z = 0 \\
 0 = x_j - B & \text{if } z = 1 \\
 0 = x_j - A & \text{if } z = -1
-\end{cases}
-\]
+\end{cases}\]
 
 \begin{itemize}
 \tightlist

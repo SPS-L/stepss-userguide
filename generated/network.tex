@@ -127,9 +127,7 @@ All lines are memorized, even those out of service. An out-of-service line has z
 
 A LINE record whose two buses are both \hyperref[network:dc-buses]{DC buses} is a DC line or cable. It uses the same record, but only the resistance enters the model: in DC steady state the series reactance and the shunt capacitance carry no current, so the branch is the pure conductance
 
-\[
-G = \frac{1}{R}, \qquad R \text{ in per unit on } Z_B = \frac{2\,V_{NOM}^2}{S_B}.
-\]
+\[G = \frac{1}{R}, \qquad R \text{ in per unit on } Z_B = \frac{2\,V_{NOM}^2}{S_B}.\]
 
 \texttt{X} and \texttt{WC2} are ignored, and RAMSES writes one line per DC line that sets either, \texttt{X\ and\ WC2\ ignored\ in\ the\ DC\ network}, to the log. A resistance below the minimum series impedance is raised to it and logged as \texttt{resistance\ changed\ to}.
 
@@ -208,17 +206,11 @@ Let \(V_{B1}\) and \(V_{B2}\) be the nominal voltages of the ``from'' and ``to''
 
 Parameters are specified in \textbf{percent} on the \((S_{nom}, V_{B1})\) base:
 
-\[
-R = 100 \cdot R_{baseV_{N1}} \left(\frac{V_{N1}}{V_{B1}}\right)^2 \quad\quad X = 100 \cdot X_{baseV_{N1}} \left(\frac{V_{N1}}{V_{B1}}\right)^2
-\]
+\[R = 100 \cdot R_{baseV_{N1}} \left(\frac{V_{N1}}{V_{B1}}\right)^2 \quad\quad X = 100 \cdot X_{baseV_{N1}} \left(\frac{V_{N1}}{V_{B1}}\right)^2\]
 
-\[
-B_1 = 100 \cdot B_{1\,baseV_{N1}} \left(\frac{V_{B1}}{V_{N1}}\right)^2 \quad\quad B_2 = 100 \cdot B_{2\,baseV_{N1}} \left(\frac{V_{B1}}{V_{N1}}\right)^2
-\]
+\[B_1 = 100 \cdot B_{1\,baseV_{N1}} \left(\frac{V_{B1}}{V_{N1}}\right)^2 \quad\quad B_2 = 100 \cdot B_{2\,baseV_{N1}} \left(\frac{V_{B1}}{V_{N1}}\right)^2\]
 
-\[
-n = 100 \cdot \frac{V_{o2} \cdot V_{B1}}{V_{o1} \cdot V_{B2}}
-\]
+\[n = 100 \cdot \frac{V_{o2} \cdot V_{B1}}{V_{o1} \cdot V_{B2}}\]
 
 \subsection{Data Format: Full Model (TRANSFO)}\label{network:data-format-full-model-transfo}
 
@@ -322,12 +314,10 @@ Unit
 
 A non-reciprocal two-port has a non-symmetric nodal admittance matrix:
 
-\[
-\mathbf{Y} = \begin{bmatrix}
+\[\mathbf{Y} = \begin{bmatrix}
 (G_{si} + jB_{si}) + (G_{ij} + jB_{ij}) & -(G_{ij} + jB_{ij}) \\
 -(G_{ji} + jB_{ji}) & (G_{ji} + jB_{ji}) + (G_{sj} + jB_{sj})
-\end{bmatrix}
-\]
+\end{bmatrix}\]
 
 with \(G_{ij} \ne G_{ji}\) and \(B_{ij} \ne B_{ji}\).
 
@@ -395,9 +385,7 @@ All non-reciprocal two-ports are memorized, even those out of service. An out-of
 
 The shunt element is a purely reactive, constant shunt admittance. The reactive power \(Q\) it produces varies with the square of the voltage:
 
-\[
-Q = B \cdot V^2
-\]
+\[Q = B \cdot V^2\]
 
 where \(B\) is the susceptance. The element is a capacitor (\(B > 0\)) or a reactor (\(B < 0\)).
 

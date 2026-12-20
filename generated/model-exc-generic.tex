@@ -24,9 +24,7 @@ The \texttt{GENERIC1} model is a \textbf{generic AVR with a stabilizer and an ov
 
 The regulator error \(e\) (see the limiter below) drives a lead-lag of gain \(G\) and an exciter lag, whose output is held within \([L_3,\, L_4]\) without windup:
 
-\[
-v_f(s) = \frac{G\,(1 + s T_A)}{1 + s T_B} \cdot \frac{1}{1 + s T_E}\, e(s)
-\]
+\[v_f(s) = \frac{G\,(1 + s T_A)}{1 + s T_B} \cdot \frac{1}{1 + s T_E}\, e(s)\]
 
 The voltage reference \(V_0\) is computed at initialisation, \(V_0 = V + v_f/G\).
 
@@ -34,9 +32,7 @@ The voltage reference \(V_0\) is computed at initialisation, \(V_0 = V + v_f/G\)
 
 The input is \(u = \mathrm{SPEEDIN}\cdot\omega + (1 - \mathrm{SPEEDIN})\cdot P\): \texttt{SPEEDIN} = 1 takes the rotor speed, 0 the active power, and a value in between a weighted sum of the two.
 
-\[
-\Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s)
-\]
+\[\Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s)\]
 
 The output is clamped to \([DV_{MIN},\, DV_{MAX}]\). The washout gain \(K_{PSS}\) is in pu\ensuremath{\cdot}s: a gain \(K\) given for the form \(K\,sT_W/(1+sT_W)\), as in the IEEE PSS1A stabilizer, is entered as \(K_{PSS} = K\,T_W\).
 
@@ -44,19 +40,15 @@ The output is clamped to \([DV_{MIN},\, DV_{MAX}]\). The washout gain \(K_{PSS}\
 
 A timer \(x_t\) starts at \(L_1\) (negative) and is held within \([L_1,\, L_2]\) without windup. Its rate depends on the field current \(i_f\):
 
-\[
-\dot{x}_t = \begin{cases}
+\[\dot{x}_t = \begin{cases}
 -1 & i_f - IFLIM < d \\
 0 & d \le i_f - IFLIM < 0 \\
 f + S\,(i_f - IFLIM) & i_f \ge IFLIM
-\end{cases}
-\]
+\end{cases}\]
 
 with \(d < 0\), so that the timer runs down below \(IFLIM + d\), holds in the band between \(IFLIM + d\) and \(IFLIM\), and charges above \(IFLIM\). While \(x_t \le 0\) the regulator error is \(e = V_0 - V + \Delta V_{PSS}\). Once \(x_t > 0\) the limiter takes over through a low value gate:
 
-\[
-e = \min\bigl(V_0 - V + \Delta V_{PSS},\; K_2\,(i_f - IFLIM)\bigr)
-\]
+\[e = \min\bigl(V_0 - V + \Delta V_{PSS},\; K_2\,(i_f - IFLIM)\bigr)\]
 
 \(K_2\) is negative, so the limiter lowers the excitation while the field current is above \(IFLIM\).
 
@@ -225,18 +217,14 @@ Parameters 1 to 23 are those of \texttt{GENERIC1}, in the same positions and wit
 meanings, and the AVR, PSS and OEL behave identically. Only the summing junction changes,
 gaining a third contribution:
 
-\[
-e = V_{ref} - V + \Delta V_{PSS} + \Delta V_{Q}
-\]
+\[e = V_{ref} - V + \Delta V_{PSS} + \Delta V_{Q}\]
 
 \textbf{Reactive-power regulator:}
 
 The error is the deviation from the setpoint captured at initialisation:
 
-\[
-\dot{x}_{Q} = K_{QI} \left(Q^{*} - Q\right), \qquad
-\Delta V_{Q} = K_{QP} \left(Q^{*} - Q\right) + x_{Q}
-\]
+\[\dot{x}_{Q} = K_{QI} \left(Q^{*} - Q\right), \qquad
+\Delta V_{Q} = K_{QP} \left(Q^{*} - Q\right) + x_{Q}\]
 
 clamped to \([L_5,\, L_6]\); the integrator \(x_Q\) itself is not limited. Setting \(K_{QP} = K_{QI} = 0\) leaves the loop dormant and the
 model reduces to \texttt{GENERIC1}.
@@ -418,9 +406,7 @@ The \texttt{GENERIC2} model is a more detailed \textbf{generic AVR}: a compensat
 
 With \(i_p = P/V\) and \(i_q = Q/V\), the compensated voltage is
 
-\[
-V_c = \sqrt{(V - X_c\, i_q)^2 + (X_c\, i_p)^2}
-\]
+\[V_c = \sqrt{(V - X_c\, i_q)^2 + (X_c\, i_p)^2}\]
 
 through a lag of time constant \(T_r\) (\(T_r = 0\) makes it algebraic). The voltage reference \(V_{ref}\) is computed at initialisation.
 
@@ -428,10 +414,8 @@ through a lag of time constant \(T_r\) (\(T_r = 0\) makes it algebraic). The vol
 
 The error is \(e = V_{ref} - V_c + \Delta V_{PSS}\). The selector \texttt{C}, which must be 0 or 1, picks the regulator:
 
-\[
-y = \frac{1 + s T_C}{1 + s T_B}\, e \quad (C = 1), \qquad
-y = \left(K_P + \frac{K_I}{s}\right) e \quad (C = 0)
-\]
+\[y = \frac{1 + s T_C}{1 + s T_B}\, e \quad (C = 1), \qquad
+y = \left(K_P + \frac{K_I}{s}\right) e \quad (C = 0)\]
 
 With \(C = 1\), \(T_B = 0\) requires \(T_C = 0\) and makes the regulator a unit gain. The amplifier \(K_A/(1 + sT_A)\) follows, its output \(V_R\) held within \([V_{rminD},\, V_{rmaxD}]\) without windup; \(T_A = 0\) makes it algebraic.
 
@@ -439,9 +423,7 @@ With \(C = 1\), \(T_B = 0\) requires \(T_C = 0\) and makes the regulator a unit 
 
 The selector \texttt{G}, which must be 0 or 1, decides whether a rotating exciter is represented. With \(G = 1\) the field voltage before its limits is \(V_R\). With \(G = 0\) it is the exciter output \(V_E\):
 
-\[
-T_E\, \frac{d V_E}{dt} = V_R - \left(K_E + B\,\max(0,\, V_E - A)^2\right) V_E
-\]
+\[T_E\, \frac{d V_E}{dt} = V_R - \left(K_E + B\,\max(0,\, V_E - A)^2\right) V_E\]
 
 The saturation is quadratic: \(A\) and \(B\) are computed from the two points \((E_1, S_{eE1})\) and \((E_2, S_{eE2})\), which must satisfy \(0 < E_1 < E_2\) and \(0 < S_{eE1} < S_{eE2}\), or both factors be zero, which removes it. \(T_E\) must be nonzero.
 
@@ -449,9 +431,7 @@ The saturation is quadratic: \(A\) and \(B\) are computed from the two points \(
 
 The field voltage is held within
 
-\[
-\max\bigl(V_{UEL},\; V_{rmin}\, V\bigr) \le v_f \le \min\bigl(V_{OEL},\; V_{rmax}\, V\bigr)
-\]
+\[\max\bigl(V_{UEL},\; V_{rmin}\, V\bigr) \le v_f \le \min\bigl(V_{OEL},\; V_{rmax}\, V\bigr)\]
 
 where \(V_{OEL}\) and \(V_{UEL}\) start without effect. The overexcitation limiter is of definite time: a timer starts when the field current \(i_f\) rises above \(s_3\) and is reset if it falls back below \(s_3\). The time allowed is \(t_{oel3}\) while \(i_f \le s_2\), \(t_{oel2}\) while \(i_f \le s_1\), \(t_{oel1}\) while \(i_f \le LimSup\), and zero above \(LimSup\), so that the thresholds are in the order \(s_3 < s_2 < s_1 < LimSup\). When the timer exceeds the time allowed, \(V_{OEL}\) is set to \texttt{perm} and stays there for the rest of the simulation. The underexcitation limiter acts when \(i_f\) falls below \(LimInf\): \(V_{UEL}\) is then raised to \(LimInf\), and stays there too.
 
@@ -459,9 +439,7 @@ where \(V_{OEL}\) and \(V_{UEL}\) start without effect. The overexcitation limit
 
 The input \(u\) is selected by \texttt{typss}: 0 none, 1 the speed deviation \(\omega - 1\), 2 the active power \(P\), 3 the filtered speed derivative \(s\,\omega/(1 + sT_f)\), which requires \(T_f > 0\). With \(W = 1\) the input passes a washout, with \(W \ne 1\) a pure gain:
 
-\[
-\Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s) \quad (W = 1)
-\]
+\[\Delta V_{PSS}(s) = \frac{K_{PSS}\, s}{1 + s T_W} \cdot \frac{1 + s T_1}{1 + s T_2} \cdot \frac{1 + s T_3}{1 + s T_4}\; u(s) \quad (W = 1)\]
 
 or \(K_{PSS}\) in place of the washout (\(W \ne 1\)), clamped to \(\pm Lim\). With \(W = 1\) the washout gain \(K_{PSS}\) is in pu\ensuremath{\cdot}s, and \(K_{PSS} = 0\) disables the stabilizer: a gain \(K\) given for the form \(K\,sT_W/(1+sT_W)\), as in the IEEE PSS1A stabilizer, is entered as \(K_{PSS} = K\,T_W\).
 

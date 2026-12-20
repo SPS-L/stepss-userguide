@@ -14,15 +14,11 @@ The \texttt{TOR} sub-record these models are entered with is described on the \h
 
 The \texttt{CONSTANT} model provides a \textbf{constant mechanical torque} source. The mechanical torque is fixed at its initialisation value and does not respond to speed deviations or load changes:
 
-\[
-T_m(t) = T_{m0} \quad \forall t
-\]
+\[T_m(t) = T_{m0} \quad \forall t\]
 
 The observable output is mechanical power:
 
-\[
-P_m = T_m \cdot \omega
-\]
+\[P_m = T_m \cdot \omega\]
 
 \subsection{Parameters}\label{model-tor-generic:parameters}
 
@@ -166,21 +162,15 @@ The \texttt{1ST\_ORDER} model is a \textbf{first-order speed governor} with droo
 
 The mechanical torque setpoint is:
 
-\[
-T_{set} = T_{m0} - \frac{\omega - 1}{R}
-\]
+\[T_{set} = T_{m0} - \frac{\omega - 1}{R}\]
 
 The HP torque tracks \(T_{set}\) through a first-order lag with time constant \(T_2\):
 
-\[
-\frac{d x_1}{dt} = \frac{1}{T_2}\left(T_{set} - x_1\right)
-\]
+\[\frac{d x_1}{dt} = \frac{1}{T_2}\left(T_{set} - x_1\right)\]
 
 The LP (shaft) torque is a weighted combination:
 
-\[
-x_2 = (1 - F_{HP}) \cdot x_1 + F_{HP} \cdot T_{set}
-\]
+\[x_2 = (1 - F_{HP}) \cdot x_1 + F_{HP} \cdot T_{set}\]
 
 where \(F_{HP}\) is the fraction of power generated in the HP stage.
 
@@ -343,13 +333,9 @@ What sets it apart from a speed governor such as \hyperref[doc:model-tor-ieee-hy
 The error is the deviation from the setpoint captured at initialisation, with no droop term
 and no speed term:
 
-\[
-e = P^{*} - P
-\]
+\[e = P^{*} - P\]
 
-\[
-\dot{x}_{I} = K_i \cdot e, \qquad z_{demand} = K_p \cdot e + x_{I}
-\]
+\[\dot{x}_{I} = K_i \cdot e, \qquad z_{demand} = K_p \cdot e + x_{I}\]
 
 There is no measurement lag on \(P\), so the regulator acts on the instantaneous electrical
 power. The gate follows through a servo of time constant \(T_{sm}\), rate-limited to
@@ -357,13 +343,9 @@ power. The gate follows through a servo of time constant \(T_{sm}\), rate-limite
 
 \textbf{Water column and turbine:}
 
-\[
-T_W \cdot \frac{dQ}{dt} = 1 - H, \qquad H = \left(\frac{Q}{z}\right)^{2}
-\]
+\[T_W \cdot \frac{dQ}{dt} = 1 - H, \qquad H = \left(\frac{Q}{z}\right)^{2}\]
 
-\[
-T_m \cdot \omega = \frac{(Q - Q_v) \, H}{1 - Q_v}
-\]
+\[T_m \cdot \omega = \frac{(Q - Q_v) \, H}{1 - Q_v}\]
 
 \textbf{Parameters:}
 

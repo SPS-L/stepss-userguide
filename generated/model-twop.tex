@@ -28,47 +28,33 @@ The model includes:
 
 \textbf{Rectifier DC voltage} (bridge equation):
 
-\[
-V_{dr} = B_r \left( \frac{1.35 \, E_r \, V_1}{n_r} \cos\alpha - (0.9549 X_{cr} + 2 R_{cr}) I_d \right)
-\]
+\[V_{dr} = B_r \left( \frac{1.35 \, E_r \, V_1}{n_r} \cos\alpha - (0.9549 X_{cr} + 2 R_{cr}) I_d \right)\]
 
 where \(B_r\) is the number of rectifier bridges, \(E_r\) is the open-circuit secondary voltage, \(n_r\) is the transformer ratio, \(V_1\) is the AC voltage magnitude, and \(I_d\) is the DC current.
 
 \textbf{Rectifier overlap angle} (commutation equation):
 
-\[
-\cos(\alpha + \mu_r) = \cos\alpha - \frac{\sqrt{2} \, X_{cr} \, n_r \, I_d}{V_1 \, E_r}
-\]
+\[\cos(\alpha + \mu_r) = \cos\alpha - \frac{\sqrt{2} \, X_{cr} \, n_r \, I_d}{V_1 \, E_r}\]
 
 \textbf{Inverter DC voltage}:
 
-\[
-V_{di} = B_i \left( \frac{1.35 \, E_i \, V_2}{n_i} \cos\gamma - (0.9549 X_{ci} + 2 R_{ci}) I_d \right)
-\]
+\[V_{di} = B_i \left( \frac{1.35 \, E_i \, V_2}{n_i} \cos\gamma - (0.9549 X_{ci} + 2 R_{ci}) I_d \right)\]
 
 \textbf{Inverter overlap angle}:
 
-\[
-\cos(\gamma + \mu_i) = \cos\gamma - \frac{\sqrt{2} \, X_{ci} \, n_i \, I_d}{V_2 \, E_i}
-\]
+\[\cos(\gamma + \mu_i) = \cos\gamma - \frac{\sqrt{2} \, X_{ci} \, n_i \, I_d}{V_2 \, E_i}\]
 
 \textbf{DC link voltage balance} (series resistance \(R_L\)):
 
-\[
-V_{dr} - V_{di} = R_L \, I_d
-\]
+\[V_{dr} - V_{di} = R_L \, I_d\]
 
 \textbf{Reactive power consumption} at the rectifier:
 
-\[
-Q_1 = P_1 \cdot \frac{2\mu_r + \sin 2\alpha - \sin 2(\mu_r + \alpha)}{\cos 2\alpha - \cos 2(\mu_r + \alpha)}
-\]
+\[Q_1 = P_1 \cdot \frac{2\mu_r + \sin 2\alpha - \sin 2(\mu_r + \alpha)}{\cos 2\alpha - \cos 2(\mu_r + \alpha)}\]
 
 \textbf{Active power injections} (in per unit):
 
-\[
-P_1 = -\frac{p \, V_{dr} \, I_d}{S_{\text{base1}}}, \qquad P_2 = \frac{p \, V_{di} \, I_d}{S_{\text{base2}}}
-\]
+\[P_1 = -\frac{p \, V_{dr} \, I_d}{S_{\text{base1}}}, \qquad P_2 = \frac{p \, V_{di} \, I_d}{S_{\text{base2}}}\]
 
 where \(p\) is the number of poles (monopolar or bipolar).
 
@@ -226,80 +212,54 @@ The model implements:
 
 \textbf{PLL dynamics} (tracks \(v_q = 0\)):
 
-\[
-\Delta\omega_{pll} = (\omega_{pll} - \omega_{ref}) \cdot 2\pi f_0
-\]
-\[
-\dot{\theta}_{pll} = \Delta\omega_{pll}, \qquad \omega_{pll} = K_{pw} \, v_q + K_{iw} \int v_q \, dt
-\]
+\[\Delta\omega_{pll} = (\omega_{pll} - \omega_{ref}) \cdot 2\pi f_0\]
+\[\dot{\theta}_{pll} = \Delta\omega_{pll}, \qquad \omega_{pll} = K_{pw} \, v_q + K_{iw} \int v_q \, dt\]
 
 \textbf{Park transformation} (bus-1 reference frame):
 
-\[
-i_d = i_x \cos\theta_{pll} + i_y \sin\theta_{pll}, \quad i_q = -i_x \sin\theta_{pll} + i_y \cos\theta_{pll}
-\]
+\[i_d = i_x \cos\theta_{pll} + i_y \sin\theta_{pll}, \quad i_q = -i_x \sin\theta_{pll} + i_y \cos\theta_{pll}\]
 
 \textbf{Phase reactor dynamics} (in \(x\)-\(y\) frame):
 
-\[
-L \frac{d i_x}{dt} = -R \, i_x + \omega_{ref} L \, i_y + v_{md}\cos\theta_{pll} - v_{mq}\sin\theta_{pll} - v_{x1}
-\]
-\[
-L \frac{d i_y}{dt} = -R \, i_y - \omega_{ref} L \, i_x + v_{mq}\cos\theta_{pll} + v_{md}\sin\theta_{pll} - v_{y1}
-\]
+\[L \frac{d i_x}{dt} = -R \, i_x + \omega_{ref} L \, i_y + v_{md}\cos\theta_{pll} - v_{mq}\sin\theta_{pll} - v_{x1}\]
+\[L \frac{d i_y}{dt} = -R \, i_y - \omega_{ref} L \, i_x + v_{mq}\cos\theta_{pll} + v_{md}\sin\theta_{pll} - v_{y1}\]
 
 \textbf{Inner current controller} (\(d\)-axis, decoupling):
 
-\[
-v_{md} = v_d - \omega_{pll} L \, i_q + K_p(i_{d,ref} - i_d) + K_i \int(i_{d,ref} - i_d)\,dt
-\]
-\[
-v_{mq} = v_q + \omega_{pll} L \, i_d + K_p(i_{q,ref} - i_q) + K_i \int(i_{q,ref} - i_q)\,dt
-\]
+\[v_{md} = v_d - \omega_{pll} L \, i_q + K_p(i_{d,ref} - i_d) + K_i \int(i_{d,ref} - i_d)\,dt\]
+\[v_{mq} = v_q + \omega_{pll} L \, i_d + K_p(i_{q,ref} - i_q) + K_i \int(i_{q,ref} - i_q)\,dt\]
 
 \textbf{Outer active power / DC voltage loop} (combined P-V droop):
 
-\[
-N_1 = \alpha_1 \left(\frac{P_{ref} - P}{S_{base}}\right) + \beta_1 (V_{dc,ref} - V_{dc})
-\]
+\[N_1 = \alpha_1 \left(\frac{P_{ref} - P}{S_{base}}\right) + \beta_1 (V_{dc,ref} - V_{dc})\]
 
 The integrator state \(N_{1a}\) feeds through gain \(K_{pd}\) to produce \(i_{d,ref,unlim}\), which is then limited to \([I_{d,\min}, I_{d,\max}]\).
 
 \textbf{Outer reactive power / AC voltage loop}:
 
-\[
-N_2 = \alpha_2 \left(\frac{Q_{ref} - Q}{S_{base}}\right) + \beta_2 (V_{ac,ref} - V)
-\]
+\[N_2 = \alpha_2 \left(\frac{Q_{ref} - Q}{S_{base}}\right) + \beta_2 (V_{ac,ref} - V)\]
 
 The integrator state \(N_{2a}\) feeds through gain \(K_{pq}\) to produce \(i_{q,ref1}\).
 
 \textbf{Low-voltage reactive injection} (piecewise-linear):
 
-\[
-i_{q,ref2} = \begin{cases}
+\[i_{q,ref2} = \begin{cases}
 -1 & V < V_{s2} \\
 \frac{V - V_{s2}}{V_{s1} - V_{s2}} \cdot (-1) & V_{s2} \le V < V_{s1} \\
 0 & V \ge V_{s1}
-\end{cases}
-\]
+\end{cases}\]
 
 \textbf{DC capacitor dynamics} (electrostatic inertia \(H_{dc}\)):
 
-\[
-2 H_{dc} \frac{d V_{dc}}{dt} = i_{m,dc}
-\]
+\[2 H_{dc} \frac{d V_{dc}}{dt} = i_{m,dc}\]
 
 \textbf{AC--DC power balance} (lossless converter):
 
-\[
-i_d \, v_{md} + i_q \, v_{mq} + V_{dc} \, i_{dc} \cdot \frac{P_{nom}}{S_{nom}} = 0
-\]
+\[i_d \, v_{md} + i_q \, v_{mq} + V_{dc} \, i_{dc} \cdot \frac{P_{nom}}{S_{nom}} = 0\]
 
 \textbf{Current magnitude limit}:
 
-\[
-I_{d,\max} = \frac{P_{nom}}{S_{nom}}, \quad I_{q,\max} = \sqrt{1 - i_{d,ref}^2}
-\]
+\[I_{d,\max} = \frac{P_{nom}}{S_{nom}}, \quad I_{q,\max} = \sqrt{1 - i_{d,ref}^2}\]
 
 \subsubsection{Parameters Table}\label{model-twop:parameters-table-1}
 
@@ -409,29 +369,21 @@ Key differences from \texttt{HVDC\_VSC}:
 
 \textbf{Outer active power control with frequency droop}:
 
-\[
-N_1 = (1 - \omega_1) K_{wi} + \frac{(P_0 + \Delta P - P) \, S_{base}}{S_{nom}}
-\]
+\[N_1 = (1 - \omega_1) K_{wi} + \frac{(P_0 + \Delta P - P) \, S_{base}}{S_{nom}}\]
 
-\[
-\dot{N}_{1a} = \frac{N_1}{K_{ip}}, \quad i_{d,ref,unlim} = N_{1a} + K_{pp} \, N_1
-\]
+\[\dot{N}_{1a} = \frac{N_1}{K_{ip}}, \quad i_{d,ref,unlim} = N_{1a} + K_{pp} \, N_1\]
 
 where \(K_{wi}\) introduces inertia-like damping: when grid frequency deviates from 1 pu, the converter adjusts its active current reference to oppose the deviation.
 
 \textbf{Outer reactive power control} (droop on Q and AC voltage):
 
-\[
-N_2 = (Q_0 - Q) \cdot \frac{S_{nom}}{...} + N_{1a}
-\]
+\[N_2 = (Q_0 - Q) \cdot \frac{S_{nom}}{...} + N_{1a}\]
 
 The inner current loop equations, PLL, phase reactor, and DC capacitor dynamics are identical to \texttt{HVDC\_VSC}.
 
 \textbf{Current limits} (priority to active current):
 
-\[
-I_{q,\max} = \sqrt{\max(1 - i_{d,ref}^2, 0)}
-\]
+\[I_{q,\max} = \sqrt{\max(1 - i_{d,ref}^2, 0)}\]
 
 \subsubsection{Parameters Table}\label{model-twop:parameters-table-2}
 
@@ -547,92 +499,58 @@ The model fully captures:
 
 Outer active power loop with speed droop:
 
-\[
-\text{PB}_1 = (1 - \omega_1) K_{wi,1} + \frac{(P_{0,1} + \Delta P - P_1) \, S_{base}}{S_{nom,1}}
-\]
+\[\text{PB}_1 = (1 - \omega_1) K_{wi,1} + \frac{(P_{0,1} + \Delta P - P_1) \, S_{base}}{S_{nom,1}}\]
 
-\[
-i_{d,ref,1} = \frac{\int \text{PB}_1 \, dt}{K_{ip,1}} + K_{pp,1} \, \text{PB}_1
-\]
+\[i_{d,ref,1} = \frac{\int \text{PB}_1 \, dt}{K_{ip,1}} + K_{pp,1} \, \text{PB}_1\]
 
 Outer reactive power loop with QV droop (slope \(\beta_V\)):
 
-\[
-\text{QB}_1 = V_1 - V_{0,1} + \beta_V (Q_1 - Q_{0,1}) \frac{S_{base}}{S_{nom,1}}
-\]
+\[\text{QB}_1 = V_1 - V_{0,1} + \beta_V (Q_1 - Q_{0,1}) \frac{S_{base}}{S_{nom,1}}\]
 
-\[
-i_{q,ref,1} = \frac{\int \text{QB}_1 \, dt}{K_{iq,1}} + K_{pq,1} \, \text{QB}_1
-\]
+\[i_{q,ref,1} = \frac{\int \text{QB}_1 \, dt}{K_{iq,1}} + K_{pq,1} \, \text{QB}_1\]
 
 \textbf{Converter 2, Onshore (Grid-following, DC voltage control)}
 
 Outer DC voltage loop:
 
-\[
-\Delta V = V_{dc,ref} - v_{dc,2}
-\]
+\[\Delta V = V_{dc,ref} - v_{dc,2}\]
 
-\[
-i_{d,ref,2} = \frac{\int \Delta V \, dt}{K_{id,2}} + K_{pd,2} \, \Delta V
-\]
+\[i_{d,ref,2} = \frac{\int \Delta V \, dt}{K_{id,2}} + K_{pd,2} \, \Delta V\]
 
 Outer Q/\(V_{ac}\) control with combined droop:
 
-\[
-\text{QB}_2 = \alpha_{2,2}(Q_{ref,2} - Q_2)/S_{base} + \beta_{2,2}(V_{0,2} - V_2)
-\]
+\[\text{QB}_2 = \alpha_{2,2}(Q_{ref,2} - Q_2)/S_{base} + \beta_{2,2}(V_{0,2} - V_2)\]
 
-\[
-i_{q,ref,2} = \frac{\int \text{QB}_2 \, dt}{K_{iq,2}} + K_{pq,2} \, \text{QB}_2
-\]
+\[i_{q,ref,2} = \frac{\int \text{QB}_2 \, dt}{K_{iq,2}} + K_{pq,2} \, \text{QB}_2\]
 
 \textbf{Phase reactor dynamics} (both converters, in \(x\)-\(y\) frame):
 
-\[
--\frac{R_k}{L_k} i_{x,k} + \omega_{ref} i_{y,k} + \frac{1}{L_k}(v_{md,k}\cos\theta_k - v_{mq,k}\sin\theta_k - v_{x,k}) = 0
-\]
+\[-\frac{R_k}{L_k} i_{x,k} + \omega_{ref} i_{y,k} + \frac{1}{L_k}(v_{md,k}\cos\theta_k - v_{mq,k}\sin\theta_k - v_{x,k}) = 0\]
 
-\[
--\frac{R_k}{L_k} i_{y,k} - \omega_{ref} i_{x,k} + \frac{1}{L_k}(v_{mq,k}\cos\theta_k + v_{md,k}\sin\theta_k - v_{y,k}) = 0
-\]
+\[-\frac{R_k}{L_k} i_{y,k} - \omega_{ref} i_{x,k} + \frac{1}{L_k}(v_{mq,k}\cos\theta_k + v_{md,k}\sin\theta_k - v_{y,k}) = 0\]
 
 \textbf{DC link} (Ohmic drop + shunt capacitors):
 
-\[
-v_{dc,1} - R_{dc} \, i_{dc} - v_{dc,2} = 0
-\]
+\[v_{dc,1} - R_{dc} \, i_{dc} - v_{dc,2} = 0\]
 
-\[
-2 H_{dc,1} \frac{d v_{dc,1}}{dt} = i_{dc,1} - i_{m,dc,1} - i_{dc}
-\]
+\[2 H_{dc,1} \frac{d v_{dc,1}}{dt} = i_{dc,1} - i_{m,dc,1} - i_{dc}\]
 
-\[
-2 H_{dc,2} \frac{d v_{dc,2}}{dt} = i_{dc} - i_{m,dc,2} - G \, v_{dc,2} - i_{dc,2}
-\]
+\[2 H_{dc,2} \frac{d v_{dc,2}}{dt} = i_{dc} - i_{m,dc,2} - G \, v_{dc,2} - i_{dc,2}\]
 
 where \(G\) is the shunt conductance computed at initialisation to balance active power at the onshore DC terminal.
 
 \textbf{AC--DC power balance} (both converters, lossless):
 
-\[
-i_{d,k} v_{md,k} + i_{q,k} v_{mq,k} \pm v_{dc,k} \, i_{dc,k} \frac{P_{nom}}{S_{nom,k}} = 0
-\]
+\[i_{d,k} v_{md,k} + i_{q,k} v_{mq,k} \pm v_{dc,k} \, i_{dc,k} \frac{P_{nom}}{S_{nom,k}} = 0\]
 
 \textbf{PLL} (both stations):
 
-\[
-\dot{\theta}_{pll,k} = \Delta\omega_{pll,k} = (\omega_{pll,k} - \omega_{ref}) 2\pi f_0
-\]
-\[
-\omega_{pll,k} = K_{pw,k} \, v_{q,k} + K_{iw,k} \int v_{q,k} \, dt
-\]
+\[\dot{\theta}_{pll,k} = \Delta\omega_{pll,k} = (\omega_{pll,k} - \omega_{ref}) 2\pi f_0\]
+\[\omega_{pll,k} = K_{pw,k} \, v_{q,k} + K_{iw,k} \int v_{q,k} \, dt\]
 
 \textbf{Current limits} (both converters):
 
-\[
-I_{q,\max,k} = \sqrt{\max(1 - i_{d,k}^2, 0)}, \quad I_{d,\max,k} = \frac{P_{nom}}{S_{nom,k}}
-\]
+\[I_{q,\max,k} = \sqrt{\max(1 - i_{d,k}^2, 0)}, \quad I_{d,\max,k} = \frac{P_{nom}}{S_{nom,k}}\]
 
 \subsubsection{Parameters Table}\label{model-twop:parameters-table-3}
 

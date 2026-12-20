@@ -65,9 +65,7 @@ If no load is connected to the bus, set PLOAD and QLOAD to zero. If no shunt is 
 
 The total reactive power \(Q\) produced by both shunt components:
 
-\[
-Q = \text{BSHUNT} \cdot \left(\frac{V}{V_{nom}}\right)^2 + \text{QSHUNT}
-\]
+\[Q = \text{BSHUNT} \cdot \left(\frac{V}{V_{nom}}\right)^2 + \text{QSHUNT}\]
 
 \begin{docsnote}{Note}
 
@@ -183,13 +181,9 @@ The SVC is modeled with a controllable susceptance \(B\) at a controlled bus \(i
 \caption{SVC model}
 \end{figure}
 
-\[
-I_{Qi} = G(V_j^o - V_j) V_i \quad \text{(voltage control)}
-\]
+\[I_{Qi} = G(V_j^o - V_j) V_i \quad \text{(voltage control)}\]
 
-\[
-I_{Qi} = B_{max} V_i \quad \text{(upper limit)} \quad\quad I_{Qi} = B_{min} V_i \quad \text{(lower limit)}
-\]
+\[I_{Qi} = B_{max} V_i \quad \text{(upper limit)} \quad\quad I_{Qi} = B_{min} V_i \quad \text{(lower limit)}\]
 
 \subsection{Data Format}\label{power-flow:data-format}
 
@@ -326,9 +320,7 @@ The given fields select how the converter behaves on each side.
 
 A droop converter follows
 
-\[
-P_{DC} = P_{SET} - K_{DROOP}\, d(V_{DC} - V_{SET})
-\]
+\[P_{DC} = P_{SET} - K_{DROOP}\, d(V_{DC} - V_{SET})\]
 
 where the deadband function \(d(x)\) is \(0\) for \(|x| \le \text{DVDB}\), \(x - \text{DVDB}\) above it and \(x + \text{DVDB}\) below it. At \texttt{PMIN} or \texttt{PMAX} the converter holds that power.
 
@@ -342,9 +334,7 @@ The coupling between the converter node and the DC bus takes exactly one of two 
 
 \textbf{Quadratic losses}: \texttt{LOSSA}, \texttt{LOSSB}, \texttt{LOSSCR} and \texttt{LOSSCI} all given and \texttt{EFF} \texttt{*}:
 
-\[
-P_c - P_{DC} = \text{LOSSA} + \text{LOSSB}\cdot I + \text{LOSSC}\cdot I^2, \qquad I = \frac{|S_c|}{\sqrt{3}\,|V_c|\,\text{KVC}} \ \text{(kA)}
-\]
+\[P_c - P_{DC} = \text{LOSSA} + \text{LOSSB}\cdot I + \text{LOSSC}\cdot I^2, \qquad I = \frac{|S_c|}{\sqrt{3}\,|V_c|\,\text{KVC}} \ \text{(kA)}\]
 
 where \texttt{LOSSC} is \texttt{LOSSCR} when the converter is physically rectifying (\(P_c > 0\)) and \texttt{LOSSCI} when it is inverting. Internally the coefficients are converted to pu on \(S_B\) = \texttt{\$SBASE} as \(a = \text{LOSSA}/S_B\), \(b = \text{LOSSB}/(\sqrt{3}\,\text{KVC})\) and \(c = \text{LOSSC}\cdot S_B/(3\,\text{KVC}^2)\), and the droop gain as \(K = K_{DROOP}/S_B\).
 
@@ -496,9 +486,7 @@ The controlled bus is \texttt{CONBUS} in the TRFO record. This must be one of th
 
 The ratio corresponding to tap position \(p\) (\(1 \le p \le \text{NBPOS}\)):
 
-\[
-n = \frac{\text{NFIRST}}{100} + \frac{p-1}{\text{NBPOS}-1} \cdot \frac{\text{NLAST} - \text{NFIRST}}{100}
-\]
+\[n = \frac{\text{NFIRST}}{100} + \frac{p-1}{\text{NBPOS}-1} \cdot \frac{\text{NLAST} - \text{NFIRST}}{100}\]
 
 The initial ratio from the \texttt{N} field of the TRFO record is adjusted to the nearest tap position before starting the power flow computation.
 
@@ -583,9 +571,7 @@ Unit
 
 The phase angle \(\phi\) at tap position \(p\) (\(1 \le p \le \text{NBPOS}\)) is:
 
-\[
-\phi = \text{PHAFIRST} + \frac{p-1}{\text{NBPOS}-1}(\text{PHALAST} - \text{PHAFIRST})
-\]
+\[\phi = \text{PHAFIRST} + \frac{p-1}{\text{NBPOS}-1}(\text{PHALAST} - \text{PHAFIRST})\]
 
 The initial phase angle from the \texttt{PHI} field of the TRANSFO record is adjusted to the nearest tap position before starting the power flow computation.
 

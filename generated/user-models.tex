@@ -145,15 +145,11 @@ A slot model declares its output, or its three outputs for \texttt{scl}, in \tex
 
 The model state vector is:
 
-\[
-\mathbf{x} = \begin{bmatrix} \mathbf{x}_{ITL} \\ \mathbf{x}_{OUT} \end{bmatrix}
-\]
+\[\mathbf{x} = \begin{bmatrix} \mathbf{x}_{ITL} \\ \mathbf{x}_{OUT} \end{bmatrix}\]
 
 The differential-algebraic equations take the form:
 
-\[
-\mathbf{T}\dot{\mathbf{x}} = \mathbf{f}(\mathbf{x}, \mathbf{x}_{IN}, \mathbf{u}, \mathbf{z})
-\]
+\[\mathbf{T}\dot{\mathbf{x}} = \mathbf{f}(\mathbf{x}, \mathbf{x}_{IN}, \mathbf{u}, \mathbf{z})\]
 
 where:
 - \(\mathbf{T}\) is a (mostly zero) matrix. Row \(i\) is all zeros for algebraic equations, or contains a single \(T_{ij}\) for differential equations (where \(i\) and \(j\) may be different). The nonzero components of \(\mathbf{T}\) are time constants, typically.
@@ -193,12 +189,8 @@ A simple excitation system with gain \(G\) and time constant \(T\):
 \caption{Simple AVR block diagram}
 \end{figure}
 
-\[
-0 = V^o - V - dV
-\]
-\[
-T\frac{dv_f}{dt} = -v_f + G \cdot dV
-\]
+\[0 = V^o - V - dV\]
+\[T\frac{dv_f}{dt} = -v_f + G \cdot dV\]
 
 \begin{itemize}
 \tightlist

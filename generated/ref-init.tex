@@ -8,9 +8,7 @@
 
 Under the phasor approximation, the network equations are:
 
-\[
-\bar{\mathbf{I}} = \mathbf{Y} \bar{\mathbf{V}}
-\]
+\[\bar{\mathbf{I}} = \mathbf{Y} \bar{\mathbf{V}}\]
 
 where \(\bar{\mathbf{I}}\) is the vector of complex currents, \(\bar{\mathbf{V}}\) is the vector of complex voltages, and \(\mathbf{Y}\) is the bus admittance matrix.
 
@@ -18,15 +16,11 @@ In dynamic regime, each synchronous machine defines a local frequency. In most c
 
 The voltage at bus \(i\) takes the form:
 
-\[
-v_i(t) = \sqrt{2}\, V_i(t) \cos(\omega_N t + \phi_i(t)) = \sqrt{2}\, \text{Re}\left[V_i(t)\, e^{j\phi_i(t)}\, e^{j\omega_N t}\right]
-\]
+\[v_i(t) = \sqrt{2}\, V_i(t) \cos(\omega_N t + \phi_i(t)) = \sqrt{2}\, \text{Re}\left[V_i(t)\, e^{j\phi_i(t)}\, e^{j\omega_N t}\right]\]
 
 In rectangular coordinates on the \((x,y)\) axes rotating at \(\omega_N = 2\pi f_N\):
 
-\[
-v_i(t) = \sqrt{2}\, \text{Re}\left[(v_{xi}(t) + j\,v_{yi}(t))\, e^{j\omega_N t}\right]
-\]
+\[v_i(t) = \sqrt{2}\, \text{Re}\left[(v_{xi}(t) + j\,v_{yi}(t))\, e^{j\omega_N t}\right]\]
 
 where \(v_{xi} + j\,v_{yi}\) is the voltage phasor in rectangular coordinates on \((x,y)\) axes rotating at \(\omega_N = 2\pi f_N\).
 
@@ -50,9 +44,7 @@ In fact, any speed can be considered for the reference axes \((x,y)\). The only 
 
 In the COI reference, the axes rotate at:
 
-\[
-\omega_{coi} = \frac{\sum_{i=1}^m M_i \omega_i}{\sum_{i=1}^m M_i}
-\]
+\[\omega_{coi} = \frac{\sum_{i=1}^m M_i \omega_i}{\sum_{i=1}^m M_i}\]
 
 where \(m\) is the total number of synchronous machines, \(\omega_i\) is the rotor speed of the \(i\)-th machine, and \(M_i = 2H_i \frac{S_{Ni}}{S_B}\) is its inertia coefficient, with \(S_{Ni}\) its nominal apparent power (in MVA) and \(S_B\) the system base.
 
@@ -76,15 +68,11 @@ The reference is chosen with \texttt{\$OMEGA\_REF}, described in \hyperref[doc:s
 
 With all phasors referred to the \((x,y)\) axes, the network equations decompose into:
 
-\[
-\mathbf{i}_x + j\,\mathbf{i}_y = (\mathbf{G} + j\,\mathbf{B})(\mathbf{v}_x + j\,\mathbf{v}_y)
-\]
+\[\mathbf{i}_x + j\,\mathbf{i}_y = (\mathbf{G} + j\,\mathbf{B})(\mathbf{v}_x + j\,\mathbf{v}_y)\]
 
 where \(\mathbf{G}\) is the conductance matrix and \(\mathbf{B}\) the susceptance matrix. Decomposing into real and imaginary parts yields:
 
-\[
-\begin{bmatrix} \mathbf{i}_x \\ \mathbf{i}_y \end{bmatrix} = \begin{bmatrix} \mathbf{G} & -\mathbf{B} \\ \mathbf{B} & \mathbf{G} \end{bmatrix} \begin{bmatrix} \mathbf{v}_x \\ \mathbf{v}_y \end{bmatrix}
-\]
+\[\begin{bmatrix} \mathbf{i}_x \\ \mathbf{i}_y \end{bmatrix} = \begin{bmatrix} \mathbf{G} & -\mathbf{B} \\ \mathbf{B} & \mathbf{G} \end{bmatrix} \begin{bmatrix} \mathbf{v}_x \\ \mathbf{v}_y \end{bmatrix}\]
 
 For a network with \(N\) buses, there are \(2N\) equations involving \(4N\) variables.
 
@@ -126,15 +114,11 @@ The dynamic simulation is initialized as follows:
   \textbf{Assign remaining power} to an impedance load:
 \end{enumerate}
 
-\[
-P_i^r = P^{inj}_i - \sum_{j=1}^{n} P^c_j \qquad Q_i^r = Q^{inj}_i - \sum_{j=1}^{n} Q^c_j
-\]
+\[P_i^r = P^{inj}_i - \sum_{j=1}^{n} P^c_j \qquad Q_i^r = Q^{inj}_i - \sum_{j=1}^{n} Q^c_j\]
 
 If the current corresponding to the unassigned power exceeds the network tolerance of \hyperref[doc:solver-settings]{\texttt{\$NEWTON\_TOLER}} (default \(10^{-3}\) pu), an automatic constant-admittance load named \texttt{M\_} followed by the bus name is created, so a bus that balances exactly gains no extra load:
 
-\[
-(G_i^r - jB_i^r) \cdot V_i(0)^2 = -(P_i^r + jQ_i^r)
-\]
+\[(G_i^r - jB_i^r) \cdot V_i(0)^2 = -(P_i^r + jQ_i^r)\]
 
 A large value of \(G_i^r\) or \(B_i^r\) may be intentional (when a load is modeled as a constant shunt admittance), but it may also result from a mistake in the initial power balance.
 

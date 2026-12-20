@@ -38,12 +38,10 @@ None.
 
 \textbf{Equations}
 
-\[
-\begin{aligned}
+\[\begin{aligned}
 \dot{x}_i &= K_i \, x_k \\
 0 &= K_p \, x_k + x_i - x_j
-\end{aligned}
-\]
+\end{aligned}\]
 
 \textbf{Initialization}
 
@@ -83,13 +81,11 @@ data name, parameter name or math expression for x_i^max
 
 \textbf{Equations}
 
-\[
-0 = \begin{cases}
+\[0 = \begin{cases}
 \dot{x}_i = K_i x_k & \text{if } z = 0 \\
 x_i - x_i^{min} & \text{if } z = -1 \\
 x_i - x_i^{max} & \text{if } z = 1
-\end{cases}
-\]
+\end{cases}\]
 
 \[0 = K_p x_k + x_i - x_j\]
 
@@ -152,21 +148,17 @@ data name, parameter name or math expression for x_p^max
 
 \textbf{Equations}
 
-\[
-\begin{cases}
+\[\begin{cases}
 0 = K_p x_k - x_p & \text{if } z_1 = 0 \\
 0 = x_p - x_p^{min} & \text{if } z_1 = -1 \\
 0 = x_p - x_p^{max} & \text{if } z_1 = 1
-\end{cases}
-\]
+\end{cases}\]
 
-\[
-\begin{cases}
+\[\begin{cases}
 \dot{x}_i = K_i x_k & \text{if } z_2 = 0 \\
 0 = x_i - x_i^{min} & \text{if } z_2 = -1 \\
 0 = x_i - x_i^{max} & \text{if } z_2 = 1
-\end{cases}
-\]
+\end{cases}\]
 
 \[0 = x_p + x_i - x_j\]
 
@@ -249,8 +241,7 @@ data name, parameter name or math expression for B (upper limit)
 
 The unlimited output is \(y = K_P x_i + x_1 + K_D (x_i - x_2)/T_D\), the derivative term following Figure E.12; with \(T_D = 0\) it is absent.
 
-\[
-T_D \, \dot{x}_2 = x_i - x_2, \qquad
+\[T_D \, \dot{x}_2 = x_i - x_2, \qquad
 \begin{cases}
 \dot{x}_1 = K_I \, x_i & \text{if } z_1 = 0 \\
 0 = x_1 - B & \text{if } z_1 = 1 \\
@@ -261,8 +252,7 @@ T_D \, \dot{x}_2 = x_i - x_2, \qquad
 0 = y - x_j & \text{if } z_2 = 0 \\
 0 = B - x_j & \text{if } z_2 = 1 \\
 0 = A - x_j & \text{if } z_2 = -1
-\end{cases}
-\]
+\end{cases}\]
 
 \textbf{Discrete Transitions}
 
@@ -355,13 +345,11 @@ With \(v = K_P x_i + x_1\) the PI part, the unlimited output is \(y = v + K_B (v
 
 The integrator stops while the output is on a limit:
 
-\[
-\begin{cases}
+\[\begin{cases}
 \dot{x}_1 = (K_P / T_I) \, x_i, & 0 = y - x_j \qquad \text{if } z = 0 \\
 \dot{x}_1 = 0, & 0 = B - x_j \qquad \text{if } z = 1 \\
 \dot{x}_1 = 0, & 0 = A - x_j \qquad \text{if } z = -1
-\end{cases}
-\]
+\end{cases}\]
 
 \textbf{Discrete Transitions}
 

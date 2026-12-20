@@ -75,7 +75,63 @@ The \href{https://github.com/SPS-L/stepss-6-bus-MG}{6-bus microgrid} (6 buses, 2
 
 \section{Power-Flow Benchmarks}\label{ts-index:power-flow-benchmarks}
 
-\textbf{MatACDC cases.} The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios \hyperref[doc:power-flow]{AC/DC converter} model, with MatACDC's own solution of each: a point-to-point link and a three-terminal grid with a DC slack and with droop, all on the 5-bus Stagg and El-Abiad system, and two DC grids joining the three zones of the IEEE RTS-96. Each case comes as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so these cases are not distributed.
+\textbf{MatACDC cases.} The four DC test cases published with MatACDC 1.0 (J. Beerten, KU Leuven), converted for the Helios \hyperref[doc:power-flow]{AC/DC converter} model. Each case was converted as published, with converter stations, quadratic losses and droop, and as a lossless twin. They are power-flow cases only, with no dynamic data. MatACDC's licence forbids redistributing works derived from it without permission, so the converted case files are not distributed; their results are listed below.
+
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2098}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2204}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2845}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2853}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Case
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AC system
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+DC system
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+DC control
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{case5\_ptp} & 5-bus Stagg and El-Abiad & Point-to-point link & C1 fixed P and Q; C2 holds the DC voltage and the voltage of AC bus 3 \\
+\texttt{case5\_mtdc\_slack} & 5-bus Stagg and El-Abiad & Three-terminal meshed grid & C2 is the DC slack \\
+\texttt{case5\_mtdc\_droop} & 5-bus Stagg and El-Abiad & The same three-terminal grid & All three converters on DC voltage droop, zero deadband \\
+\texttt{case24\_mtdc} & IEEE RTS-96, three zones & A three-terminal grid joining the zones and a four-terminal meshed grid joining zones 1 and 2 & One DC slack per DC grid \\
+\end{longtable}\end{small}
+
+Helios reproduces MatACDC's own solution of all eight variants, published and lossless, to within \(10^{-6}\) on every bus voltage and converter quantity. The converters of the published variants solve to:
+
+\begin{small}\begin{longtable}[]{@{}llrrrr@{}}
+\toprule\noalign{}
+Case & Converter & PAC (MW) & QAC (Mvar) & PDC (MW) & Loss (MW) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{case5\_ptp} & C1 & 60.00 & -40.00 & 58.63 & 1.29 \\
+\texttt{case5\_ptp} & C2 & -56.50 & 0.00 & -57.76 & 1.21 \\
+\texttt{case5\_mtdc\_slack} & C1 & 60.00 & -40.00 & 58.63 & 1.29 \\
+\texttt{case5\_mtdc\_slack} & C2 & -20.76 & 7.14 & -21.90 & 1.14 \\
+\texttt{case5\_mtdc\_slack} & C3 & -35.00 & 5.00 & -36.19 & 1.17 \\
+\texttt{case5\_mtdc\_droop} & C1 & 60.00 & -40.00 & 58.62 & 1.29 \\
+\texttt{case5\_mtdc\_droop} & C2 & -20.76 & 7.14 & -21.90 & 1.14 \\
+\texttt{case5\_mtdc\_droop} & C3 & -35.00 & 5.00 & -36.18 & 1.17 \\
+\texttt{case24\_mtdc} & C1 & -57.03 & 50.00 & -58.68 & 1.58 \\
+\texttt{case24\_mtdc} & C2 & -75.30 & -20.85 & -77.09 & 1.73 \\
+\texttt{case24\_mtdc} & C3 & 141.90 & 130.00 & 137.43 & 4.10 \\
+\texttt{case24\_mtdc} & C4 & -123.38 & 75.90 & -126.47 & 2.97 \\
+\texttt{case24\_mtdc} & C5 & 61.70 & 0.00 & 60.21 & 1.45 \\
+\texttt{case24\_mtdc} & C6 & 123.40 & 0.00 & 120.37 & 2.95 \\
+\texttt{case24\_mtdc} & C7 & -50.00 & 20.00 & -51.38 & 1.35 \\
+\end{longtable}\end{small}
+
+\texttt{PAC} is the active power drawn from the AC bus, \texttt{QAC} the reactive power injected into it and \texttt{PDC} the power delivered into the DC bus, as in the \texttt{ACDC} record; the loss is that of the converter itself.
+
+To reproduce these results, convert MatACDC's own case files with the field-by-field mapping in \hyperref[doc:power-flow]{Importing MatACDC Cases}.
 
 \section{Running Any of Them}\label{ts-index:running-any-of-them}
 

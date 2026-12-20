@@ -88,7 +88,8 @@ That instant is the \textbf{Analysis time t {[}s{]}} field on the GUI's
 \hyperref[doc:gui-interface]{Analysis tab}, and the \texttt{t} argument of \texttt{ssa.run}.
 The run simulates from the initial operating point, with no disturbances, up
 to t and linearises about the point reached there. For \texttt{ssa.run} this holds
-when the case has no disturbance file of its own. For example:
+when the case has no disturbance file of its own; with one, its events fire on
+the way and t must fall before its \texttt{STOP} record. For example:
 
 \begin{itemize}
 \tightlist
@@ -104,8 +105,9 @@ when the case has no disturbance file of its own. For example:
 
 A case that initialises in steady state gives the same spectrum at both times.
 The Kundur case of the \hyperref[eigenanalysis:worked-example]{worked example} does: at 0.001 and at
-10 it gives the same inter-area mode, 0.6237 Hz at \(\zeta = 0.1087\). When the two disagree, the initial point
-was not an equilibrium. Pick a t by which the transient has died out.
+10 it gives the same inter-area mode, 0.6237 Hz at \(\zeta = 0.1087\). When the
+two disagree, the initial point was not an equilibrium. Pick a t by which the
+transient has died out.
 
 \subsection{Reference frame}\label{eigenanalysis:reference-frame}
 

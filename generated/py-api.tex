@@ -1182,13 +1182,13 @@ needed.
 
 \subsubsection{\texorpdfstring{\texttt{ssa.run(case,\ basename=\textquotesingle{}ssa\textquotesingle{},\ t=None,\ workdir=None,\ jacobian=False,\ ram=None,\ keep\_open=False)}}{ssa.run(case, basename=\textquotesingle ssa\textquotesingle, t=None, workdir=None, jacobian=False, ram=None, keep\_open=False)}}\label{py-api:ssaruncase-basenamessa-tnone-workdirnone-jacobianfalse-ramnone-keep_openfalse}
 
-Run one analysis and return its results. \texttt{t} is when to linearise, in
-seconds; left at \texttt{None} it defaults to the earliest instant the engine
-accepts, 0.001 s. A later \texttt{t} first simulates to that time, so the analysis
-describes the point reached there; see
-\hyperref[doc:eigenanalysis]{Analysis time}. The case is copied rather than modified, and the copy is run
-with the reference frame the case sets. Results
-already on disk under \texttt{basename} are cleared first.
+Run one analysis and return its results. \texttt{t} is when to linearise, in seconds;
+left at \texttt{None} it defaults to the earliest instant the engine accepts, 0.001 s.
+A later \texttt{t} first simulates to that time, so the analysis describes the point
+reached there; see \hyperref[doc:eigenanalysis]{Analysis time}.
+The case is copied rather than modified, and the copy is run with the reference
+frame the case sets. Results already on disk under \texttt{basename} are cleared
+first.
 
 \begin{Verbatim}
 import stepss

@@ -41,6 +41,9 @@ PUBLIC = DOCS / "public"
 GEN = GUIDE / "generated"
 FIG = GUIDE / "figures"
 FIG_SOURCES = FIG / ".sources.sha256"
+# The files under figures/ that the generator does not write: the cover and the
+# two logos sps-report.cls draws. Every other file there is generator output.
+FIG_KEEP = {"cover.jpg", "stepss-logo-dark.pdf", "stepss-logo-light.pdf"}
 
 # The pandoc release the committed chapters were written with, as major.minor.
 # Its LaTeX writer lays out display math differently from one release to the
@@ -775,11 +778,21 @@ def is_stale(name: str, source: pathlib.Path, recorded: dict[str, str]) -> bool:
 
 def stale_figures(used: set[str]) -> list[str]:
     recorded = read_fig_sources()
+    targets = figure_targets(used)
     return [
         name
-        for name, source in figure_targets(used).items()
+        for name, source in targets.items()
         if source.suffix == ".svg" and is_stale(name, source, recorded)
-    ]
+    ] + orphan_figures(targets)
+
+
+def orphan_figures(targets: dict[str, pathlib.Path]) -> list[str]:
+    """Files under figures/ that no chapter uses any more."""
+    return sorted(
+        p.name
+        for p in FIG.iterdir()
+        if p.is_file() and not p.name.startswith(".") and p.name not in targets and p.name not in FIG_KEEP
+    )
 
 
 def collect_figures(used: set[str]) -> list[str]:
@@ -804,6 +817,9 @@ def collect_figures(used: set[str]) -> list[str]:
         entries[name] = sha256(source)
     if entries != recorded:
         FIG_SOURCES.write_text("".join(f"{entries[n]}  {n}\n" for n in sorted(entries)))
+    for name in orphan_figures(targets):
+        (FIG / name).unlink()
+        print(f"  removed figures/{name}")
     return list(targets)
 
 

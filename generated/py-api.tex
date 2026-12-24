@@ -516,7 +516,7 @@ powers = ram.getBranchPow(['1041-01'])
 
 \subsubsection{\texorpdfstring{\texttt{getBranchCur(names)}}{getBranchCur(names)}}\label{py-api:getbranchcurnames}
 
-Return branch currents for a list of branch names. Each entry contains the x--y current components at the origin and extremity: \texttt{{[}ix\_orig,\ iy\_orig,\ ix\_extr,\ iy\_extr{]}}.
+Return branch currents for a list of branch names. Each entry contains the x--y current components at the origin and extremity: \texttt{{[}ix\_orig,\ iy\_orig,\ ix\_extr,\ iy\_extr{]}}, in per unit on the system base power and the nominal voltage of the bus at that end.
 
 \begin{Verbatim}
 currents = ram.getBranchCur(['1011-1013', '1012-1014'])

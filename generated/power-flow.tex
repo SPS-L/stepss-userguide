@@ -693,7 +693,9 @@ LFRESV is the output that initializes RAMSES dynamic simulation.
 
 \begin{docsnote}{Note}
 
-The exported operating-point file (\textbf{Add Helios results to data} in the GUI, \texttt{write\_voltrat()} in the API) contains one LFRESV record per bus plus one TRANSFO record per in-service LTC transformer, carrying its \emph{solved} ratio. Hand-maintained operating-point files (e.g.~\texttt{volt\_rat\_B.dat} of the Nordic test system) often use TRFO records instead. The two styles are interchangeable as RAMSES input: RAMSES ignores the LTC fields of a TRFO record (see the record-sharing table below), and dynamic tap-changer behaviour is defined by the DCTL LTC records of the dynamic data.
+The exported operating-point file (\textbf{Add Helios results to data} in the GUI, \texttt{write\_voltrat()} in the API) contains one LFRESV record per bus and one TRANSFO record per in-service LTC transformer, with its \emph{solved} ratio. Give this file to RAMSES after the network file: each TRANSFO record then replaces the parameters of the transformer of the same name, whether the network file defines it with a TRANSFO or a TRFO record (see \hyperref[doc:network]{Transformers}).
+
+A hand-maintained operating-point file with TRFO records (e.g.~\texttt{volt\_rat\_B.dat} of the Nordic test system) is used differently. A TRFO record cannot be repeated, so such a file takes the place of the TRFO records of the network file and cannot be added to them. RAMSES ignores the LTC fields of a TRFO record (see the record-sharing table below), and dynamic tap-changer behaviour is defined by the DCTL LTC records of the dynamic data.
 
 \end{docsnote}
 

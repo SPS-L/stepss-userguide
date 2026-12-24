@@ -231,6 +231,8 @@ one per island, labelled \texttt{COI} in \texttt{\textless{}name\textgreater{}\_
 It writes four files: \texttt{\textless{}name\textgreater{}\_val.dat}, \texttt{\textless{}name\textgreater{}\_eqs.dat}, \texttt{\textless{}name\textgreater{}\_var.dat} and
 \texttt{\textless{}name\textgreater{}\_struc.dat}.
 
+Several \texttt{JAC} and \texttt{EIG} records may be given for the same time. Each writes its files under its own name.
+
 These files are the raw matrices. To have RAMSES analyse them instead, use \texttt{EIG}
 below. A run that does both keeps the matrices and the analysis together if you
 \hyperref[doc:eigenanalysis]{save it as one archive}.

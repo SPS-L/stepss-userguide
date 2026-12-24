@@ -265,6 +265,8 @@ Records
 
 The suffix does not change how many values are recorded, only what they are.
 
+The currents of \texttt{BRANCH-CUR} are in per unit on the nominal voltage of the bus at that end and the system base power, or the base power of the \texttt{SUBNET} when both ends of the branch are in the same one. \hyperref[doc:py-api]{\texttt{getBranchCur}} always uses the system base power.
+
 \begin{docsnote}{Caution}
 
 \texttt{BUS-REC\ *} records polar coordinates for every bus; rectangular coordinates have to be asked for one bus at a time. \texttt{BRANCH-CUR\ *} records currents for every branch.

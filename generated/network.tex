@@ -81,9 +81,9 @@ LINE NAME BUS1 BUS2 R X WC2 SNOM BR ;
 \end{Verbatim}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2129}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6537}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1334}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2027}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6702}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1271}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -104,7 +104,7 @@ Unit
 \texttt{X} & Series reactance & \ensuremath{\Omega} \\
 \texttt{WC2} & Half shunt susceptance \(\omega C/2\) & \ensuremath{\mu}S \\
 \texttt{SNOM} & Nominal apparent power, used to display line loading or in user-defined models (0 = infinite) & MVA \\
-\texttt{BR} & Breaker status (0 = open, other = closed) & \\
+\texttt{BR} & Breaker status (0 = open, other = closed), or two fields for the BUS1 and BUS2 ends & \\
 \end{longtable}\end{small}
 
 Line orientation is arbitrary: BUS1 and BUS2 may be swapped. Only one LINE record per line is allowed.
@@ -113,7 +113,7 @@ Lines must not connect two buses with different nominal voltages.
 
 \begin{docsnote}{Note}
 
-To connect a line through a single end, add a bus at the open end and set BR to a nonzero value.
+To connect a line through a single end, see \hyperref[network:branches-open-at-one-end]{Branches Open at One End}.
 
 \end{docsnote}
 
@@ -218,9 +218,19 @@ Parameters are specified in \textbf{percent} on the \((S_{nom}, V_{B1})\) base:
 TRANSFO NAME FROMBUS TOBUS R X B1 B2 N PHI SNOM BR ;
 \end{Verbatim}
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2059}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6361}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1580}}
+@{}}
 \toprule\noalign{}
-Field & Description & Unit \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -235,7 +245,7 @@ Field & Description & Unit \\
 \texttt{N} & Transformer ratio magnitude & \% \\
 \texttt{PHI} & Transformer ratio phase angle & degree \\
 \texttt{SNOM} & Nominal apparent power (must not be zero) & MVA \\
-\texttt{BR} & Breaker status & \\
+\texttt{BR} & Breaker status (0 = open, other = closed), or two fields for the FROMBUS and TOBUS ends & \\
 \end{longtable}\end{small}
 
 A transformer is defined once, by one TRANSFO record or one TRFO record. RAMSES accepts one exception: a later TRANSFO record with the same name, the same FROMBUS and the same TOBUS replaces R, X, B1, B2, N, PHI, SNOM and BR of that transformer. The operating-point file exported by the power flow uses this to give the solved ratios to RAMSES. RAMSES refuses a repeated TRFO record, a TRANSFO record whose buses differ from those of the first definition or are swapped, and a TRANSFO record whose name belongs to a branch that is not a transformer.
@@ -260,7 +270,7 @@ All transformers are memorized, even those out of service. An out-of-service tra
 
 \begin{docsnote}{Note}
 
-To connect a transformer through a single end, add a bus at the open end and set BR to a nonzero value.
+To connect a transformer through a single end, see \hyperref[network:branches-open-at-one-end]{Branches Open at One End}.
 
 \end{docsnote}
 
@@ -336,8 +346,8 @@ NRTP NAME FROMBUS TOBUS GIJ BIJ GJI BJI GSI BSI GSJ BSJ BR ;
 \end{Verbatim}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2368}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7632}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2325}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7675}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -360,7 +370,7 @@ Description
 \texttt{BSI} & Shunt susceptance at bus \(i\) (pu) \\
 \texttt{GSJ} & Shunt conductance at bus \(j\) (pu) \\
 \texttt{BSJ} & Shunt susceptance at bus \(j\) (pu) \\
-\texttt{BR} & Breaker status (1 = closed/in service, 0 = open/out of service) \\
+\texttt{BR} & Breaker status (0 = open, other = closed), or two fields for the FROMBUS and TOBUS ends \\
 \end{longtable}\end{small}
 
 The orientation is \textbf{not arbitrary}: FROMBUS and TOBUS cannot be swapped. Only one NRTP record per two-port is allowed.
@@ -384,6 +394,24 @@ A non-reciprocal two-port \textbf{can} connect buses with different nominal volt
 All non-reciprocal two-ports are memorized, even those out of service. An out-of-service two-port has zero power flow but can be put into service during dynamic simulation.
 
 \end{docsnote}
+
+\section{Branches Open at One End}\label{network:branches-open-at-one-end}
+
+In RAMSES, the last field \texttt{BR} of a LINE, TRANSFO or NRTP record can be given as two fields, the breaker at the first bus and then the breaker at the second bus. This line is closed at bus 5 and open at bus 6:
+
+\begin{Verbatim}
+LINE 5-6  5  6  1.3225  13.225  41.352  9999.  1 0 ;
+\end{Verbatim}
+
+With one field, the value holds for both ends. SWITCH and TRFO records take one field only.
+
+\begin{docsnote}{Caution}
+
+The power flow (Helios) does not model a branch open at one end. For a LINE or TRANSFO it uses the first breaker field for the whole branch and ignores the second without a message, so the line above is closed at both ends in the power flow. It refuses an NRTP record with two breaker fields.
+
+\end{docsnote}
+
+For a file used by both programs, add a bus at the open end, connect the branch to it and set a single \texttt{BR} to a nonzero value.
 
 \section{Shunts}\label{network:shunts}
 

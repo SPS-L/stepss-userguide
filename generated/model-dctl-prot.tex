@@ -32,6 +32,8 @@ The relay monitors voltage \(V_{meas}\) at a specified bus:
 
 Once tripped, the controller is permanently latched and takes no further action.
 
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+
 \subsection{Parameters}\label{model-dctl-prot:parameters}
 
 \begin{small}\begin{longtable}[]{@{}ll@{}}
@@ -240,6 +242,8 @@ The controller latches once tripped and cannot reset. Its state is:
 - \texttt{0} = idle (within bounds)
 - \texttt{\ensuremath{-}1} = already tripped
 
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+
 \subsection{Parameters}\label{model-dctl-prot:parameters-3}
 
 \begin{small}\begin{longtable}[]{@{}
@@ -297,6 +301,8 @@ Trips a \textbf{synchronous generator} when its rotor speed exceeds a maximum th
 
 The timer resets if the speed returns within bounds. The controller latches permanently after tripping.
 
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+
 \subsection{Parameters}\label{model-dctl-prot:parameters-4}
 
 \begin{small}\begin{longtable}[]{@{}ll@{}}
@@ -343,6 +349,8 @@ For each monitored branch \(k\):
 \[\text{if } |S_k| > \text{oversize\_factor} \times S_{max,k}: \quad \text{disconnect branch } k\]
 
 The action is immediate (no time delay); the oversize factor allows temporary overloads.
+
+After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-5}
 

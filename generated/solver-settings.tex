@@ -227,9 +227,9 @@ Default: \texttt{F}. With \texttt{F}, every admittance is computed once at the n
 taken from the previous time step. The rescaling applies under both reference frames, \texttt{\$OMEGA\_REF\ SYN} and \texttt{\$OMEGA\_REF\ COI}. An inductive reactance \(X = \omega L\) and a capacitive susceptance \(B = \omega C\) grow with frequency, a capacitive reactance \(X = -1/(\omega C)\) and an inductive susceptance \(B = -1/(\omega L)\) shrink with it, and resistances are unchanged:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6153}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1826}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2022}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6297}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1757}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1946}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -247,13 +247,13 @@ Series reactance of a line or transformer, inductive (\(X > 0\)) & \(X\) & \(\nu
 Series reactance of a line or transformer, capacitive (\(X < 0\)) & \(X\) & \(X/\nu\) \\
 Shunt susceptance of a branch end or a \texttt{SHUNT}, capacitive (\(B > 0\)) & \(B\) & \(\nu B\) \\
 Shunt susceptance of a branch end or a \texttt{SHUNT}, inductive (\(B < 0\)) & \(B\) & \(B/\nu\) \\
-Reactance of an \texttt{IMPLOAD}, inductive (\(X > 0\)) & \(X\) & \(\nu X\) \\
-Reactance of an \texttt{IMPLOAD}, capacitive (\(X < 0\)) & \(X\) & \(X/\nu\) \\
+Reactance of an impedance load (\texttt{IMPLOAD} or \texttt{M\_}), inductive (\(X > 0\)) & \(X\) & \(\nu X\) \\
+Reactance of an impedance load (\texttt{IMPLOAD} or \texttt{M\_}), capacitive (\(X < 0\)) & \(X\) & \(X/\nu\) \\
 \end{longtable}\end{small}
 
 A series admittance \(g + jb\) is converted to \(R + jX\) with \(R = g/(g^2+b^2)\) and \(X = -b/(g^2+b^2)\), its reactance is rescaled, and the result is converted back, so the resistance of a branch stays at its nominal value. The origin side of a branch uses the speed of the island of its origin bus, and the extremity side that of its extremity bus.
 
-The branch flows reported as observables, shown in the run-time display, and read by discrete controllers are computed with the same rescaled admittances, so they always agree with the network solution. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
+The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, while the network solution of that step is computed with the speed known before it, so the two differ slightly while the speed changes. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
 
 \section{Parallel Computing}\label{solver-settings:parallel-computing}
 

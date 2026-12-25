@@ -897,9 +897,9 @@ In Python, the contingency file is passed to \texttt{pf.run\_contingencies(file=
 The following table summarises which records are used by the power flow and by RAMSES respectively.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2568}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3762}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3670}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2293}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4074}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3633}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -915,13 +915,13 @@ RAMSES
 \endlastfoot
 BUS & All 6 fields (QSHUNT optional) & First 2 fields (NAME, VNOM) \\
 BUSDC & All fields & All fields \\
-LINE & All fields & All fields \\
+LINE & All fields, \hyperref[doc:network]{first breaker field} only & All fields \\
 SWITCH & All fields & All fields \\
-NRTP & All fields & All fields \\
-TRANSFO & All fields & All fields \\
+NRTP & All fields, \hyperref[doc:network]{one breaker field} only; a second is refused & All fields \\
+TRANSFO & All fields, \hyperref[doc:network]{first breaker field} only & All fields \\
 TRFO & All fields & Fields 1 to 9 and 15 only \\
 SHUNT & Ignored & All fields \\
-GENER & All fields & Ignored \\
+GENER & All fields & Bus name only, for the \hyperref[doc:dyn-records]{warning about automatic loads} \\
 SVC & All fields & Ignored \\
 ACDC & All fields & Ignored \\
 SLACK & Used & Used \\

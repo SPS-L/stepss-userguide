@@ -50,6 +50,12 @@ For each of the two pairs, exactly one member must be zero. RAMSES stops with
 
 \end{docsnote}
 
+\begin{docsnote}{Sign of explicit powers}
+
+In \texttt{SYNC\_MACH} and \texttt{INJEC} records, \texttt{P} and \texttt{Q} are powers \textbf{injected} into the network, so a dynamic load given by explicit powers needs negative values. In \texttt{IMPLOAD} records they are powers \textbf{consumed}, so a load has positive values. The fractions \texttt{FP} and \texttt{FQ} need no sign: they take a share of the bus injection, whatever its direction.
+
+\end{docsnote}
+
 \texttt{P} and \texttt{Q} are physical powers in MW and Mvar; RAMSES divides them by the system
 base to obtain per unit. See
 \hyperref[doc:ref-init]{Reference Frames \& Initialization} for how these
@@ -119,10 +125,20 @@ parameters:
 IMPLOAD loadname BUS_NAME FP FQ P Q ;
 \end{Verbatim}
 
-A constant-impedance load holds its admittance fixed at the value implied by the
-initial voltage, so its power varies with the square of the bus voltage. The record
-has exactly six fields; the \texttt{FP}/\texttt{FQ}/\texttt{P}/\texttt{Q} group behaves as described in
-\hyperref[dyn-records:common-injection-fields]{Common Injection Fields}.
+The record has exactly six fields; the \texttt{FP}/\texttt{FQ}/\texttt{P}/\texttt{Q} group behaves as described in
+\hyperref[dyn-records:common-injection-fields]{Common Injection Fields}, with explicit powers counted as consumption. Each name must be
+unique, and names starting with \texttt{M\_} are reserved for the automatic loads described below. A record at a bus with zero
+initial voltage is skipped with a message in the log.
+
+The load is a constant admittance, set by the initial voltage \(V_0\) and the initial consumed powers \(P_0\) and \(Q_0\):
+
+\[G = \frac{P_0}{V_0^2}, \qquad B = -\frac{Q_0}{V_0^2}\]
+
+so that its power varies with the square of the bus voltage:
+
+\[P = P_0\left(\frac{V}{V_0}\right)^2, \qquad Q = Q_0\left(\frac{V}{V_0}\right)^2\]
+
+The load has no dynamics, no limits and no frequency dependence. The one exception is \hyperref[doc:solver-settings]{\texttt{\$NET\_FREQ\_UPD\ T}}, which rescales its reactance with the island speed in the network solution; the powers reported for the load still use the nominal admittance.
 
 Any bus injection left unclaimed after all records are processed becomes an automatic impedance load; see \hyperref[doc:ref-init]{Initialization Procedure}.
 

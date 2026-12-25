@@ -104,7 +104,7 @@ The Java GUI documented in this guide comes two ways, both on the [releases page
 
 To compile user-defined models (CODEGEN), the toolchain is **GNU Fortran**, because the URAMSES kit STEPSS carries is a gfortran build:
 
-- **Windows**: MSYS2, then `pacman -S mingw-w64-x86_64-gcc-fortran mingw-w64-x86_64-openblas make`
+- **Windows**: MSYS2, then `pacman -S mingw-w64-ucrt-x86_64-gcc-fortran mingw-w64-ucrt-x86_64-openblas make`
 - **Linux** (Debian, Ubuntu): `sudo apt install gfortran make libopenblas-dev`
 - **macOS**: `brew install gcc openblas`
 

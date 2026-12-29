@@ -54,7 +54,7 @@ form. Every image is in `figures/`.
 
 Front matter: `generated/license`. Then eight parts.
 
-**Part I, General:** `generated/overview`, `generated/install`,
+**Part I, General:** `generated/overview`, `generated/install`, `generated/updating`,
 `generated/quickstart`, `generated/files`, `generated/network`
 
 **Part II, The graphical interface:** `generated/gui-first-run`,

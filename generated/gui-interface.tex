@@ -264,8 +264,8 @@ Where a model of your own becomes part of the simulator, in the order the button
 run:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3387}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6613}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3535}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6465}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -279,7 +279,7 @@ What it does
 \endlastfoot
 \textbf{Load files for Codegen} & Takes one or more model descriptions in the \hyperref[doc:user-models]{CODEGEN language} \\
 \textbf{Run Codegen} & Translates them into Fortran, reporting each block with its equation and state counts \\
-\textbf{Display loaded files} & Lists the Fortran files generated so far, not the descriptions that were read \\
+\textbf{Display generated files} & Lists the Fortran files generated so far \\
 \textbf{Save converted files} & Writes the generated \texttt{.f90} out \\
 \textbf{Compile} & Builds and links it against the engine, giving a custom simulator \\
 \textbf{Save executable} & Keeps that simulator, rather than rebuilding it next time \\

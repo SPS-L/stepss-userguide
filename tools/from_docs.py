@@ -66,6 +66,7 @@ MANIFEST: list[tuple[str, str, str]] = [
     # Part: general
     ("getting-started/overview", "overview", "A quick overview of STEPSS"),
     ("getting-started/installation", "install", "Installing STEPSS"),
+    ("getting-started/updating", "updating", "Updating STEPSS"),
     ("getting-started/quickstart", "quickstart", "Driving the engines: GUI and Python"),
     ("user-guide/file-formats", "files", "Organisation of the data files"),
     ("user-guide/network", "network", "Modelling of network components"),

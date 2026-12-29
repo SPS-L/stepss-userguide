@@ -19,8 +19,6 @@ scoop update
 scoop update stepss
 \end{Verbatim}
 
-The first command refreshes the list of versions, the second installs the new one.
-
 \textbf{macOS}
 
 In Terminal:
@@ -39,8 +37,6 @@ sudo apt update
 sudo apt install --only-upgrade stepss
 \end{Verbatim}
 
-STEPSS is also updated together with the rest of the system.
-
 \textbf{Python}
 
 For STEPSS in Python:
@@ -49,11 +45,11 @@ For STEPSS in Python:
 pip install --upgrade stepss
 \end{Verbatim}
 
-A new release can take a short while to reach the package managers. If yours does not offer it yet, try again later.
+If the new version is not offered yet, try again later.
 
 \section{If you used an installer}\label{updating:if-you-used-an-installer}
 
-An installation from a downloaded \texttt{.msi}, \texttt{.dmg} or \texttt{.deb} does not update itself. Change to the package manager once, and later updates need only the commands above:
+Change to the package manager once, and later updates need only the commands above:
 
 \begin{itemize}
 \tightlist
@@ -62,14 +58,12 @@ An installation from a downloaded \texttt{.msi}, \texttt{.dmg} or \texttt{.deb} 
 \item
   \textbf{macOS:} move STEPSS from Applications to the Trash, then install it with \hyperref[doc:install]{Homebrew}.
 \item
-  \textbf{Debian and Ubuntu:} set up the \hyperref[doc:install]{APT repository}, then run the commands above. There is nothing to remove.
+  \textbf{Debian and Ubuntu:} set up the \hyperref[doc:install]{APT repository}, then run the commands above.
 \end{itemize}
 
 \section{Checking your version}\label{updating:checking-your-version}
 
-STEPSS GUI looks for a new version when it starts and shows a notice if there is one. \textbf{Help}, then \textbf{Check for updates} (\texttt{F3}) asks at any time, and \textbf{Help}, then \textbf{About} (\texttt{F4}) shows the version you have. To turn the check at startup off, use the \textbf{Tools} menu.
-
-What changed in each version is in the Changelog, which \textbf{Help}, then \textbf{Changelog} (\texttt{F2}) also opens.
+STEPSS GUI tells you at startup when there is a new version. To check at any time, use \textbf{Help}, then \textbf{Check for updates} (\texttt{F3}).
 
 \section{See Also}\label{updating:see-also}
 
@@ -78,5 +72,5 @@ What changed in each version is in the Changelog, which \textbf{Help}, then \tex
 \item
   \hyperref[doc:install]{Installation}, for a first installation
 \item
-  Releases, what the version numbers mean
+  Changelog, what changed in each version
 \end{itemize}

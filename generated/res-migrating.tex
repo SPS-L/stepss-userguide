@@ -44,3 +44,31 @@ Governor & \texttt{GOVCLASM}, \texttt{GOVNUC} & None; the nearest is \hyperref[d
 Governor & \texttt{GASTURBM} & None; the nearest is \hyperref[doc:model-tor-ieee-gas]{\texttt{GGOV1}} \\
 Governor & \texttt{GOVHYDR} & None; the nearest is \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_PID}} \\
 \end{longtable}\end{small}
+
+\section{DC3A}\label{res-migrating:dc3a}
+
+The exciter \texttt{DC3A} keeps its name, but its data have a new order and 13 values instead of 14. RAMSES does not recognise a line in the old order, so rewrite each one by hand.
+
+Old line:
+
+\begin{Verbatim}
+EXC DC3A Kvcomp Rc Xc TR TRH KV VRMAX VRMIN TE KE E1 SE1 E2 SE2
+\end{Verbatim}
+
+New line:
+
+\begin{Verbatim}
+EXC DC3A RC XC TR KE TE KV VRMAX VRMIN TRH EFD1 SEEFD1 EFD2 SEEFD2
+\end{Verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{Kvcomp} is removed. If it was 1, copy the other values to their new positions. If it had another positive value, also divide \texttt{RC}, \texttt{XC} and \texttt{KV} by it.
+\item
+  \texttt{E1}, \texttt{SE1}, \texttt{E2} and \texttt{SE2} are now called \texttt{EFD1}, \texttt{SEEFD1}, \texttt{EFD2} and \texttt{SEEFD2}.
+\item
+  \texttt{KE} = 0 is no longer used as zero: RAMSES replaces it with the value that makes the regulator output zero at the initial operating point.
+\end{itemize}
+
+The parameters are described under \hyperref[doc:model-exc-ieee-dc]{DC3A}.

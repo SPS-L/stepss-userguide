@@ -504,6 +504,8 @@ SUBNET GRID1 50. D1 D2 D3 ;
 
 Buses that are in no SUBNET record form the main network, which uses the system base power.
 
+Per-unit quantities on the base power of the network, such as the power \texttt{Po} of a \texttt{LOAD} in a \hyperref[doc:disturbances]{\texttt{CHGPRM}} disturbance, are on \texttt{SBASE} for the equipment inside the subnetwork.
+
 \begin{itemize}
 \tightlist
 \item
@@ -517,6 +519,16 @@ Buses that are in no SUBNET record form the main network, which uses the system 
 When a subnetwork is connected to the main network at several buses, RAMSES adds internal links between these buses. They appear in the results with names such as \texttt{DA\_\ 1-\ 2}, and their flows are always zero.
 
 Subnetworks are used by RAMSES only. To reduce the simulation time, see \hyperref[doc:solver-settings]{Subnetwork Latency}.
+
+\section{Zones}\label{network:zones}
+
+A zone gives a name to a group of buses:
+
+\begin{Verbatim}
+ZONE NAME BUS1 BUS2 ... ;
+\end{Verbatim}
+
+Zones do not change the simulation. Use them in Python to select the buses of a \hyperref[doc:py-api]{subsystem}.
 
 \section{Next Steps}\label{network:next-steps}
 

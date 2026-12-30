@@ -37,9 +37,9 @@ Signal
 
 Each slot is optional and appears at most once; the slots may come in any order, but all of them sit between the \texttt{EXC} line and the \texttt{TOR} line. A slot that is left out contributes nothing: its signal is zero at the summation point and never wins at a take-over gate.
 
-Where a signal enters the exciter is a datum of the exciter, not of the slot. The exciters carry the selectors \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC}, one per signal the standard lets the user place, and their values follow the letters of the exciter's figure in the standard: in most models 1 is the summation point (a), 2 the take-over gate at the voltage error (b), and 3, where the figure has it, the take-over gate at the regulator output (c). The section of each exciter lists what its selectors mean. Signals that the standard draws at a single place have no selector.
+The place where a signal enters the exciter is chosen in the data of the exciter, with the selectors \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC}. In most models, 1 is the summation point, 2 the take-over gate at the voltage error, and 3 the take-over gate at the regulator output. The section of each exciter lists its selectors and their values. A signal that has a single possible place has no selector.
 
-The slots feed the IEEE Std 421.5-2016 exciters of the \hyperref[doc:model-exc-ieee-dc]{DC}, \hyperref[doc:model-exc-ieee-ac]{AC} and \hyperref[doc:model-exc-ieee-st]{ST} pages; \texttt{DC3A}, whose figure has none of these inputs, ignores them. The other exciters ignore all four.
+The slots feed the IEEE Std 421.5-2016 exciters of the \hyperref[doc:model-exc-ieee-dc]{DC}, \hyperref[doc:model-exc-ieee-ac]{AC} and \hyperref[doc:model-exc-ieee-st]{ST} pages; \texttt{DC3A} has none of these inputs and ignores them. \texttt{CONSTANT}, \texttt{GENERIC1}, \texttt{GENERIC2} and \texttt{AVR\_DG} also ignore all four.
 
 The generator of the \hyperref[doc:ts-5bus]{5-bus test system}, with an AC4C exciter, a PSS1A stabilizer and an OEL3C limiter:
 
@@ -53,8 +53,6 @@ SYNC_MACH   G   5   1.   1.   0.   0.   500. 460.  4.  0.  2.05
 \end{Verbatim}
 
 \section{Model Families}\label{model-exc:model-families}
-
-The models are documented by family, one page each.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4092}}

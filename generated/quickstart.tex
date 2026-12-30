@@ -4,7 +4,7 @@
 
 \chapter{Driving the engines: GUI and Python}\label{doc:quickstart}
 
-This page shows the shortest path through a study in each \hyperref[doc:overview]{edition}. New to STEPSS? \hyperref[doc:gui-first-run]{First Run} opens a bundled test system and simulates it without any data of your own.
+This page gives the main steps of a study in each \hyperref[doc:overview]{edition}. New to STEPSS? \hyperref[doc:gui-first-run]{First Run} opens a bundled test system and simulates it without any data of your own.
 
 \section{Typical Workflow}\label{quickstart:typical-workflow}
 
@@ -16,7 +16,7 @@ This page shows the shortest path through a study in each \hyperref[doc:overview
 \item
   \textbf{Set up power flow data}: Define generators, loads, and the slack bus
 \item
-  \textbf{Run the power flow}: compute the initial operating point and export the LFRESV file
+  \textbf{Run the power flow}: compute the initial operating point and save it as a file of \texttt{LFRESV} records (the solved bus voltages), from which the dynamic simulation starts
 \item
   \textbf{Add dynamic models}: Specify synchronous machines, excitation systems, speed governors, loads, and controllers
 \item
@@ -39,7 +39,7 @@ Episode 2 of the video series, \emph{Your First Power Flow and Dynamic Simulatio
 
 \textbf{STEPSS GUI}
 
-The window is six tabs, used left to right:
+The window has six tabs, used from left to right:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -47,7 +47,7 @@ The window is six tabs, used left to right:
   \textbf{Launch STEPSS}, from your applications
 \item
   \textbf{Get a case.} \textbf{File}, then \textbf{Open Examples} offers four complete test
-  systems and fills in every file slot. Otherwise load your own on the \textbf{System
+  systems and loads all their files. Otherwise load your own on the \textbf{System
   Data} tab, which takes the system data files and the disturbance file
 \item
   On \textbf{Observables}, tick what to record, and optionally set a quantity to plot
@@ -74,6 +74,9 @@ For the full walkthrough on a real case, see
 pip install stepss
 \end{Verbatim}
 \item
+  \textbf{Get a case.} Download the \hyperref[doc:ts-nordic]{Nordic test system} and run
+  the scripts below from its folder
+\item
   \textbf{Run a simulation}:
 
 \begin{Verbatim}
@@ -81,15 +84,16 @@ import stepss
 
 # Configure the case
 case = stepss.cfg()
-case.addData("data.dat")
-case.addData("volt_rat.dat")
-case.addData("settings.dat")
-case.addObs("obs.obs")
-case.addDst("disturbance.dst")
+case.addData("lf_A.dat")         # network and power-flow solution
+case.addData("dyn_A.dat")        # dynamic models
+case.addData("settings1.dat")    # solver settings
+case.addObs("obs.dat")           # what to record
+case.addDst("trip_gen.dst")      # disturbance: trip of generator g2
+case.addTrj("output.trj")        # results file
 
 # Run
 ram = stepss.sim()
-ram.execSim(case, 150.0)
+ram.execSim(case)
 \end{Verbatim}
 \item
   \textbf{Extract and plot results}:
@@ -119,33 +123,31 @@ See the \hyperref[doc:py-api]{Python API Reference} for the complete interface.
   \textbf{Launch STEPSS} and load the network and power-flow data files on the
   \textbf{System Data} tab
 \item
-  Go to \textbf{Power Flow Simulation} and click \textbf{Run power flow}. The pane reports bus
-  voltages and angles, the generator table with its limits, and the system power
-  balance
+  Go to \textbf{Power Flow Simulation} and click \textbf{Run power flow}. The pane reports whether it
+  converged
 \item
-  Inspect the result with the buttons below the pane, and press \textbf{Add Helios results to data} to feed the solution into the dynamic simulation
+  View the bus voltages, branch flows, generators and power balance with the buttons below the pane, and press \textbf{Add Helios results to data} to feed the solution into the dynamic simulation
 \end{enumerate}
 
 See \hyperref[doc:gui-interface]{The Interface} for what each control does.
 
 \textbf{STEPSS in Python}
 
-\texttt{HeliosSession} follows load, then modify, then solve, then query:
+Load the data in a \texttt{HeliosSession}, solve, and read the results:
 
 \begin{Verbatim}
 from stepss.helios import HeliosSession
 
 with HeliosSession() as pf:
-    pf.load_file('network.dat')
-    pf.load_file('powerflow.dat')
+    pf.load_file('lf_A.dat')
     converged = pf.solve()
 
     v, angle = pf.get_bus_voltage('1041')
-    pf.export_voltages('volt_rat.dat')   # the LFRESV file RAMSES initialises from
+    pf.write_voltrat('volt_rat.dat')   # solution, for a dynamic simulation
 \end{Verbatim}
 
-\texttt{export\_voltages} writes the same LFRESV file the GUI's \textbf{Add Helios results
-to data} feeds back into the case. See
+\texttt{write\_voltrat} writes the solved bus voltages and transformer ratios, from which a
+dynamic simulation starts. The file \texttt{lf\_A.dat} of this case already contains them. See
 \hyperref[doc:py-helios]{Power Flow with Helios} for the full interface, including
 redispatch and contingency screening.
 

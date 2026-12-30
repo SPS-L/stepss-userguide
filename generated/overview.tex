@@ -8,7 +8,7 @@
 
 \section{The Three Modules}\label{overview:the-three-modules}
 
-STEPSS includes three tightly integrated modules:
+STEPSS includes three modules:
 
 \begin{figure}[htbp]
 \centering
@@ -54,8 +54,7 @@ Each module can be used independently:
 
 \section{Two Editions}\label{overview:two-editions}
 
-STEPSS is the name of the platform, not of any one program. It reaches users in
-two editions, which drive the same engines and read the same data files:
+STEPSS comes in two editions, which use the same engines and read the same data files:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2085}}
@@ -78,15 +77,9 @@ Use it for
 \textbf{STEPSS in Python} & the \texttt{stepss} Python package & Scripting, parameter sweeps, and the scientific Python stack \\
 \end{longtable}\end{small}
 
-Neither edition wraps the other. Both are front ends onto the same Fortran
-engines, so a case built in one runs unchanged in the other.
+A case prepared in one edition runs unchanged in the other, and both can plot the results.
 
-They do not carry identical toolchains. The GUI bundles all three modules plus
-the DYNGRAPH trajectory extractor. \texttt{stepss} bundles RAMSES and Helios,
-so \textbf{CODEGEN is the one capability it lacks}: writing your own models needs the
-GUI or \hyperref[doc:cg-studio]{CODEGEN Studio}.
-
-Both editions plot the simulated curves: the GUI through the DYNGRAPH viewer, STEPSS in Python through Matplotlib.
+STEPSS GUI includes all three modules. STEPSS in Python includes Helios and RAMSES but \textbf{not CODEGEN}: to write your own models, use the GUI or \hyperref[doc:cg-studio]{CODEGEN Studio}.
 
 Install either from \hyperref[doc:install]{Installation}.
 
@@ -116,7 +109,7 @@ Three implicit integration methods are available: Backward Euler, Trapezoidal an
 
 \subsection{Solver Acceleration}\label{overview:solver-acceleration}
 
-The solver was developed for simulations that last longer (long-term stability studies) or involve larger models (to account for active distribution networks). It gets its speed from two techniques:
+Two techniques make long simulations and large models faster:
 
 \begin{itemize}
 \tightlist
@@ -152,11 +145,11 @@ The user-defined model types are:
   \textbf{Two-ports} (TWOP): components connecting two buses
 \end{itemize}
 
-The user model is \textbf{compiled, not interpreted}, resulting in efficient number-crunching code. The model descriptions are plain text files that can be shared freely, and the descriptions of the models RAMSES ships can be downloaded from their pages in the \hyperref[doc:model-index]{Model Reference}.
+The model descriptions are plain text files that can be shared freely, and the descriptions of the models RAMSES ships can be downloaded from their pages in the \hyperref[doc:model-index]{Model Reference}.
 
 \subsection{CODEGEN Studio}\label{overview:codegen-studio}
 
-\hyperref[doc:cg-studio]{CODEGEN Studio} is a browser-based visual editor for building CODEGEN models. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, and export a valid model file. It can also import existing DSL files for visual inspection and editing.
+\hyperref[doc:cg-studio]{CODEGEN Studio} is a browser-based visual editor for building CODEGEN models. You drag blocks onto a canvas, connect them, and export the model file for CODEGEN. It can also open existing model files.
 
 \section{Next Steps}\label{overview:next-steps}
 

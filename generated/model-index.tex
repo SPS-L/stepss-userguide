@@ -4,12 +4,9 @@
 
 \chapter{The model library}\label{doc:model-index}
 
-This is the catalogue of models RAMSES can load. Each family has its own page with
-equations, parameters in declaration order, and worked examples. For the record
-syntax that references these models, see
-\hyperref[doc:dyn-records]{Dynamic Data Records}.
+All the models of RAMSES, by family. The table of each family gives the page with its equations, parameters in record order and examples. For the syntax of the records, see \hyperref[doc:dyn-records]{Dynamic Data Records}.
 
-Write a model's name in the data file exactly as it appears below: names are case sensitive.
+Write the model names exactly as below: they are case sensitive.
 
 \section{Exciters}\label{model-index:exciters}
 
@@ -45,8 +42,8 @@ Documented on
 \hyperref[doc:model-tor]{Governor Models}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5196}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4804}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5492}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4508}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -60,10 +57,9 @@ Documented on
 \endlastfoot
 \texttt{CONSTANT}, \texttt{1ST\_ORDER}, \texttt{HYDRO\_DG} & \hyperref[doc:model-tor-generic]{Basic and Generic Governors} \\
 \texttt{DEGOV1} & \hyperref[doc:model-tor-other]{Other Governors} \\
-\texttt{GAST}, \texttt{HYGOV} & \hyperref[doc:model-tor-ieee-gas]{Gas} and \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
 \texttt{TGOV1}, \texttt{IEEEG1}, \texttt{IEEEG1\_LCFB1}, \texttt{IEESGO} & \hyperref[doc:model-tor-ieee-steam]{Steam Turbine Governors} \\
-\texttt{GGOV1}, \texttt{GT1}, \texttt{CIGRE\_GT}, \texttt{CIGRE\_CCPP} & \hyperref[doc:model-tor-ieee-gas]{Gas Turbine Governors} \\
-\texttt{HGOV\_MH}, \texttt{HGOV\_PID}, \texttt{HGOV\_DD}, \texttt{HGOV\_LL}, \texttt{HGOV\_PID\_KAPLAN} & \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
+\texttt{GAST}, \texttt{GGOV1}, \texttt{GT1}, \texttt{CIGRE\_GT}, \texttt{CIGRE\_CCPP} & \hyperref[doc:model-tor-ieee-gas]{Gas Turbine Governors} \\
+\texttt{HYGOV}, \texttt{HGOV\_MH}, \texttt{HGOV\_PID}, \texttt{HGOV\_DD}, \texttt{HGOV\_LL}, \texttt{HGOV\_PID\_KAPLAN} & \hyperref[doc:model-tor-ieee-hydro]{Hydro Turbine Governors} \\
 \end{longtable}\end{small}
 
 \section{Injectors}\label{model-index:injectors}
@@ -138,8 +134,7 @@ Documented on
 
 \section{The Synchronous Machine}\label{model-index:the-synchronous-machine}
 
-The machine itself is not selected by name; every \texttt{SYNC\_MACH} record uses the same
-model, parameterised by the record's own fields.
+Every \texttt{SYNC\_MACH} record uses the same machine model.
 
 \begin{itemize}
 \tightlist

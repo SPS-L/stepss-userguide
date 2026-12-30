@@ -4,7 +4,7 @@
 
 \chapter{The Kundur two-area system}\label{doc:ts-kundur}
 
-The Kundur two-area system is the standard benchmark for inter-area oscillation studies: two symmetric areas connected by a weak tie, each with two 900 MVA synchronous generators (11 buses, 4 machines, 60 Hz). The RAMSES implementation uses the Kundur-book machine models with \texttt{ST1C} exciters, \texttt{PSS1A} stabilizers and \texttt{IEEEG1} steam turbine-governors, and ships two dynamic data variants, with and without power system stabilizers, so the damping of the inter-area mode can be compared directly.
+The Kundur two-area system is the standard benchmark for inter-area oscillation studies: two symmetric areas connected by a weak tie, each with two 900 MVA synchronous generators (11 buses, 4 machines, 60 Hz). The machine data are those of Kundur's book, with \texttt{ST1C} exciters, \texttt{PSS1A} stabilizers and \texttt{IEEEG1} steam turbine-governors. There are two dynamic data files, with and without power system stabilizers (PSS), to compare the damping of the inter-area mode.
 
 \textbf{Repository:} \href{https://github.com/SPS-L/stepss-Kundur-Two-Area-System}{SPS-L/stepss-Kundur-Two-Area-System}
 
@@ -20,17 +20,20 @@ Episode 9 of the video series, \emph{Inter-area Oscillations on Kundur Two-Area}
 import stepss
 
 case = stepss.cfg()
-case.addData('lf.dat')            # power-flow data
-case.addData('dyn.dat')           # dynamic data (use dyn_noPSS.dat for the no-PSS variant)
+case.addData('lf.dat')            # network and power-flow solution
+case.addData('dyn.dat')           # dynamic data (dyn_noPSS.dat: without PSS)
 case.addData('solveroptions.dat') # solver settings
-case.addDst('disturb.dst')        # +0.5 pu load step on L9 at t = 1 s, 60 s horizon
+case.addDst('disturb.dst')        # +0.5 pu load step on L9 at t = 1 s, stops at t = 60 s
 case.addObs('obs.dat')            # observables to record
+case.addTrj('output.trj')         # results file
 
 sim = stepss.sim()
 sim.execSim(case)
 \end{Verbatim}
 
-Running the same disturbance with \texttt{dyn.dat} and \texttt{dyn\_noPSS.dat} (PSS gain set to zero) demonstrates the poorly damped inter-area oscillation and its stabilization by the PSS.
+With \texttt{dyn.dat}, the PSS damp the oscillation between the two areas. With \texttt{dyn\_noPSS.dat}, the PSS gain is zero and the oscillation grows: the run stops at about \(t = 36.5\) s, when the voltage at bus 8 falls below 0.6 pu, and \texttt{execSim()} raises \texttt{RAMSESError}. The results up to that time are in \texttt{output.trj}.
+
+The system is also included in STEPSS GUI, under \textbf{File}, then \textbf{Open Examples}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -53,7 +56,7 @@ P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (two-are
 \item
   \hyperref[doc:ts-index]{Test Systems}, the other benchmark networks
 \item
-  \hyperref[doc:eigenanalysis]{Eigenanalysis}, analyse the inter-area mode this system is built to show
+  \hyperref[doc:eigenanalysis]{Eigenanalysis}, the modes of this system
 \item
   \hyperref[doc:model-exc-ieee-st]{IEEE ST Exciters} and \hyperref[doc:model-exc-pss]{Stabilizers and Limiters}, the \texttt{ST1C} exciter and \texttt{PSS1A} stabilizer used here
 \item

@@ -18,23 +18,27 @@ A disturbance, \texttt{STOP} included, is applied at the end of the time step th
 
 \section{Continue Solver}\label{disturbances:continue-solver}
 
-Defines solver settings. \textbf{Must be the first line} of the disturbance file:
+Sets the integration method and the time step from the given time onwards. \textbf{Must be the first line} of the disturbance file:
 
 \begin{Verbatim}
 time(s) CONTINUE SOLVER disc_meth max_h(s) min_h(s) latency(pu) upd_over
 \end{Verbatim}
+
+\textbf{Time step} (\texttt{max\_h}, \texttt{min\_h}): the largest and the smallest time step that RAMSES may use, in seconds.
+
+\textbf{Latency tolerance} (\texttt{latency}): a machine or injector whose apparent power varies by less than this value is treated as latent, and is not solved at every time step. This makes the simulation faster but less accurate. \texttt{0.} switches latency off. See also \hyperref[doc:solver-settings]{Latency Settings}.
 
 \textbf{Discretization method} (\texttt{disc\_meth}):
 - \texttt{TR}: Trapezoidal
 - \texttt{BE}: Backward Euler
 - \texttt{BD}: BDF2
 
-\textbf{Jacobian update override} (\texttt{upd\_over}):
-- \texttt{ALL}: Force a full Jacobian refactorisation
-- \texttt{NET}: Force a refactorisation of the network Jacobian
-- \texttt{ABL}: Force an update of the injector Jacobian at every bus
-- \texttt{IBL}: Force nothing in addition, but keep the bus Jacobian updates already requested by the other disturbances applied at this time instant
-- \texttt{NOT}: Override, discarding even those; the bus Jacobian flags are restored to their values on entry
+\textbf{Jacobian update} (\texttt{upd\_over}): which Jacobian matrices are updated when this record is applied:
+- \texttt{ALL}: all of them
+- \texttt{NET}: the network Jacobian
+- \texttt{ABL}: the injector Jacobians at every bus
+- \texttt{IBL}: only the injector Jacobians that other disturbances at the same time require
+- \texttt{NOT}: none, not even those that other disturbances at the same time require
 
 \textbf{Example}:
 
@@ -135,7 +139,7 @@ The fault has an impedance of \texttt{rfault\ +\ j*xfault} to ground:
 
 \section{Three-Phase Short-Circuit (Voltage)}\label{disturbances:three-phase-short-circuit-voltage}
 
-Apply a fault through a reactance that brings the voltage of the bus to a given value. RAMSES connects a shunt susceptance \(B_{fault}\) (pu) at the bus, with the currents \(i_x = -B_{fault}\, v_y\) and \(i_y = B_{fault}\, v_x\), and searches its value. The device that applies the fault is added automatically; there is no record to write for it.
+Apply a fault through a reactance that brings the voltage of the bus to a given value. RAMSES finds the reactance.
 
 \begin{Verbatim}
 time(s) VFAULT BUS name_of_bus Voltage_after_fault(pu)
@@ -149,14 +153,16 @@ time(s) CLEAR BUS name_of_bus
 10.100 CLEAR BUS 1044
 \end{Verbatim}
 
-RAMSES solves the first time step of the fault with a value of \(B_{fault}\), corrects the value by interpolation on the inverse of the voltage, and solves the same step again from its start, until the voltage at the end of that step is within 0.5 \% of the target. If 12 values are not enough, the simulation stops with a message. \(B_{fault}\) then stays constant until \texttt{CLEAR}, so the voltage moves away from the target as the machines and loads respond. Without a latency tolerance, the run is the same as with a \texttt{FAULT\ BUS} of zero resistance and a reactance of \(1/B_{fault}\) pu (converted to \ensuremath{\Omega}).
+The voltage at the end of the first time step of the fault is within 0.5 \% of the target. The fault reactance then stays constant until \texttt{CLEAR}, so the voltage moves away from the target as the machines and loads respond.
 
 \begin{itemize}
 \tightlist
 \item
   A target of at most 0.005 pu is applied as a \texttt{FAULT\ BUS} with zero impedance.
 \item
-  The simulation stops with a message if the bus is unknown, the target is missing or negative, or the target is not below the voltage that the bus has without the fault.
+  The simulation stops with a message if RAMSES finds no reactance that gives the target voltage.
+\item
+  It also stops with a message if the bus is unknown, the target is missing or negative, or the target is not below the voltage that the bus has without the fault.
 \item
   One \texttt{VFAULT} can be applied at a time. A second one before the \texttt{CLEAR} of the first stops the simulation.
 \item
@@ -175,13 +181,15 @@ Modify model parameters during the simulation.
 time(s) CHGPRM BRANCH name_of_line MAGN/PHAN +/-increment
 \end{Verbatim}
 
+\texttt{MAGN} changes the ratio of a transformer, with the increment in \%. \texttt{PHAN} changes its phase angle, with the increment in degrees.
+
 \subsection{Shunt Parameters}\label{disturbances:shunt-parameters}
 
 \begin{Verbatim}
 time(s) CHGPRM SHUNT name_of_shunt QNOM +/-increment
 \end{Verbatim}
 
-The increment is in Mvar and is per-unitized internally by RAMSES.
+The increment is the change of the nominal reactive power of the shunt, in Mvar.
 
 \subsection{Exciter Parameters}\label{disturbances:exciter-parameters}
 
@@ -245,20 +253,18 @@ This means the parameter P0 (resp. Q0) of the injector L\_11 is ramped by +50\% 
 time(s) JAC 'name_of_filename'
 \end{Verbatim}
 
-The export works in both reference frames, and the matrix
-written is exactly the linearised model that \hyperref[disturbances:run-small-signal-analysis]{\texttt{EIG}}
-reduces. Its last rows and columns are the centre-of-inertia speed equations,
-one per island, labelled \texttt{COI} in \texttt{\textless{}name\textgreater{}\_eqs.dat} and \texttt{\textless{}name\textgreater{}\_var.dat}
-(variable \texttt{omegaCOI1}, \texttt{omegaCOI2}, \ldots); see \hyperref[doc:eigenanalysis]{Reference frame}.
+Writes the Jacobian matrix of the linearised model at the given time. This is the
+matrix from which \hyperref[disturbances:run-small-signal-analysis]{\texttt{EIG}} computes the eigenvalues. It
+is written to four files: \texttt{\textless{}name\textgreater{}\_val.dat}, \texttt{\textless{}name\textgreater{}\_eqs.dat}, \texttt{\textless{}name\textgreater{}\_var.dat} and
+\texttt{\textless{}name\textgreater{}\_struc.dat}, where \texttt{\textless{}name\textgreater{}} is the name in the record.
 
-It writes four files: \texttt{\textless{}name\textgreater{}\_val.dat}, \texttt{\textless{}name\textgreater{}\_eqs.dat}, \texttt{\textless{}name\textgreater{}\_var.dat} and
-\texttt{\textless{}name\textgreater{}\_struc.dat}.
+The last rows and columns are for the speed of the centre of inertia, one per
+island. They are labelled \texttt{COI} in \texttt{\textless{}name\textgreater{}\_eqs.dat} and \texttt{\textless{}name\textgreater{}\_var.dat}, with the
+variables \texttt{omegaCOI1}, \texttt{omegaCOI2}, and so on.
 
 Several \texttt{JAC} and \texttt{EIG} records may be given for the same time. Each writes its files under its own name.
 
-These files are the raw matrices. To have RAMSES analyse them instead, use \texttt{EIG}
-below. A run that does both keeps the matrices and the analysis together if you
-\hyperref[doc:eigenanalysis]{save it as one archive}.
+To compute the eigenvalues, use the \texttt{EIG} record below.
 
 \section{Run Small-Signal Analysis}\label{disturbances:run-small-signal-analysis}
 
@@ -266,15 +272,15 @@ below. A run that does both keeps the matrices and the analysis together if you
 time(s) EIG 'name_of_filename'
 \end{Verbatim}
 
-Reduces the linearised model to a state matrix, solves the eigenproblem, and
-writes \texttt{\textless{}name\textgreater{}\_modes.dat}, \texttt{\textless{}name\textgreater{}\_pf.dat} and \texttt{\textless{}name\textgreater{}\_ms.dat}, all three
-carrying every mode.
-
-The record takes a basename and nothing else. \hyperref[doc:eigenanalysis]{Eigenanalysis} describes the output files, the reference frames and the conditions under which the analysis refuses to run.
+Computes the eigenvalues of the linearised model at the given time, and writes the
+modes, participation factors and mode shapes to \texttt{\textless{}name\textgreater{}\_modes.dat},
+\texttt{\textless{}name\textgreater{}\_pf.dat} and \texttt{\textless{}name\textgreater{}\_ms.dat}. The record has no other parameters.
+\hyperref[doc:eigenanalysis]{Eigenanalysis} describes the files and what to do if
+no results are produced.
 
 \section{Export Load Flow Snapshot}\label{disturbances:export-load-flow-snapshot}
 
-Takes a snapshot and exports the load flow at a specific time:
+Writes the bus voltages and the transformer data at the given time to a file, from which another simulation can start:
 
 \begin{Verbatim}
 time(s) LFRESV 'name_of_filename'
@@ -292,7 +298,7 @@ The file contains:
 
 To start a simulation from the snapshot, load the file after the network file. Its records replace the initial voltages and the data of the transformers of the same name.
 
-The file holds nothing else. It does not contain the status of lines, switches and non-reciprocal two-ports (\texttt{NRTP}), the susceptance and status of shunts, or which machines, injectors, two-ports and loads are in service. Set these in the data files if they changed before the snapshot. For a branch, set its breaker field or \hyperref[doc:network]{fields}.
+The file does not contain the status of lines, switches and non-reciprocal two-ports (\texttt{NRTP}), the susceptance and status of shunts, or which machines, injectors, two-ports and loads are in service. Set these in the data files if they changed before the snapshot. For a branch, set its breaker field or \hyperref[doc:network]{fields}.
 
 \section{Next Steps}\label{disturbances:next-steps}
 

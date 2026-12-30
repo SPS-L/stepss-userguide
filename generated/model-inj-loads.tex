@@ -158,8 +158,6 @@ load LOAD1: xPmaxLB = 1.000000000000 must be greater than 1
 The number of data given for injector LOAD1 do not match the demanded (  14/=  12 or   16).
 \end{Verbatim}
 
-A lower bound of exactly 1 is refused because \(x_P\) and \(x_Q\) start at 1. With an exponent of 2 they stay at 1, and rounding would make a limit of 1 act and release repeatedly. A value slightly above 1 is accepted.
-
 \subsubsection{Parameters for CHGPRM}\label{model-inj-loads:parameters-for-chgprm}
 
 \hyperref[doc:disturbances]{\texttt{CHGPRM}} uses the names of the table, written exactly as here, since upper and lower case differ. It can also change these parameters, computed at initialization:
@@ -275,7 +273,7 @@ INJEC  LOAD  LOAD2  BUS2
 
 \subsection{Description}\label{model-inj-loads:description-1}
 
-\texttt{vfd\_load} is a static load, a sum of three exponential terms in the voltage with a frequency factor, that switches to a constant admittance below a threshold voltage given in the record. The switch avoids the high currents, and the numerical difficulties, that a constant-power or constant-current characteristic causes in deep voltage dips. Unlike \texttt{LOAD}, the model has no recovery dynamics: the powers follow the voltage through a 3 ms filter.
+\texttt{vfd\_load} is a static load, a sum of three exponential terms in the voltage with a frequency factor, that switches to a constant admittance below a threshold voltage given in the record. The switch avoids the high currents that a constant-power or constant-current characteristic causes in deep voltage dips. Unlike \texttt{LOAD}, the model has no recovery dynamics: the powers follow the voltage through a 3 ms filter.
 
 \begin{figure}[htbp]
 \centering
@@ -428,7 +426,7 @@ INJEC  vfd_load  LOAD2  BUS2
 
 \subsection{Description}\label{model-inj-loads:description-2}
 
-The restorative load model represents loads that self-restore toward a nominal characteristic after a voltage disturbance. The load's active and reactive powers are governed by two internal recovery variables that evolve dynamically, allowing the simulation to capture the slow restoration of thermostatically controlled loads (heating, cooling) and similar self-restoring demand.
+The restorative load model represents loads that self-restore toward a nominal characteristic after a voltage disturbance. The load's active and reactive powers are governed by two internal recovery variables that evolve dynamically, for example to represent the slow restoration of thermostatically controlled loads (heating, cooling).
 
 \begin{figure}[htbp]
 \centering
@@ -545,7 +543,7 @@ INJEC  RESTLD  RESTLD1  BUS2
 
 \subsection{Description}\label{model-inj-loads:description-3}
 
-The simplest injector model: maintains constant active and reactive power consumption regardless of bus voltage or frequency. The power is fixed at its initial operating-point value. A small first-order filter (time constant \texttt{Tout}) drives the injected currents smoothly to their target values, preventing algebraic loops.
+A load of constant active and reactive power, whatever the bus voltage (above 0.1 pu) or frequency. The powers keep their initial values. The injected currents follow their target values through a first-order filter of time constant \texttt{Tout}.
 
 \begin{figure}[htbp]
 \centering
@@ -576,8 +574,6 @@ The powers are constant down to 0.1 pu. Below that voltage the divisor is consta
 \endlastfoot
 1 & \texttt{Tout} & Output filter time constant (recommended: 0.01 s) & s \\
 \end{longtable}\end{small}
-
-Initial conditions \(P_0\), \(Q_0\), \(V_0\) are computed automatically at initialization.
 
 \subsection{State Variables}\label{model-inj-loads:state-variables-3}
 
@@ -616,7 +612,7 @@ INJEC  PQ  LOAD_PQ  BUS3
 
 \subsection{Description}\label{model-inj-loads:description-4}
 
-Models an external network or generator cluster as a Th\'evenin equivalent: an ideal voltage source \(\bar{E}_{\mathrm{th}}\) behind a pure reactance \(X_{\mathrm{th}}\). The model computes the internal voltage magnitude and phase angle at initialization from the initial bus conditions and holds them constant during the simulation. It is useful for representing neighbouring system equivalents or simplified machine representations.
+Models an external network or generator cluster as a Th\'evenin equivalent: an ideal voltage source \(\bar{E}_{\mathrm{th}}\) behind a pure reactance \(X_{\mathrm{th}}\). The model computes the internal voltage magnitude and phase angle at initialization from the initial bus conditions and holds them constant during the simulation.
 
 \begin{figure}[htbp]
 \centering
@@ -665,7 +661,7 @@ Unit
 1 & \texttt{XTH} & Short-circuit power of the equivalent (converted to \(X_{\mathrm{th}}\) at initialization) & MVA \\
 \end{longtable}\end{small}
 
-Internal parameters \texttt{ETH} (Th\'evenin voltage magnitude, pu) and \texttt{phase} (internal angle, rad) are computed automatically.
+The Th\'evenin voltage magnitude \texttt{ETH} (pu) and angle \texttt{phase} (rad) are computed at initialization.
 
 \subsection{State Variables}\label{model-inj-loads:state-variables-4}
 
@@ -680,7 +676,7 @@ Variable & Description & Unit \\
 \texttt{ix} & Injected \(x\)-current & pu \\
 \end{longtable}\end{small}
 
-\textbf{Observables:} \texttt{P}, \texttt{Q} (in MW and Mvar at system base)
+\textbf{Observables:} \texttt{P}, \texttt{Q} (injected into the network, in MW and Mvar)
 
 \subsection{Usage Example}\label{model-inj-loads:usage-example-4}
 

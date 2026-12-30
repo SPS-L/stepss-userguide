@@ -4,13 +4,11 @@
 
 \chapter{Discrete controller models}\label{doc:model-dctl}
 
-Discrete controllers (DCTL) in RAMSES implement \textbf{event-driven logic} rather than continuous differential equations. They fire at specific simulation events (voltage crossing a threshold, a timer expiring, a tap position changing) and execute discrete actions such as tripping a generator, shedding load, or adjusting a transformer tap.
+Discrete controllers act on the system at discrete instants, for example when a voltage crosses a threshold or a delay expires. They trip equipment, shed load, move transformer taps, or monitor the simulation.
 
-A discrete controller is a \texttt{DCTL} record of its own in the dynamic data file; \hyperref[doc:dyn-records]{Dynamic Data Records} gives the record. The \hyperref[doc:model-index]{Model Index} lists every name.
+Each one is entered in the dynamic data file as a \hyperref[doc:dyn-records]{\texttt{DCTL} record}.
 
 \section{Model Families}\label{model-dctl:model-families}
-
-The controllers are documented by family, one page each.
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3676}}

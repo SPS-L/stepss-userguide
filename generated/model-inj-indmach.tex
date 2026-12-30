@@ -12,7 +12,7 @@ The \texttt{INJEC} record these models are entered with, and the rules on model 
 
 \subsection{Description}\label{model-inj-indmach:description}
 
-A single-cage (single-rotor-circuit) induction machine model for motor loads. The machine is represented on its own MVA base (or inferred from load factor \texttt{LF}) with a shunt capacitor \(B_{\mathrm{sh}}\) to represent power factor correction. The mechanical torque is a quadratic function of rotor speed. At initialization, the model solves nonlinear algebraic equations to find the operating-point slip and flux linkages.
+A single-cage (single-rotor-circuit) induction machine model for motor loads. The machine is represented on its own MVA base (given as \texttt{SNOM}, or derived from the load factor \texttt{LF}) with a shunt capacitor \(B_{\mathrm{sh}}\) to represent power factor correction. The mechanical torque is a quadratic function of rotor speed.
 
 \begin{figure}[htbp]
 \centering
@@ -49,10 +49,10 @@ and the mechanical torque is the quadratic load curve:
 \subsection{Parameters}\label{model-inj-indmach:parameters}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1166}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1716}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5691}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1428}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1094}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1610}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5957}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1339}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -68,7 +68,7 @@ Unit
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & \texttt{SNOM} & Machine nominal apparent power (0 = infer from \texttt{LF}) & MVA \\
+1 & \texttt{SNOM} & Machine nominal apparent power (0 = derive from \texttt{LF}) & MVA \\
 2 & \texttt{RS} & Stator resistance & pu \\
 3 & \texttt{Lls} & Stator leakage inductance & pu \\
 4 & \texttt{LSR} & Magnetizing inductance & pu \\
@@ -77,27 +77,37 @@ Unit
 7 & \texttt{H} & Machine inertia constant & s \\
 8 & \texttt{A} & Quadratic torque-speed coefficient & \\
 9 & \texttt{B} & Linear torque-speed coefficient & \\
-10 & \texttt{LF} & Load factor (for SNOM inference) & \\
+10 & \texttt{LF} & Load factor: initial active power divided by \texttt{SNOM}. Used only when \texttt{SNOM} = 0, and then it must not be 0 & \\
 \end{longtable}\end{small}
 
-The resistances, inductances and \texttt{H} are on the machine base. Three additional parameters are computed at initialization: \texttt{BSH}, the shunt susceptance that compensates the motor's reactive power, and \texttt{TM0}, the initial load torque, both on the machine base; and \texttt{SNOMLF}, the rating derived from \texttt{LF} in pu of the system base, which is 0 when \texttt{SNOM} is given. Every parameter keeps the value written in the data file, so a \texttt{CHGPRM\ INJ\ \textless{}name\textgreater{}\ SNOM} changes the rating in MVA and scales the whole motor, and a \texttt{CHGPRM} on a resistance, an inductance or \texttt{H} is read on the machine base. For a motor given with \texttt{SNOM} = 0, change \texttt{SNOMLF} instead.
+The resistances, inductances and \texttt{H} are on the machine base. Three more parameters are computed at initialization:
 
-The run stops, with a message that names the motor and gives \texttt{SNOM} and \texttt{SNOMLF}, at the first time step where the rating is not positive: for example after a \texttt{CHGPRM} that sets \texttt{SNOM} to 0 on a motor given with \texttt{SNOM} \textgreater{} 0, sets \texttt{SNOMLF} to 0 on a motor given with \texttt{SNOM} = 0, or ramps either through 0.
+\begin{itemize}
+\tightlist
+\item
+  \texttt{BSH}: shunt susceptance that compensates the motor's reactive power, on the machine base.
+\item
+  \texttt{TM0}: initial load torque, on the machine base.
+\item
+  \texttt{SNOMLF}: rating derived from \texttt{LF}, in pu of the system base. It is 0 when \texttt{SNOM} is given.
+\end{itemize}
+
+To change the rating during a run, and with it the size of the whole motor, use \texttt{CHGPRM\ INJ\ \textless{}name\textgreater{}\ SNOM} with the new value in MVA. For a motor given with \texttt{SNOM} = 0, change \texttt{SNOMLF} instead; with \texttt{SNOM} \textgreater{} 0, changing \texttt{SNOMLF} has no effect. A \texttt{CHGPRM} on a resistance, an inductance or \texttt{H} is read on the machine base. The run stops if the rating is changed to zero or to a negative value.
 
 \subsection{State Variables}\label{model-inj-indmach:state-variables}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
-Variable & Description \\
+Variable & Description & Unit \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{iy} & \(y\)-component of stator current \\
-\texttt{ix} & \(x\)-component of stator current \\
-\texttt{psidr} & \(d\)-axis rotor flux linkage \\
-\texttt{psiqr} & \(q\)-axis rotor flux linkage \\
-\texttt{omegam} & Rotor mechanical speed \\
+\texttt{iy} & \(y\)-component of stator current & pu \\
+\texttt{ix} & \(x\)-component of stator current & pu \\
+\texttt{psidr} & \(d\)-axis rotor flux linkage & pu \\
+\texttt{psiqr} & \(q\)-axis rotor flux linkage & pu \\
+\texttt{omegam} & Rotor mechanical speed & pu \\
 \end{longtable}\end{small}
 
 \textbf{Observables:} \texttt{P}, \texttt{Qmot+comp}, \texttt{Qmot}, \texttt{omega}, \texttt{Tm}
@@ -108,7 +118,7 @@ Variable & Description \\
 INJEC  INDMACH1  MTR1  BUS_MV
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       1.  1.  0.  0.
-      # SNOM: Machine nominal apparent power, 0 = infer from LF (MVA)
+      # SNOM: Machine nominal apparent power, 0 = derive from LF (MVA)
       10.0
       # RS: Stator resistance (pu (machine base))
       0.01
@@ -137,7 +147,7 @@ INJEC  INDMACH1  MTR1  BUS_MV
 
 \subsection{Description}\label{model-inj-indmach:description-1}
 
-A double-cage (double-rotor-circuit) induction machine model following the Eurostag formulation. Two parallel rotor cages allow more accurate representation of the machine's impedance-vs-frequency characteristic, which is especially important for the starting transient. The model structure mirrors \texttt{INDMACH1} but includes a second set of rotor flux states.
+A double-cage (double-rotor-circuit) induction machine model. The second rotor cage represents the starting transient more accurately than the single cage of \texttt{INDMACH1}.
 
 \begin{figure}[htbp]
 \centering
@@ -161,14 +171,27 @@ The swing equation is identical to \texttt{INDMACH1}.
 
 \subsection{Parameters}\label{model-inj-indmach:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}llll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1182}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1536}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5896}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1386}}
+@{}}
 \toprule\noalign{}
-\# & Name & Description & Unit \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & \texttt{SNOM} & Machine MVA rating (0 = infer from \texttt{LF}) & MVA \\
+1 & \texttt{SNOM} & Machine MVA rating (0 = derive from \texttt{LF}) & MVA \\
 2 & \texttt{R1} & Stator resistance & pu \\
 3 & \texttt{L1} & Stator leakage inductance & pu \\
 4 & \texttt{Lm} & Magnetizing inductance & pu \\
@@ -179,29 +202,39 @@ The swing equation is identical to \texttt{INDMACH1}.
 9 & \texttt{H} & Inertia constant & s \\
 10 & \texttt{A} & Quadratic torque-speed coefficient & \\
 11 & \texttt{B} & Linear torque-speed coefficient & \\
-12 & \texttt{LF} & Load factor (for SNOM inference) & \\
+12 & \texttt{LF} & Load factor: initial active power divided by \texttt{SNOM}. Used only when \texttt{SNOM} = 0, and then it must not be 0 & \\
 \end{longtable}\end{small}
 
-The resistances, inductances and \texttt{H} are on the machine base. Three additional parameters are computed at initialization: \texttt{BSH}, the shunt susceptance that compensates the motor's reactive power, and \texttt{TM0}, the initial load torque, both on the machine base; and \texttt{SNOMLF}, the rating derived from \texttt{LF} in pu of the system base, which is 0 when \texttt{SNOM} is given. Every parameter keeps the value written in the data file, so a \texttt{CHGPRM\ INJ\ \textless{}name\textgreater{}\ SNOM} changes the rating in MVA and scales the whole motor, and a \texttt{CHGPRM} on a resistance, an inductance or \texttt{H} is read on the machine base. For a motor given with \texttt{SNOM} = 0, change \texttt{SNOMLF} instead.
+The resistances, inductances and \texttt{H} are on the machine base. Three more parameters are computed at initialization:
 
-The run stops, with a message that names the motor and gives \texttt{SNOM} and \texttt{SNOMLF}, at the first time step where the rating is not positive: for example after a \texttt{CHGPRM} that sets \texttt{SNOM} to 0 on a motor given with \texttt{SNOM} \textgreater{} 0, sets \texttt{SNOMLF} to 0 on a motor given with \texttt{SNOM} = 0, or ramps either through 0.
+\begin{itemize}
+\tightlist
+\item
+  \texttt{BSH}: shunt susceptance that compensates the motor's reactive power, on the machine base.
+\item
+  \texttt{TM0}: initial load torque, on the machine base.
+\item
+  \texttt{SNOMLF}: rating derived from \texttt{LF}, in pu of the system base. It is 0 when \texttt{SNOM} is given.
+\end{itemize}
+
+To change the rating during a run, and with it the size of the whole motor, use \texttt{CHGPRM\ INJ\ \textless{}name\textgreater{}\ SNOM} with the new value in MVA. For a motor given with \texttt{SNOM} = 0, change \texttt{SNOMLF} instead; with \texttt{SNOM} \textgreater{} 0, changing \texttt{SNOMLF} has no effect. A \texttt{CHGPRM} on a resistance, an inductance or \texttt{H} is read on the machine base. The run stops if the rating is changed to zero or to a negative value.
 
 \subsection{State Variables}\label{model-inj-indmach:state-variables-1}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
-Variable & Description \\
+Variable & Description & Unit \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{iy} & \(y\)-component of stator current \\
-\texttt{ix} & \(x\)-component of stator current \\
-\texttt{psidr1} & \(d\)-axis flux of first rotor cage \\
-\texttt{psiqr1} & \(q\)-axis flux of first rotor cage \\
-\texttt{psidr2} & \(d\)-axis flux of second rotor cage \\
-\texttt{psiqr2} & \(q\)-axis flux of second rotor cage \\
-\texttt{omegam} & Rotor mechanical speed \\
+\texttt{iy} & \(y\)-component of stator current & pu \\
+\texttt{ix} & \(x\)-component of stator current & pu \\
+\texttt{psidr1} & \(d\)-axis flux of first rotor cage & pu \\
+\texttt{psiqr1} & \(q\)-axis flux of first rotor cage & pu \\
+\texttt{psidr2} & \(d\)-axis flux of second rotor cage & pu \\
+\texttt{psiqr2} & \(q\)-axis flux of second rotor cage & pu \\
+\texttt{omegam} & Rotor mechanical speed & pu \\
 \end{longtable}\end{small}
 
 \textbf{Observables:} \texttt{P}, \texttt{Qmot+comp}, \texttt{Qmot}, \texttt{omega}, \texttt{Tm}
@@ -214,7 +247,7 @@ Variable & Description \\
 INJEC  INDMACH2  MTR2  BUS_MV
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       1.  1.  0.  0.
-      # SNOM: Machine nominal apparent power, 0 = infer from LF (MVA)
+      # SNOM: Machine nominal apparent power, 0 = derive from LF (MVA)
       10.0
       # R1: Stator resistance (pu (machine base))
       0.01
@@ -253,7 +286,7 @@ For single-cage motors, \texttt{INDMACH1} is the usual choice.
 
 \subsection{Description}\label{model-inj-indmach:description-2}
 
-An alternative single-cage induction machine model, equivalent in physics to \texttt{INDMACH1} but with a different initialization: the shunt susceptance, the initial mechanical torque, the initial flux linkages and the rotor speed are computed from the parameters before the simulation starts.
+An alternative single-cage induction machine model, with the same equations as \texttt{INDMACH1}.
 
 \subsection{Scientific Description}\label{model-inj-indmach:scientific-description-2}
 
@@ -271,14 +304,27 @@ with a lower limit of \(\omega_m \ge 0\).
 
 \subsection{Parameters}\label{model-inj-indmach:parameters-2}
 
-\begin{small}\begin{longtable}[]{@{}llll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1101}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1621}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5930}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1349}}
+@{}}
 \toprule\noalign{}
-\# & Name & Description & Unit \\
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & \texttt{SNOM} & Machine MVA rating & MVA \\
+1 & \texttt{SNOM} & Machine nominal apparent power (0 = derive from \texttt{LF}) & MVA \\
 2 & \texttt{RS} & Stator resistance & pu \\
 3 & \texttt{Lls} & Stator leakage inductance & pu \\
 4 & \texttt{LSR} & Magnetizing inductance & pu \\
@@ -287,25 +333,24 @@ with a lower limit of \(\omega_m \ge 0\).
 7 & \texttt{H} & Inertia constant & s \\
 8 & \texttt{A} & Quadratic torque-speed coefficient & \\
 9 & \texttt{B} & Linear torque-speed coefficient & \\
-10 & \texttt{LF} & Load factor & \\
+10 & \texttt{LF} & Load factor: initial active power divided by \texttt{SNOM}. Used only when \texttt{SNOM} = 0, and then it must not be 0 & \\
 \end{longtable}\end{small}
 
-Computed internally: \texttt{BSH} (shunt susceptance), \texttt{TM0} (initial mechanical torque), \texttt{LSS}, \texttt{LRR}.
+The resistances, inductances and \texttt{H} are on the machine base. The shunt susceptance \texttt{BSH}, which compensates the motor's reactive power, and the initial load torque \texttt{TM0} are computed at initialization.
 
 \subsection{State Variables}\label{model-inj-indmach:state-variables-2}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
-Variable & Description \\
+Variable & Description & Unit \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{Psidr} & \(d\)-axis rotor flux linkage \\
-\texttt{Psiqr} & \(q\)-axis rotor flux linkage \\
-\texttt{omegam} & Rotor mechanical speed \\
-\texttt{iym}, \texttt{ixm} & Stator current components (on machine base) \\
-\texttt{dPsidr}, \texttt{dPsiqr}, \texttt{domegam} & Time-derivative auxiliary states \\
+\texttt{Psidr} & \(d\)-axis rotor flux linkage & pu \\
+\texttt{Psiqr} & \(q\)-axis rotor flux linkage & pu \\
+\texttt{omegam} & Rotor mechanical speed & pu \\
+\texttt{iym}, \texttt{ixm} & Stator current components (on machine base) & pu \\
 \end{longtable}\end{small}
 
 \textbf{Observables:} \texttt{omegam}
@@ -316,7 +361,7 @@ Variable & Description \\
 INJEC  INDM1  MTR3  BUS_MV
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       1.  1.  0.  0.
-      # SNOM: Machine MVA rating (MVA)
+      # SNOM: Machine nominal apparent power, 0 = derive from LF (MVA)
       10.0
       # RS: Stator resistance (pu)
       0.01
@@ -334,7 +379,7 @@ INJEC  INDM1  MTR3  BUS_MV
       0.8
       # B: Linear torque-speed coefficient
       0.1
-      # LF: Load factor
+      # LF: Load factor, initial P over SNOM, used only when SNOM = 0
       0.0
 ;
 \end{Verbatim}

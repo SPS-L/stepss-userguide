@@ -4,7 +4,7 @@
 
 \chapter{Other turbine governors}\label{doc:model-tor-other}
 
-Governor models of the commercial program libraries that IEEE PES-TR1 does not draw.
+Governor models found in commercial simulation programs that are not part of IEEE PES-TR1.
 
 \begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
@@ -18,18 +18,22 @@ Model & Description \\
 
 \section{DEGOV1}\label{model-tor-other:degov1}
 
-Woodward diesel governor DEGOV1 of the commercial program libraries, as drawn in the NEPLAN V555 turbine-governor model manual; not an IEEE model. The engine dead time is a second-order Pade approximation.
+Woodward diesel governor. Source: NEPLAN V555 turbine-governor model manual.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-degov1-light}
-\caption{DEGOV1 block diagram, drawn from the RAMSES model source.}
+\caption{DEGOV1 block diagram.}
 \end{figure}
 
 \begin{itemize}
 \tightlist
 \item
-  The actuator integrator has non-windup limits TMIN, TMAX. The output is the mechanical torque Tm, and Pm = Tm\ensuremath{\cdot}\ensuremath{\omega}. The dead time is a second-order Pad\'e approximation. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1.
+  The actuator integrator has the non-windup limits TMIN and TMAX.
+\item
+  The engine dead time TD is represented by a second-order Pad\'e approximation.
+\item
+  \ensuremath{\omega} is the rotor speed (pu) and \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 its deviation. The output is the torque Tm applied to the machine, and Pm = Tm\ensuremath{\cdot}\ensuremath{\omega}.
 \end{itemize}
 
 \subsection{Record}\label{model-tor-other:record}
@@ -75,8 +79,8 @@ Sample
 \texttt{TE} & Electrical power measurement time constant & s & 0.1 \\
 \end{longtable}\end{small}
 
-Sample data: Example data.
+The sample data are illustrative.
 
 \subsection{Source}\label{model-tor-other:source}
 
-Model description: download \texttt{tor\_DEGOV1.txt}.
+CODEGEN description of the model: download \texttt{tor\_DEGOV1.txt}.

@@ -4,7 +4,7 @@
 
 \chapter{Frequency estimation blocks}\label{doc:cg-blocks-freq}
 
-Blocks that expose the frequency RAMSES estimates at the bus a device is connected to. Which block to use depends on the model type.
+Blocks that estimate the frequency at the bus of an injector (\texttt{f\_inj}), or at one of the two buses of a two-port (\texttt{f\_twop\_bus1}, \texttt{f\_twop\_bus2}).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -20,7 +20,7 @@ f
 {T}
 \end{Verbatim}
 
-\texttt{f} is the name of the estimated frequency variable; \texttt{T} is the measurement time constant (data name, parameter name, or math expression). The voltage components \(v_x\) and \(v_y\) are automatically inherited and must not be declared.
+\texttt{f} is the name of the estimated frequency variable; \texttt{T} is the measurement time constant (data name, parameter name, or math expression). The block reads the voltage components \(v_x\) and \(v_y\) by itself; do not list them as arguments.
 
 \textbf{Internal states:} \(v_{xm}\) and \(v_{ym}\) (measured/filtered voltage components)
 
@@ -54,7 +54,7 @@ The per-unit frequency is therefore:
 
 \[f = \frac{\omega}{2\pi f_N} = \omega_{ref,pu} + \frac{1}{2\pi f_N}\frac{d}{dt}\!\left(\arctan\frac{v_y}{v_x}\right) = \omega_{ref,pu} + \frac{1}{2\pi f_N}\frac{\dot{v}_y v_x - \dot{v}_x v_y}{v_x^2 + v_y^2}\]
 
-where \(f_N\) is the nominal frequency (known from the system data). To filter transients, \(v_x\) and \(v_y\) are passed through first-order filters with time constant \(T\), yielding the measured values \(v_{xm}\) and \(v_{ym}\). Substituting the filter derivatives into the frequency expression yields the third equation above.
+where \(f_N\) is the nominal frequency and \(\omega_{ref,pu}\) the speed of the reference axes in per unit. To filter transients, \(v_x\) and \(v_y\) pass through first-order filters with time constant \(T\), which give the measured values \(v_{xm}\) and \(v_{ym}\). With these values, the expression becomes the third equation above.
 
 \textbf{Notes}
 
@@ -63,7 +63,7 @@ where \(f_N\) is the nominal frequency (known from the system data). To filter t
 \item
   A recommended value for \(T\) is in the range \(0.05\)--\(0.10\) s.
 \item
-  \(T = 0\) is not allowed. If \(T\) is too small, the solver may encounter a singularity and the simulation may fail.
+  A value of \(T\) below \(0.05\) s is replaced by \(0.05\) s.
 \end{itemize}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -86,7 +86,7 @@ f
 
 \textbf{Discrete variables:} none
 
-\textbf{Equations, initialization, and notes:} identical to \textbf{f\_inj}, refer to that block for the full mathematical description. The only difference is that this block uses the voltage at the first bus of a two-port rather than an injector bus.
+\textbf{Equations, initialization, and notes:} as for \hyperref[cg-blocks-freq:f_inj]{\texttt{f\_inj}}, with the voltage at the first bus of the two-port.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -108,7 +108,7 @@ f
 
 \textbf{Discrete variables:} none
 
-\textbf{Equations, initialization, and notes:} identical to \textbf{f\_inj}, refer to that block for the full mathematical description. The only difference is that this block uses the voltage at the second bus of a two-port rather than an injector bus.
+\textbf{Equations, initialization, and notes:} as for \hyperref[cg-blocks-freq:f_inj]{\texttt{f\_inj}}, with the voltage at the second bus of the two-port.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -121,5 +121,5 @@ f
 \item
   \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, complete models built from these blocks
 \item
-  \hyperref[doc:user-models]{User-Defined Models}, the DSL file format
+  \hyperref[doc:user-models]{User-Defined Models}, the model file format
 \end{itemize}

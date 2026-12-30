@@ -4,7 +4,7 @@
 
 \chapter{User-defined models}\label{doc:user-models}
 
-CODEGEN allows you to define custom models that are compiled into Fortran 2003 code and linked with RAMSES. This page covers the model framework, state variables, equations, discrete transitions, and the complete model file syntax specification.
+You can add models of your own to RAMSES. You describe the model in a text file, CODEGEN translates the file into Fortran, and the \textbf{Compile} button of STEPSS GUI builds the result into the simulator. This page explains how a model is structured, gives the full syntax of the model file, and ends with the steps to build the model.
 
 \section{Watch it}\label{user-models:watch-it}
 
@@ -89,20 +89,20 @@ twop & \texttt{{[}vx1{]}}, \texttt{{[}vy1{]}}, \texttt{{[}vx2{]}}, \texttt{{[}vy
 \end{longtable}\end{small}
 
 \textbf{Notation}:
-- \texttt{{[}v{]}}: terminal voltage (pu), \texttt{{[}p{]}}/\texttt{{[}q{]}}: active/reactive power (pu on \(S_{nom}\))
+- \texttt{{[}v{]}}: terminal voltage (pu), \texttt{{[}p{]}}/\texttt{{[}q{]}}: active/reactive power produced by the machine (pu on \(S_{nom}\); for \texttt{tor}, \texttt{{[}p{]}} is in pu on the turbine rated power)
 - \texttt{{[}omega{]}}: rotor speed (pu), \texttt{{[}if{]}}/\texttt{{[}vf{]}}: field current/voltage (pu on exciter base)
 - \texttt{{[}tm{]}}: mechanical torque (pu on turbine rated torque)
 - \texttt{{[}vx{]}}, \texttt{{[}vy{]}}: rectangular voltage components, \texttt{{[}ix{]}}, \texttt{{[}iy{]}}: rectangular current components
 - \texttt{{[}omega{]}} (for \texttt{inj}): center-of-inertia angular frequency (pu)
-- \texttt{{[}omega1{]}}, \texttt{{[}omega2{]}} (for \texttt{twop}): COI angular frequency for each subsystem (pu)
+- \texttt{{[}omega1{]}}, \texttt{{[}omega2{]}} (for \texttt{twop}): center-of-inertia (COI) angular frequency of the subsystem of each bus (pu)
 
-Note that not all input states need to be used by a given model.
+A model does not have to use all its input states.
 
 \subsection{Stabilizer and Limiter Models}\label{user-models:stabilizer-and-limiter-models}
 
-A stabilizer, an overexcitation limiter, an underexcitation limiter and a stator current limiter are each a model of its own, of type \texttt{pss}, \texttt{oel}, \texttt{uel} or \texttt{scl}. In a data file they sit in the \hyperref[doc:model-exc]{slots of the \texttt{SYNC\_MACH} record}, between the \texttt{EXC} and \texttt{TOR} lines, and each one feeds its output to the exciter of the same machine. A slot model reads the same machine quantities as an exciter, plus the field voltage \texttt{{[}vf{]}}, which it reads but does not compute.
+A stabilizer (\texttt{pss}), an overexcitation limiter (\texttt{oel}), an underexcitation limiter (\texttt{uel}) and a stator current limiter (\texttt{scl}) are separate models. In a data file each one has its own optional line, called a slot, between the \texttt{EXC} and \texttt{TOR} lines of the \hyperref[doc:model-exc]{\texttt{SYNC\_MACH} record}. Its output goes to the exciter of the same machine. These models read the same machine quantities as an exciter, and also the field voltage \texttt{{[}vf{]}}.
 
-The exciter decides where each signal enters, so a slot model only computes its output. An \texttt{exc} model reads the slot outputs under these names:
+The exciter model decides where each signal enters. An \texttt{exc} model reads the signals under these names:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2580}}
@@ -131,15 +131,17 @@ Value when the slot is empty
 \texttt{{[}vscluel{]}} & \texttt{{[}vscluel{]}} of the \texttt{scl} model, for a high-value gate & -9999 \\
 \end{longtable}\end{small}
 
-\texttt{{[}voelsum{]}} and \texttt{{[}voelto{]}} carry the same signal; the exciter uses the one that matches where it places the limiter, and the value for an empty slot is the one that never wins at that place. The IEEE exciters let the user choose the place with a datum (\texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC}), as in this line of \texttt{exc\_ST1C}, which adds every signal placed at the summing point to the voltage error:
+\texttt{{[}voelsum{]}} and \texttt{{[}voelto{]}} carry the same signal, and so do \texttt{{[}vuelsum{]}} and \texttt{{[}vuelto{]}}. They differ only in their value when the slot is empty: use the \texttt{sum} name when the exciter adds the signal, and the \texttt{to} name when the signal enters a minimum or maximum gate. An empty slot then has no effect.
+
+The IEEE exciters let the user choose the place of each signal with a data value (\texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC}, \texttt{SCL\_LOC}). For example, this line of \texttt{exc\_ST1C} adds to the voltage error every signal whose value is 1:
 
 \begin{Verbatim}
 {VREF}-[VC]+equal({PSS_LOC},1.d0)*[vs]+equal({OEL_LOC},1.d0)*[voelsum]+equal({UEL_LOC},1.d0)*[vuelsum]+equal({SCL_LOC},1.d0)*[vsclsum]-[VFB]-[VERR]
 \end{Verbatim}
 
-A user exciter may use any subset of these names, or none. An exciter that uses none ignores whatever the slots hold.
+Your exciter may use any of these names, or none. A signal that the exciter does not use has no effect.
 
-A slot model declares its output, or its three outputs for \texttt{scl}, in \texttt{\%states} with an initial value, like any internal state. CODEGEN refuses a slot model whose output does not appear in a block. The models of \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} are complete examples; their CODEGEN files are linked from that page.
+A \texttt{pss}, \texttt{oel}, \texttt{uel} or \texttt{scl} model must declare its output (all three outputs for \texttt{scl}) in \texttt{\%states} with an initial value, and must use it in a block; otherwise CODEGEN stops with an error. The models of \hyperref[doc:model-exc-pss]{Stabilizers and Limiters} are complete examples, with their CODEGEN files to download.
 
 \section{Equations}\label{user-models:equations}
 
@@ -172,12 +174,10 @@ At initialization (\(t = 0\), steady state assumed):
 \item
   \textbf{Internal states}: initialized explicitly or automatically
 \item
-  \textbf{Parameters \(\mathbf{u}\)}: determined from the initial state (the number of \(\mathbf{u}\) parameters equals the number of output states)
+  \textbf{Parameters \(\mathbf{u}\)}: computed from the initial input and output states, so that the model starts in steady state. One parameter is needed per output state, typically a setpoint
 \end{enumerate}
 
-At first glance, specifying both input and output states would lead to an overdetermined system with more equations than states. This is not the case: the excess equations are used to initialize the operating-point dependent parameters \(\mathbf{u}\).
-
-During simulation, the input, internal, and output states are computed together with the other system states. The operating-point dependent parameters remain constant unless modified by a user action.
+During simulation, the input, internal, and output states are computed together with the other system states. The parameters \(\mathbf{u}\) remain constant unless a \hyperref[doc:disturbances]{disturbance} changes them.
 
 \subsection{Example: Simple AVR}\label{user-models:example-simple-avr}
 
@@ -210,9 +210,9 @@ At initialization (\(\dot{v}_f = 0\)): \(dV(0) = v_f(0)/G\), then \(V^o = V(0) +
 
 CODEGEN decomposes a model into a set of simple, interconnected \textbf{modelling blocks} (time constants, integrators, controllers, non-linearities, etc.). Each block contributes its algebraic and/or differential equations, which together form the complete DAE system.
 
-Blocks are interconnected through \textbf{links}. A distinct internal state is associated with each link. Each of these states must be given by the user a unique name as well as an initial value.
+Blocks are interconnected through \textbf{links}. Each link is an internal state: give it a unique name and an initial value.
 
-Most blocks also involve their own internal states. Unlike the states associated with links between blocks, the user does not need to name or initialize these. This is done automatically by the code generated by CODEGEN.
+Many blocks also have internal states of their own. You do not name or initialize these.
 
 Some modelling blocks also involve discrete variables \(\mathbf{z}\).
 
@@ -258,32 +258,17 @@ elif z == -1:
     if (-v_f + G*dV)/T > 0:  z = 0  # release from lower
 \end{Verbatim}
 
-\begin{docsnote}{Note}
+RAMSES handles the transitions during the simulation. When an inequality is violated at the end of a time step, it changes \(\mathbf{z}\) and computes the time step again with the new equations.
 
-Discrete transitions are handled automatically by STEPSS/RAMSES. Differential equations can be changed to algebraic and vice versa during transitions.
+\begin{docsnote}{Caution}
+
+If \(\mathbf{z}\) keeps switching back and forth within a time step, the simulation can stop. Adjust the model so that its conditions do not contradict each other, for example with a margin between entering and leaving a limit.
 
 \end{docsnote}
 
-The solver handles discrete transitions as follows:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  For the current discrete variables \(\mathbf{z}\), integrate from \(t\) to \(t+h\) with full accuracy
-\item
-  At the resulting point, check inequality constraints. If needed, update \(\mathbf{z}\)
-\item
-  Cancel the integration step, reset all states to their values at time \(t\), and re-integrate from \(t\) to \(t+h\) with the new equations
-\item
-  Repeat steps 2-3 until no change in \(\mathbf{z}\). If a limit cycle is detected (maximum number of changes reached), the time step is temporarily decreased to \(h_{min}\). If the problem persists, the simulation stops and the model should be adjusted
-\end{enumerate}
-
-See: D. Fabozzi, A. S. Chieh, P. Panciatici and T. Van Cutsem, ``On simplified handling of state events in time-domain simulation,'' \emph{Proc. 17th PSCC}, 2011.
-
 \section{Model File Structure}\label{user-models:model-file-structure}
 
-A CODEGEN model file is a text description containing six mandatory sections, which must appear in the following exact order:
+A CODEGEN model file is a text file with six mandatory parts, in this order:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -295,20 +280,22 @@ A CODEGEN model file is a text description containing six mandatory sections, wh
 \item
   \textbf{\%parameters}: operating-point dependent parameters computed at initialization
 \item
-  \textbf{\%states}: internal and output state declarations with initial conditions
+  \textbf{\%states}: internal states and their initial values
 \item
   \textbf{\%observables}: quantities available for plotting
 \item
   \textbf{\%models}: modelling blocks and their interconnections
 \end{enumerate}
 
-All keywords must be written exactly as specified (case-sensitive, no extra spaces).
+All keywords must be written exactly as specified (case-sensitive), each on its own line.
+
+Write each definition, each expression and each block argument on \textbf{one line} of at most 1000 characters. An expression cannot continue on the next line.
 
 \section{Model File Syntax Specification}\label{user-models:model-file-syntax-specification}
 
 \subsection{Header}\label{user-models:header}
 
-The header consists of exactly two lines:
+The first two lines of the file are the type and the name of the model:
 
 \begin{Verbatim}
 <type of model>
@@ -320,10 +307,12 @@ The header consists of exactly two lines:
 \item
   \textbf{Line 1}: model type, must be \texttt{exc}, \texttt{pss}, \texttt{oel}, \texttt{uel}, \texttt{scl}, \texttt{tor}, \texttt{inj}, or \texttt{twop}
 \item
-  \textbf{Line 2}: model name. a string of at most \textbf{20 characters} (\texttt{mxcharname} in CODEGEN)
+  \textbf{Line 2}: model name, at most \textbf{20 characters}
 \end{itemize}
 
-The output file will be named \texttt{\{type\}\_\{name\}.f90}. For example, type \texttt{exc} and name \texttt{simple\_avr} produces \texttt{exc\_simple\_avr.f90}, and type \texttt{pss} and name \texttt{MYPSS} produces \texttt{pss\_MYPSS.f90}. A data file names the model without the prefix: \texttt{EXC\ simple\_avr} or \texttt{PSS\ MYPSS}.
+Comment lines may follow, before \texttt{\%data}.
+
+The generated file is named \texttt{\{type\}\_\{name\}.f90}. For example, type \texttt{exc} and name \texttt{simple\_avr} produces \texttt{exc\_simple\_avr.f90}, and type \texttt{pss} and name \texttt{MYPSS} produces \texttt{pss\_MYPSS.f90}. A data file names the model without the prefix: \texttt{EXC\ simple\_avr} or \texttt{PSS\ MYPSS}.
 
 \subsection{Data Section}\label{user-models:data-section}
 
@@ -331,28 +320,36 @@ Starts with the keyword \texttt{\%data}.
 
 Each data item must be given a unique name. That name, enclosed with curly braces \texttt{\{name\}}, is used everywhere else in the model description.
 
-\textbf{Important}: braces must \textbf{not} be used when a data name is first defined (i.e., before the \texttt{=} sign). If braces are used at definition, they become part of the name and will cause an error.
+Do \textbf{not} write the braces in this section, where the name is defined.
 
 Each name may be followed by a comment on the same line, starting with \texttt{!}.
 
-At initialization, RAMSES maps the data values from the simulation data file to the names declared in this section, in the order they are listed.
+The record in the simulation data file gives the values in the same order as the names in this section.
 
 \subsubsection{Reserved Base Power Names}\label{user-models:reserved-base-power-names}
 
-The following base power names are available by default in \texttt{inj} and \texttt{twop} models and must not be used for other data:
+The following base powers are available in the expressions of \texttt{inj} and \texttt{twop} models. Write them \textbf{without} braces, and do not use these names for anything else:
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2191}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2191}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5617}}
+@{}}
 \toprule\noalign{}
-Model Type & Name & Meaning \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Model Type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-exc & & \\
-tor & & \\
-inj & \texttt{\{sbase\}} & System base power (MVA) \\
-twop & \texttt{\{sbase1\}} & Base power of subnetwork including bus 1 (MVA) \\
-twop & \texttt{\{sbase2\}} & Base power of subnetwork including bus 2 (MVA) \\
+inj & \texttt{sbase} & System base power (MVA) \\
+twop & \texttt{sbase1} & Base power of the subnetwork that includes bus 1 (MVA) \\
+twop & \texttt{sbase2} & Base power of the subnetwork that includes bus 2 (MVA) \\
 \end{longtable}\end{small}
 
 \subsection{Parameter Section}\label{user-models:parameter-section}
@@ -365,21 +362,21 @@ Each parameter is defined with:
 <name> = <mathematical expression>
 \end{Verbatim}
 
-Parameter names are enclosed with \texttt{\{name\}} when referenced in expressions, but \textbf{not} at the point of definition (before \texttt{=}).
+Refer to a parameter as \texttt{\{name\}} in expressions, but write its name without braces before the \texttt{=} sign.
 
 Rules:
 - A data and a parameter \textbf{cannot share the same name}
-- Expressions may involve data names (in \texttt{\{\}}) or previously defined parameter names (in \texttt{\{\}})
+- Expressions may involve data and previously defined parameters (in \texttt{\{\}}), and the initial values of the input and output states (in \texttt{{[}{]}}). Internal states are not allowed
 - Mathematical expressions use \textbf{FORTRAN syntax}:
 - Exponent: \texttt{**} (not \texttt{\^{}} as in MATLAB)
 - Boolean operators: \texttt{.lt.} (less than), \texttt{.le.} (less or equal), \texttt{.gt.} (greater than), \texttt{.ge.} (greater or equal), \texttt{.eq.} (equal), \texttt{.ne.} (not equal)
-- Standard math functions (\texttt{cos}, \texttt{sqrt}, \texttt{abs}, etc.) follow Intel Fortran syntax
+- The Fortran math functions (\texttt{cos}, \texttt{sqrt}, \texttt{abs}, \texttt{max}, etc.) and the \hyperref[doc:cg-blocks-fun]{CODEGEN functions} can be used
 
 \subsection{State Section}\label{user-models:state-section}
 
 Starts with the keyword \texttt{\%states}.
 
-Only \textbf{internal states} are declared here. Input and output states (whose initial values are known from the power flow) are not declared.
+Declare here every \textbf{internal state}. Do not declare the input and output states, whose initial values are known from the power flow. The exception is the output of a \texttt{pss}, \texttt{oel}, \texttt{uel} or \texttt{scl} model, which must be given an initial value here.
 
 Each internal state is defined with:
 
@@ -387,7 +384,7 @@ Each internal state is defined with:
 <name> = <initial value expression>
 \end{Verbatim}
 
-State names are enclosed with \texttt{{[}name{]}} when referenced in expressions, but \textbf{not} at the point of definition (before \texttt{=}).
+Refer to a state as \texttt{{[}name{]}} in expressions, but write its name without brackets before the \texttt{=} sign.
 
 Rules:
 - A state \textbf{cannot share a name} with a data or parameter
@@ -399,9 +396,9 @@ Rules:
 The following names are reserved for input and output states and must not be used for internal states:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1902}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3098}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1871}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3046}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5084}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -421,13 +418,13 @@ exc & \texttt{{[}q{]}} & Reactive power produced (pu on Snom) \\
 exc & \texttt{{[}omega{]}} & Rotor speed (pu) \\
 exc & \texttt{{[}if{]}} & Field current (pu on exciter base) \\
 exc & \texttt{{[}vf{]}} & Field voltage (pu on exciter base) \\
-exc & \texttt{{[}vs{]}}, \texttt{{[}voelsum{]}}, \texttt{{[}voelto{]}}, \texttt{{[}vuelsum{]}}, \texttt{{[}vuelto{]}}, \texttt{{[}vsclsum{]}}, \texttt{{[}vscloel{]}}, \texttt{{[}vscluel{]}} & Slot signals (see \hyperref[user-models:stabilizer-and-limiter-models]{Stabilizer and Limiter Models}) \\
+exc & \texttt{{[}vs{]}}, \texttt{{[}voelsum{]}}, \texttt{{[}voelto{]}}, \texttt{{[}vuelsum{]}}, \texttt{{[}vuelto{]}}, \texttt{{[}vsclsum{]}}, \texttt{{[}vscloel{]}}, \texttt{{[}vscluel{]}} & Signals of the stabilizer and limiters (see \hyperref[user-models:stabilizer-and-limiter-models]{Stabilizer and Limiter Models}) \\
 pss, oel, uel, scl & \texttt{{[}v{]}}, \texttt{{[}p{]}}, \texttt{{[}q{]}}, \texttt{{[}omega{]}}, \texttt{{[}if{]}}, \texttt{{[}vf{]}} & Inputs, as for exc \\
 pss & \texttt{{[}vs{]}} & Stabilizer output \\
 oel & \texttt{{[}voel{]}} & Overexcitation limiter output \\
 uel & \texttt{{[}vuel{]}} & Underexcitation limiter output \\
 scl & \texttt{{[}vsclsum{]}}, \texttt{{[}vscloel{]}}, \texttt{{[}vscluel{]}} & Stator current limiter outputs \\
-tor & \texttt{{[}p{]}} & Mechanical power (pu on turbine rated) \\
+tor & \texttt{{[}p{]}} & Active power produced by the machine (pu on turbine rated power) \\
 tor & \texttt{{[}omega{]}} & Rotor speed (pu) \\
 tor & \texttt{{[}tm{]}} & Mechanical torque (pu on turbine rated) \\
 inj & \texttt{{[}vx{]}} & x-component of bus voltage \\
@@ -455,7 +452,7 @@ Observable names must be written \textbf{without} enclosing braces or brackets, 
 
 Starts with the keyword \texttt{\%models}.
 
-Modelling blocks and their arguments are listed sequentially. Order does not matter.
+List the modelling blocks one after the other, each followed by its arguments. The order of the blocks does not matter.
 
 \begin{figure}[htbp]
 \centering
@@ -471,9 +468,7 @@ Each block is identified by:
 
 \textbf{The \texttt{\&} symbol must be followed by a space}, then the block name. Each block declaration may be followed by a comment starting with \texttt{!}.
 
-Brackets must \textbf{not} be used when specifying the input and/or output states of a block, since CODEGEN expects to find a state name, there is no ambiguity. If brackets are used, they will be treated as part of the state name, likely causing a compilation error.
-
-After the block name, list the states (inputs/outputs of the block) followed by the data, parameters, or expressions required by the block, in the order specified by the block's definition (see \hyperref[doc:cg-blocks]{CODEGEN Blocks}).
+After the block name, write one argument per line, in the order given for the block in \hyperref[doc:cg-blocks]{CODEGEN Blocks}. First come the input and output states of the block, by name \textbf{without} brackets. Then come the data, parameters or expressions of the block, with their braces.
 
 The model section ends at the end of the file.
 
@@ -541,11 +536,9 @@ vf
 {vfmax}
 \end{Verbatim}
 
-When CODEGEN processes this file it produces \texttt{exc\_simple\_avr.f90} and prints an execution trace showing the counts of equations and states as each block is assembled.
+From this file CODEGEN produces \texttt{exc\_simple\_avr.f90}.
 
 \section{Error Detection}\label{user-models:error-detection}
-
-CODEGEN performs sanity checks to detect common mistakes.
 
 \subsection{Errors CODEGEN catches}\label{user-models:errors-codegen-catches}
 
@@ -560,7 +553,9 @@ CODEGEN performs sanity checks to detect common mistakes.
 \item
   Reserved name used for an internal state
 \item
-  Unknown state or block name (likely a typo)
+  Unknown state or block name
+\item
+  An expression that continues on a second line
 \item
   Output variable not appearing in any equation
 \item
@@ -568,6 +563,8 @@ CODEGEN performs sanity checks to detect common mistakes.
 \end{itemize}
 
 \subsection{Errors CODEGEN does NOT catch (cause compiler errors)}\label{user-models:errors-codegen-does-not-catch-cause-compiler-errors}
+
+These appear only when you press \textbf{Compile}:
 
 \begin{itemize}
 \tightlist
@@ -585,92 +582,40 @@ CODEGEN performs sanity checks to detect common mistakes.
 
 \subsection{INJEC Record (User-Defined Injectors)}\label{user-models:injec-record-user-defined-injectors}
 
-User-defined injector models are instantiated in the simulation data file using an \texttt{INJEC} record:
+Use an \texttt{INJEC} record to place your injector model at a bus:
 
 \begin{Verbatim}
 INJEC MODEL_NAME INJ_NAME BUS FP FQ P Q DATA1 DATA2 ... ;
 \end{Verbatim}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2343}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7657}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{MODEL\_NAME} & Name of the injector model, as defined in the model file header (max 20 characters) \\
-\texttt{INJ\_NAME} & Name of this particular instance of the model (max 20 characters) \\
-\texttt{BUS} & Name of the bus to which the injector is connected (max 8 characters) \\
-\texttt{FP} & Power participation fraction \(f_{Pj}\) for active power \\
-\texttt{FQ} & Power participation fraction \(f_{Qj}\) for reactive power \\
-\texttt{P} & Initial active power. Constraint: \texttt{FP} \ensuremath{\times} \texttt{P} = 0 \\
-\texttt{Q} & Initial reactive power. Constraint: \texttt{FQ} \ensuremath{\times} \texttt{Q} = 0 \\
-\texttt{DATA1\ DATA2\ ...} & Successive data values, in the order defined in the \texttt{\%data} section of the model \\
-\end{longtable}\end{small}
+\texttt{MODEL\_NAME} is the name in the second line of the model file. \texttt{INJ\_NAME} is the name you give to this injector (at most 20 characters), and \texttt{BUS} the bus it is connected to. \texttt{DATA1\ DATA2\ ...} are the values of the \texttt{\%data} section, in the same order. \texttt{FP}, \texttt{FQ}, \texttt{P} and \texttt{Q} set the initial powers; see \hyperref[doc:dyn-records]{Common Injection Fields}.
 
 \subsection{TWOP Record (User-Defined Two-Ports)}\label{user-models:twop-record-user-defined-two-ports}
 
-User-defined two-port models are instantiated using a \texttt{TWOP} record:
+Use a \texttt{TWOP} record to place your two-port model between two buses:
 
 \begin{Verbatim}
 TWOP MODEL_NAME TWOP_NAME BUS1 BUS2 IND FP1 FQ1 P1 Q1 FP2 FQ2 P2 Q2 DATA1 DATA2 ... ;
 \end{Verbatim}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2218}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7782}}
-@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{MODEL\_NAME} & Name of the two-port model, as defined in the model file header (max 20 characters) \\
-\texttt{TWOP\_NAME} & Name of this particular instance of the model (max 20 characters) \\
-\texttt{BUS1} & Name of the first connection bus (max 8 characters) \\
-\texttt{BUS2} & Name of the second connection bus (max 8 characters) \\
-\texttt{IND} & Synchronization indicator: \texttt{S} = synchronous (same frequency, e.g.~AC link); \texttt{A} = asynchronous (different frequencies, e.g.~HVDC) \\
-\texttt{FP1} & Active power participation fraction at BUS1 \\
-\texttt{FQ1} & Reactive power participation fraction at BUS1 \\
-\texttt{P1} & Initial active power at BUS1. Constraint: \texttt{FP1} \ensuremath{\times} \texttt{P1} = 0 \\
-\texttt{Q1} & Initial reactive power at BUS1. Constraint: \texttt{FQ1} \ensuremath{\times} \texttt{Q1} = 0 \\
-\texttt{FP2} & Active power participation fraction at BUS2 \\
-\texttt{FQ2} & Reactive power participation fraction at BUS2 \\
-\texttt{P2} & Initial active power at BUS2. Constraint: \texttt{FP2} \ensuremath{\times} \texttt{P2} = 0 \\
-\texttt{Q2} & Initial reactive power at BUS2. Constraint: \texttt{FQ2} \ensuremath{\times} \texttt{Q2} = 0 \\
-\texttt{DATA1\ DATA2\ ...} & Successive data values, in the order defined in the \texttt{\%data} section of the model \\
-\end{longtable}\end{small}
-
-The \texttt{IND} field is operationally important: setting \texttt{IND\ =\ S} causes RAMSES to treat the two subnetworks as operating at the same frequency (appropriate for AC interconnections), while \texttt{IND\ =\ A} allows them to operate at different frequencies (required for HVDC links, where \texttt{{[}omega1{]}} and \texttt{{[}omega2{]}} will differ).
+\texttt{MODEL\_NAME} is the name in the second line of the model file, \texttt{TWOP\_NAME} the name you give to this component (at most 20 characters), and \texttt{DATA1\ DATA2\ ...} are the values of the \texttt{\%data} section, in the same order. Set \texttt{IND} to \texttt{S} when both buses run at the same frequency, as with an AC link, or to \texttt{A} when they can run at different frequencies, as with an HVDC link; \texttt{{[}omega1{]}} and \texttt{{[}omega2{]}} can then differ. The other fields are described in \hyperref[doc:dyn-records]{Two-Port Components}.
 
 \section{Building User Models}\label{user-models:building-user-models}
 
-A model file is built into the engine in STEPSS GUI, on the \hyperref[doc:gui-interface]{Codegen tab}:
+Build the model into the simulator on the \hyperref[doc:gui-interface]{Codegen tab} of STEPSS GUI:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Write the model description file.
+  Write the model file as a \texttt{.txt} file.
 \item
-  Run CODEGEN, which translates it into Fortran 2003 code.
+  Press \textbf{Load files for Codegen} and select it.
 \item
-  Press \textbf{Compile}, which builds the generated Fortran and links it against the engine, giving a custom simulator that recognises the model's name in a data file.
+  Press \textbf{Run Codegen} to translate it into Fortran.
+\item
+  Press \textbf{Compile} to build a custom simulator that includes your model. The simulations you then start in the GUI use it, and a data file can name your model.
 \end{enumerate}
-
-The \textbf{Compile} button registers models of every type, \texttt{pss}, \texttt{oel}, \texttt{uel} and \texttt{scl} included.
 
 Compiling needs a Fortran toolchain on the machine; \hyperref[doc:install]{Installation} says which routes bring it.
 
@@ -681,7 +626,7 @@ See the \hyperref[doc:cg-blocks]{CODEGEN Blocks} reference for the available mod
 \begin{itemize}
 \tightlist
 \item
-  \hyperref[doc:cg-blocks]{CODEGEN Blocks}, Reference for all modeling blocks
+  \hyperref[doc:cg-blocks]{CODEGEN Blocks}, Reference for all modelling blocks
 \item
   \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, Complete model files for each type
 \item

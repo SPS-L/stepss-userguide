@@ -13,7 +13,7 @@ If it is not installed yet, start at
 
 The first launch shows a licence and will not continue until you accept it.
 
-The licence on that screen is the one of RAMSES, the dynamic simulator, which is free for non-commercial use and limited in model size and cores. \hyperref[doc:license]{License} gives the terms of every component.
+This is the licence of RAMSES, the dynamic simulator, which is free for non-commercial use and limited in model size and cores. \hyperref[doc:license]{License} gives the terms of every component.
 
 \begin{figure}[htbp]
 \centering
@@ -21,13 +21,11 @@ The licence on that screen is the one of RAMSES, the dynamic simulator, which is
 \caption{The License Agreement dialog on first launch.}
 \end{figure}
 
-You accept once. Later launches go straight to the window.
+STEPSS asks only once.
 
 \section{Start from a bundled example}\label{gui-first-run:start-from-a-bundled-example}
 
-The fastest way to see STEPSS work is not to load anything of your own. The
-application ships four complete test systems, and opening one copies it to disk
-and fills in every file slot, so \textbf{Run} works immediately.
+STEPSS GUI comes with four complete test systems. Opening one copies it to your disk and loads all its files, so you can run it at once.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -41,9 +39,9 @@ and fills in every file slot, so \textbf{Run} works immediately.
 \item
   Click \textbf{Open example}.
 \item
-  Answer \textbf{Choose a directory to keep examples in}. This is asked once per
-  session. Any directory you can write to will do, and the same one every
-  time keeps your cases together.
+  Answer \textbf{Choose a directory to keep examples in} with any folder you can
+  write to. STEPSS asks once each time you start it. Use the same folder every time to
+  keep your cases together.
 \end{enumerate}
 
 \begin{figure}[htbp]
@@ -52,9 +50,7 @@ and fills in every file slot, so \textbf{Run} works immediately.
 \caption{The Open Examples dialog.}
 \end{figure}
 
-A banner across the top of the window then reports where the copy landed, with an
-\textbf{Open folder} button to reveal it, and \textbf{Dismiss} to put it away. Behind it
-every file slot is already filled in.
+A banner at the top of the window shows the folder with the copy. \textbf{Open folder} opens it and \textbf{Dismiss} closes the banner. The files of the example are now on the \textbf{System Data} tab.
 
 \begin{figure}[htbp]
 \centering
@@ -62,19 +58,19 @@ every file slot is already filled in.
 \caption{The System Data tab immediately after opening the Kundur two-area example.}
 \end{figure}
 
-The dialog appears on startup by default. Clear \textbf{Show this at startup} to stop
-that, and reach it from \textbf{File, Open Examples} whenever you want it back.
+This window opens every time you start STEPSS. To stop it, clear \textbf{Show this at startup}. You can still open it with \textbf{File}, then \textbf{Open Examples}.
 
-The four bundled systems, the 5-bus tutorial, the Kundur two-area system, the IEEE Nordic system and the 6-bus microgrid, are described under \hyperref[doc:ts-index]{Test Systems}. \textbf{Documentation} in the dialog opens the system's source repository.
+The four bundled systems, the 5-bus tutorial, the Kundur two-area system, the IEEE Nordic system and the 6-bus microgrid, are described under \hyperref[doc:ts-index]{Test Systems}. \textbf{Documentation} in the dialog opens the web page of the system. The 6-bus microgrid has data for the power flow only.
 
 \section{Where the files go}\label{gui-first-run:where-the-files-go}
 
-An example is copied into the \textbf{examples directory} you chose, beside any example opened before it, and the \textbf{working directory}, where a run reads and writes, moves into that copy. Neither is remembered after quitting. Editing the copy is safe, and it stays on disk.
+Each example is copied to its own folder inside the one you chose. When you run it, STEPSS writes the results there too. You can edit the files, and they stay on disk when you close STEPSS.
+
+If you open an example that is already in that folder, STEPSS asks what to do. \textbf{Reuse my copy} keeps your changes. \textbf{Fresh copy} deletes them and copies the original files again.
 
 \begin{docsnote}{Could not prepare the simulation toolchain}
 
-A \textbf{Toolchain error} on launch almost always means that the system's temporary
-directory is not writable. Fix that and start again.
+If STEPSS shows this message when it starts, it cannot write in the temporary folder of your computer. Check that the folder is writable and the disk is not full, then start STEPSS again.
 
 \end{docsnote}
 

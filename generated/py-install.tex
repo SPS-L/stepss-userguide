@@ -8,26 +8,26 @@ This page installs \texttt{stepss} and checks that it imports. The platforms it 
 
 \section{Installation}\label{py-install:installation}
 
-Install stepss and all recommended dependencies via pip:
+Install \texttt{stepss} with Jupyter, to work in notebooks:
 
 \begin{Verbatim}
 pip install jupyter ipython stepss
 \end{Verbatim}
 
-Required dependencies (matplotlib, scipy, numpy) are installed automatically.
-
-For a minimal installation (no plotting or notebook support):
+Or install \texttt{stepss} alone, to run Python scripts:
 
 \begin{Verbatim}
 pip install stepss
 \end{Verbatim}
 
+Both commands also install matplotlib, scipy and numpy.
+
 \subsection{Choosing a version}\label{py-install:choosing-a-version}
 
-To stay on one RAMSES version, give it when you install:
+To stay on one RAMSES version, give it when you install. This command installs the newest STEPSS version with RAMSES 4.7:
 
 \begin{Verbatim}
-pip install "stepss~=4.00.0"    # RAMSES 4.00
+pip install "stepss==4.7.*"
 \end{Verbatim}
 
 To see the versions of \texttt{stepss}, RAMSES and Helios you have:
@@ -41,7 +41,7 @@ print(stepss.__version__, stepss.__ramses_version__, stepss.__helios_version__)
 
 \section{Linux System Prerequisites}\label{py-install:linux-system-prerequisites}
 
-On Linux, the following system libraries must be installed before running stepss:
+On Linux, \texttt{stepss} needs three system libraries. On Debian and Ubuntu, install them with:
 
 \begin{Verbatim}
 sudo apt install libopenblas0 libgfortran5 libgomp1
@@ -49,43 +49,36 @@ sudo apt install libopenblas0 libgfortran5 libgomp1
 
 These packages provide:
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3258}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6742}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Package
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Purpose
-\end{minipage} \\
+Package & Purpose \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{libopenblas0} & OpenBLAS BLAS/LAPACK routines used by the solver \\
-\texttt{libgfortran5} & GNU Fortran runtime required by the Fortran components of RAMSES \\
-\texttt{libgomp1} & OpenMP runtime for multi-core parallel execution \\
+\texttt{libopenblas0} & Linear algebra \\
+\texttt{libgfortran5} & Fortran runtime \\
+\texttt{libgomp1} & Parallel execution on several cores \\
 \end{longtable}\end{small}
 
-On most desktop Linux distributions these are already present. If \texttt{stepss} fails to import with a shared-library error, install the packages above and retry.
+If one is missing, \texttt{stepss.sim()} raises \texttt{ImportError} with the message \texttt{Could\ not\ load\ shared\ library}.
 
 \section{macOS System Prerequisites}\label{py-install:macos-system-prerequisites}
 
-On macOS (Apple Silicon), install the GNU compiler runtimes and OpenBLAS via \href{https://brew.sh/}{Homebrew} before running stepss:
+On macOS, \texttt{stepss} needs the GNU compiler libraries and OpenBLAS. Install them with \href{https://brew.sh/}{Homebrew}:
 
 \begin{Verbatim}
 brew install gcc openblas
 \end{Verbatim}
 
-These provide the \texttt{libgfortran}, \texttt{libgomp}, and \texttt{libopenblas} dylibs that the bundled arm64 binaries link against. Intel Macs are not supported.
+Only Macs with Apple Silicon are supported, not Intel Macs.
 
 \section{Next Steps}\label{py-install:next-steps}
 
 \begin{itemize}
 \tightlist
 \item
-  \hyperref[doc:py-api]{API Reference}, Full API documentation
+  \hyperref[doc:py-api]{API Reference}, all classes and methods
 \item
-  \hyperref[doc:py-examples]{Examples}, Practical usage examples, including live plotting
+  \hyperref[doc:py-examples]{Examples}, worked scripts, including live plotting
 \end{itemize}

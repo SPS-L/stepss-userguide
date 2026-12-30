@@ -4,7 +4,7 @@
 
 \chapter{The 5-bus tutorial system}\label{doc:ts-5bus}
 
-The 5-bus test system is a minimal power system suitable for learning the STEPSS tools and experimenting with dynamic simulation concepts. It is small enough to trace every computation step while still demonstrating the full simulation workflow, and runs in either edition: in Python as shown below, or in \hyperref[doc:gui-first-run]{STEPSS GUI}, which ships it as a bundled example.
+The 5-bus test system is a small power system with one generator, for learning STEPSS. Run it in Python as shown below, or open it from \textbf{File}, then \textbf{Open Examples} in \hyperref[doc:gui-first-run]{STEPSS GUI}.
 
 \textbf{Repository:} \href{https://github.com/SPS-L/stepss-5-bus-test-system}{SPS-L/stepss-5-bus-test-system}
 
@@ -38,7 +38,7 @@ for f in os.listdir('.'):
     if f.endswith('.trj') or f.endswith('.trace'):
         os.remove(f)
 
-# Run simulation with exciter setpoint change
+# Change the exciter setpoint during the run
 ram = stepss.sim()
 ram.execSim(case, 0.0)
 ram.addDisturb(1.0, 'CHGPRM EXC G VREF 0.05 2')  # +0.05 pu step on the voltage reference at t=1 s
@@ -64,5 +64,5 @@ The test system files are available in the \href{https://github.com/SPS-L/stepss
 \item
   \hyperref[doc:ts-index]{Test Systems}, the other benchmark networks
 \item
-  \hyperref[doc:py-examples]{Python API Examples}, Complete Python simulation workflow with this test system
+  \hyperref[doc:py-examples]{Python API Examples}, the same case, with the plotted results
 \end{itemize}

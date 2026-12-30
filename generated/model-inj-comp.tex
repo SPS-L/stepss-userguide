@@ -15,13 +15,11 @@ The \texttt{INJEC} record these models are entered with, and the rules on model 
 A dynamic SVC injecting a purely reactive current at its bus. A PI voltage
 regulator with droop drives a susceptance \(B_{svc}\) between \texttt{Bmin} and \texttt{Bmax},
 and two lead-lag stabiliser channels can add a supplementary signal to the
-voltage reference. This is the dynamic counterpart of the static
-\hyperref[doc:power-flow]{SVC record} used by the
-power flow: the static record fixes the operating point, this model governs how
-the device behaves during the simulation.
+voltage reference. The stabiliser input is the speed deviation of the centre of
+inertia. The power flow has its own
+\hyperref[doc:power-flow]{SVC record}.
 
-The voltage reference is initialised from the power flow solution, so that the
-model starts in equilibrium:
+The voltage reference is initialised from the power flow solution:
 
 \[V_{ref} = V_0 + B_p \cdot B_{svc,0}\]
 
@@ -39,9 +37,9 @@ reactive current at the bus.
 The record carries 17 data parameters, in order:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1337}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1739}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6925}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1345}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1749}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6906}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -69,9 +67,9 @@ Description
 12 & \texttt{Kp} & Proportional gain of the voltage regulator \\
 13 & \texttt{Ki} & Integral gain of the voltage regulator \\
 14 & \texttt{Bp} & Droop, in pu on the SVC base \\
-15 & \texttt{Bmax} & Maximum susceptance (Mvar at 1 pu voltage) \\
-16 & \texttt{Bmin} & Minimum susceptance (Mvar at 1 pu voltage) \\
-17 & \texttt{Bnom} & Susceptance base used for the per-unit conversion (Mvar) \\
+15 & \texttt{Bmax} & Maximum susceptance, in pu of \texttt{Bnom} \\
+16 & \texttt{Bmin} & Minimum susceptance, in pu of \texttt{Bnom} \\
+17 & \texttt{Bnom} & Susceptance base of \texttt{Bmax}, \texttt{Bmin} and \texttt{Bp} (Mvar at 1 pu voltage) \\
 \end{longtable}\end{small}
 
 One additional parameter is computed at initialisation:
@@ -88,7 +86,19 @@ One additional parameter is computed at initialisation:
 
 \subsection{Observables}\label{model-inj-comp:observables}
 
-\texttt{Q}, \texttt{dvpss}, \texttt{Bsvc}, \texttt{Vref}, \texttt{Vb}
+\begin{small}\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Name & Description & Unit \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{Q} & Reactive power injected & pu on system base \\
+\texttt{dvpss} & Stabiliser output & pu \\
+\texttt{Bsvc} & Susceptance & pu on system base \\
+\texttt{Vref} & Voltage reference & pu \\
+\texttt{Vb} & Bus voltage magnitude & pu \\
+\end{longtable}\end{small}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -96,16 +106,13 @@ One additional parameter is computed at initialisation:
 
 \subsection{Description}\label{model-inj-comp:description-1}
 
-A measurement-only injector: it injects \textbf{zero current} at its bus and exists
-purely to expose bus quantities as observables. It reports a filtered local
-frequency estimate computed the same way as the \texttt{f\_inj} block, together with the
-bus voltage magnitude and angle and the speed and angle of the moving DQ
-reference frame. Attach one to any bus whose frequency you want to record
-without perturbing the solution.
+A measurement-only injector: it injects \textbf{zero current} at its bus and reports a filtered
+local frequency estimate, the bus voltage magnitude and angle, and the speed and
+angle of the moving DQ reference frame. Attach one to any bus whose frequency you
+want to record.
 
 The frequency estimate is a first-order filter on the bus voltage phasor. The
-measurement time constant is clamped to a floor of 0.05 s, so values below that
-have no effect.
+measurement time constant is at least 0.05 s: smaller values are raised to it.
 
 \begin{figure}[htbp]
 \centering
@@ -116,10 +123,10 @@ have no effect.
 \subsection{Parameters}\label{model-inj-comp:parameters-1}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0870}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1508}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.6246}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1376}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0853}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1477}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.6323}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1348}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -135,11 +142,8 @@ Unit
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & \texttt{Tf} & Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are clamped & s \\
+1 & \texttt{Tf} & Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are raised to 0.05 & s \\
 \end{longtable}\end{small}
-
-Three additional parameters are set at initialisation: \texttt{wnom} (nominal angular
-frequency), \texttt{vm0} and \texttt{va0} (the initial bus voltage magnitude and angle).
 
 \subsection{Observables}\label{model-inj-comp:observables-1}
 
@@ -170,7 +174,7 @@ Unit
 \begin{docsnote}{Caution}
 
 \texttt{dwref} and \texttt{thref} are only meaningful under \texttt{\$OMEGA\_REF\ COI}. With
-\texttt{\$OMEGA\_REF\ SYN} the reference frame rotates at nominal speed by construction,
+\texttt{\$OMEGA\_REF\ SYN} the reference frame rotates at nominal speed,
 so both stay at zero.
 
 \end{docsnote}
@@ -181,7 +185,7 @@ so both stay at zero.
 INJEC  PMU  PMU_1041  1041
       # FP FQ P Q: share of the power-flow injection (FP, FQ) or initial power (P in MW, Q in Mvar)
       0.  0.  0.  0.
-      # Tf: Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are clamped (s)
+      # Tf: Frequency measurement time constant, recommended 0.05 to 0.10; values below 0.05 are raised to 0.05 (s)
       0.05
 ;
 \end{Verbatim}

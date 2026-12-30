@@ -4,7 +4,7 @@
 
 \chapter{Python examples}\label{doc:py-examples}
 
-All examples assume the working directory contains the relevant data and disturbance files.
+Unless stated otherwise, the examples use the files of the \hyperref[doc:ts-nordic]{Nordic test system}. Run them from the folder that holds these files.
 
 \section{Running a Basic Simulation}\label{py-examples:running-a-basic-simulation}
 
@@ -14,8 +14,8 @@ Define the test case, run the simulation, and extract results:
 import stepss
 
 case = stepss.cfg()
-case.addData('dyn_A.dat')        # dynamic models
-case.addData('volt_rat_A.dat')   # power-flow initialisation
+case.addData('lf_B.dat')         # network and power-flow solution
+case.addData('dyn_B.dat')        # dynamic models
 case.addData('settings1.dat')    # solver settings
 case.addDst('short_trip_branch.dst')
 case.addInit('init.trace')
@@ -23,9 +23,7 @@ case.addTrj('output.trj')        # save trajectories for post-processing
 case.addObs('obs.dat')           # define which observables to record
 case.addCont('cont.trace')
 case.addDisc('disc.trace')
-case.addRunObs('BV 4044')        # record bus voltage while the run proceeds
-case.addRunObs('BV 1041')
-case.writeCmdFile('cmd.txt')     # save for future reuse
+case.writeCmdFile('my_case.txt') # save the case, to load it again
 
 ram = stepss.sim()
 ram.execSim(case)                # run to completion
@@ -37,22 +35,21 @@ ext.getBus('1041').mag.plot()    # voltage magnitude at bus 1041
 \begin{docsnote}{Note}
 
 Set \texttt{\$NB\_THREADS\ 0\ ;} in the solver settings file to use all available CPU cores
-for parallel simulation. The free version uses at most \textbf{2 cores} whatever this
-is set to; a \texttt{\$LICENSE} record in the data files lifts the cap. See
+for parallel simulation. Without a license, at most \textbf{2 cores} are used. See
 \hyperref[doc:license]{License}.
 
 \end{docsnote}
 
 \section{Pause and Continue}\label{py-examples:pause-and-continue}
 
-Pause the simulation at intermediate time points to inspect state or add disturbances:
+Pause the simulation to read values or add disturbances, then continue it:
 
 \begin{Verbatim}
 ram = stepss.sim()
 ram.execSim(case, 0.0)                        # initialise, paused at t=0
 ram.contSim(10.0)                             # simulate to t=10 s
 ram.contSim(ram.getSimTime() + 60.0)          # advance 60 s from current time
-ram.contSim(ram.getInfTime())                 # run to end of time horizon
+ram.contSim(ram.getInfTime())                 # run until the STOP time
 \end{Verbatim}
 
 \section{Querying System State}\label{py-examples:querying-system-state}
@@ -68,7 +65,7 @@ voltages = ram.getBusVolt(busNames)   # list of voltage magnitudes (pu)
 phases   = ram.getBusPha(busNames)    # list of phase angles (deg)
 
 # Branch power flows
-branch_pq = ram.getBranchPow(['1041-01'])  # [[P_from, Q_from, P_to, Q_to]]
+branch_pq = ram.getBranchPow(['1041-1043'])  # [[P_from, Q_from, P_to, Q_to]]
 
 # Component observables: P of injector L_11, vf of exciter g2, Pm of governor g3
 comp_type = ['INJ',  'EXC', 'TOR']
@@ -89,25 +86,33 @@ all_gens  = ram.getAllCompNames('SYNC')
 
 \section{Adding Disturbances at Runtime}\label{py-examples:adding-disturbances-at-runtime}
 
-Inject disturbances and parameter changes while the simulation is running:
+Pause the simulation and add disturbances or parameter changes. The disturbance file here is \texttt{nothing.dst}, which has no disturbances and stops at \(t = 150\) s:
 
 \begin{Verbatim}
+case.addDst('nothing.dst')
 ram.execSim(case, 80.0)
 
-# LTC voltage setpoint changes at t=100 s (ramp)
-for i in range(1, 6):
-    ram.addDisturb(100.0, f'CHGPRM DCTL {i}-104{i}  Vsetpt -0.05 0')
-
-# Fault and clearance
-ram.addDisturb(100.0, 'FAULT BUS 4032 0. 0.')         # 3-phase short circuit
-ram.addDisturb(100.1, 'CLEAR BUS 4032')                # clear fault
-ram.addDisturb(100.1, 'BREAKER BRANCH 4032-4044 0 0')  # trip line
-
 # Generator trip
-ram.addDisturb(100.0, 'BREAKER SYNC_MACH g7 0')
+ram.addDisturb(90.0, 'BREAKER SYNC_MACH g7 0')
+
+# Step change in the voltage setpoint of five LTCs
+for i in range(1, 6):
+    ram.addDisturb(100.0, f'CHGPRM DCTL {i}-104{i} Vsetpt -0.05 0')
+
+# Move the start of the voltage monitor from 1.3 s to 120.5 s, after the fault
+ram.addDisturb(100.0, 'CHGPRM DCTL Voltages DEADTIME 119.2 0')
+
+# Fault, clearance and line trip
+ram.addDisturb(120.0, 'FAULT BUS 4032 0. 0.')          # 3-phase short circuit
+ram.addDisturb(120.1, 'CLEAR BUS 4032')                # clear fault
+ram.addDisturb(120.1, 'BREAKER BRANCH 4032-4044 0 0')  # trip line
 
 ram.contSim(ram.getInfTime())
 \end{Verbatim}
+
+Add the disturbances in order of time, otherwise the run stops with an error.
+
+The settings file of the Nordic system has a voltage monitor, \texttt{Voltages}, that stops the run when a bus voltage falls below 0.5 pu. The \texttt{DEADTIME} change moves the start of the monitoring after the fault, so that the fault does not stop the run. See \hyperref[doc:model-dctl-mon]{\texttt{SIM\_MINMAXVOLT}}.
 
 For full disturbance syntax, see the \hyperref[doc:disturbances]{Disturbances reference}.
 
@@ -132,20 +137,17 @@ ext.getExc('g1').vf.plot()       # field voltage
 ext.getTor('g1').Pm.plot()       # mechanical power
 
 # Branch power flows
-ext.getBranch('1041-01').PF.plot()
+ext.getBranch('1041-1043').PF.plot()
 
-# Injector (wind/PV/BESS)
-ext.getInj('WT1a').Pw.plot()
-
-# Two-port (HVDC)
-ext.getTwop('hvdc1').P1.plot()
+# Load, entered as an injector
+ext.getInj('L_11').P.plot()
 \end{Verbatim}
 
-Every one of those calls opens a matplotlib figure. Run against the bundled
-Kundur two-area example, whose disturbance steps load \texttt{L9} at \texttt{t\ =\ 1\ s}, the
-first three look like this.
+Each \texttt{plot()} or \texttt{curplot()} call opens a matplotlib figure. The figures below
+are from the \hyperref[doc:ts-kundur]{Kundur two-area system}, where load \texttt{L9}
+increases at \texttt{t\ =\ 1\ s}.
 
-\texttt{ext.getSync(\textquotesingle{}G1\textquotesingle{}).P.plot()}, one curve, labelled from the trajectory:
+\texttt{ext.getSync(\textquotesingle{}G1\textquotesingle{}).P.plot()}, one curve:
 
 \begin{figure}[htbp]
 \centering
@@ -153,9 +155,7 @@ first three look like this.
 \caption{Active power produced by generator G1 against time, in megawatts over 60 seconds.}
 \end{figure}
 
-\texttt{stepss.curplot({[}...{]})}, several curves on one set of axes. Putting all four
-machines together is what separates the areas: \texttt{G3} starts 19 MW above the rest
-and stays there, while \texttt{G1}, \texttt{G2} and \texttt{G4} sit on top of one another.
+\texttt{stepss.curplot({[}...{]})}, the active power of the four machines on the same axes:
 
 \begin{figure}[htbp]
 \centering
@@ -163,8 +163,7 @@ and stays there, while \texttt{G1}, \texttt{G2} and \texttt{G4} sit on top of on
 \caption{Active power produced by generators G1 to G4 against time, four curves on one set of axes with a legend below them.}
 \end{figure}
 
-\texttt{ext.getBus(\textquotesingle{}9\textquotesingle{}).mag.plot()}, the same run seen as a voltage rather than a
-power:
+\texttt{ext.getBus(\textquotesingle{}9\textquotesingle{}).mag.plot()}, the voltage magnitude at bus 9:
 
 \begin{figure}[htbp]
 \centering
@@ -172,13 +171,11 @@ power:
 \caption{Voltage magnitude at bus 9 against time, in per unit over 60 seconds.}
 \end{figure}
 
-These are ordinary matplotlib figures, so the usual \texttt{savefig}, styling and
-subplot handling all apply to them.
+Use the matplotlib functions to style or save these figures.
 
 \section{Live Plotting}\label{py-examples:live-plotting}
 
-Watch chosen quantities as the simulation computes them, one panel per
-observable:
+Plot chosen quantities while the simulation runs, one panel for each:
 
 \begin{Verbatim}
 import stepss
@@ -190,17 +187,15 @@ mon = stepss.monitor(ram, [
     'BV 4044',                           # voltage magnitude of bus 4044
     'MS g6',                             # rotor speed of machine g6
     'BPO 4041-4044',                     # active power at the branch origin
-    'RT RT',                             # wall clock, to gauge simulation speed
+    'RT RT',                             # elapsed real time (s)
 ], title='Nordic')
 
-curves = mon.run(step=0.1)               # to the end of the scenario
+curves = mon.run(step=0.1)               # run until the STOP time
 mon.savefig('live.png')
 \end{Verbatim}
 
-Each observable gets a panel, the panels share the time axis, and the figure is
-redrawn as the run advances. \texttt{RT\ RT} is the one to include when you want to see
-how fast the run itself is going: a straight line means the engine is keeping a
-steady pace, and a knee in it is where the case got expensive.
+\texttt{RT\ RT} shows how fast the simulation runs: the steeper the line, the slower the
+simulation. The figure below is from the Kundur two-area system:
 
 \begin{figure}[htbp]
 \centering
@@ -208,19 +203,19 @@ steady pace, and a knee in it is where the case got expensive.
 \caption{A live monitor figure titled Kundur two-area, four panels stacked on a shared time axis running to 60 seconds.}
 \end{figure}
 
-\texttt{run} returns the same \texttt{cur} objects the extractor produces, so the collected
-data goes straight into the post-processing above:
+\texttt{run} returns one curve for each quantity. Plot them again with \texttt{curplot}:
 
 \begin{Verbatim}
 stepss.curplot(curves)
 \end{Verbatim}
 
-Drive the stepping yourself when the run needs disturbances injected along the
-way:
+To add disturbances while you plot, continue the simulation yourself and call
+\texttt{sample()} and \texttt{refresh()} at each pause:
 
 \begin{Verbatim}
+ram.execSim(case, 0.0)
 mon = stepss.monitor(ram, ['BV 4044', 'BV 1041'])
-for target in range(10, 200, 10):
+for target in range(10, 160, 10):
     ram.contSim(float(target))
     mon.sample()
     mon.refresh()
@@ -230,7 +225,7 @@ for target in range(10, 200, 10):
 
 \section{Parameter Sweep}\label{py-examples:parameter-sweep}
 
-Run multiple simulations with varying parameters and collect results:
+Run several simulations with a different value each time and collect the results. Here the time of a generator trip changes. The command file \texttt{cmd.txt} must name a disturbance file without disturbances, such as \texttt{nothing.dst}:
 
 \begin{Verbatim}
 import stepss
@@ -250,41 +245,44 @@ for disturbance_time in [5.0, 10.0, 20.0]:
     ram.endSim()
 
     ext = stepss.extractor(trj_file)
-    min_freq = np.min(ext.getSync('g5').S.value)
-    results[disturbance_time] = min_freq
-    print(f't_dist={disturbance_time:5.1f}s  min_speed={min_freq:.5f} pu')
+    min_speed = np.min(ext.getSync('g5').S.value)
+    results[disturbance_time] = min_speed
+    print(f't_dist={disturbance_time:5.1f}s  min_speed={min_speed:.5f} pu')
 \end{Verbatim}
 
 \section{Eigenanalysis Workflow}\label{py-examples:eigenanalysis-workflow}
 
-RAMSES performs the small-signal analysis itself, and \texttt{stepss.ssa} drives it,
-reads its three output files and plots them. One call runs the analysis at the
-operating point:
+\texttt{stepss.ssa} runs the \hyperref[doc:eigenanalysis]{small-signal analysis} of
+RAMSES, reads its results and plots them. This example uses the
+\hyperref[doc:ts-kundur]{Kundur two-area system} and analyses its initial operating
+point:
 
 \begin{Verbatim}
 import stepss
 from stepss import ssa
 
-case = stepss.cfg('cmd.txt')
+case = stepss.cfg()
+case.addData('lf.dat')
+case.addData('dyn.dat')
+case.addData('solveroptions.dat')
+
 res = ssa.run(case, basename='ssa', workdir='run1')
 res.summary()
 \end{Verbatim}
 
-\texttt{ssa.run()} copies the case rather than modifying it, supplies the two solver
-settings the analysis requires, clears any previous run under the same
-basename, and returns the results.
+The results files are written to the folder \texttt{run1}. Results of an earlier analysis
+with the same basename in that folder are deleted.
 
-Filtering happens on the results you already have, so widening a limit costs
-nothing:
+Select the modes to show:
 
 \begin{Verbatim}
-em = res.electromechanical()      # the rotor band, 0.1 to 2.5 Hz
-em.table()                        # index, frequency, damping ratio, lambda
+em = res.electromechanical()      # rotor-angle modes, 0.1 to 2.5 Hz
+em.table()                        # index, frequency, damping ratio, eigenvalue
 
-res.dominant(-1.0).table()        # the modes above a real part limit
+res.dominant(-1.0).table()        # modes with a real part above -1 1/s
 \end{Verbatim}
 
-Reading one mode, and plotting:
+Read one mode, and plot:
 
 \begin{Verbatim}
 mode = res.electromechanical(0.4, 0.9)[0]        # the inter-area mode
@@ -293,59 +291,52 @@ print('%.4f Hz, zeta = %+.4f' % (mode['freq'], mode['zeta']))
 for row in res.participation(mode, floor=0.05):  # which states take part
     print('  %-8s %-8s %.3f' % (row.device.strip(), row.variable, row.pf))
 
-em.splane()                                      # the conventional summary plot
-res.mode_shape_plot(mode)                        # the rotor-speed dial
+em.splane()                                      # modes on the complex plane
+res.mode_shape_plot(mode)                        # how the machines swing against each other
 \end{Verbatim}
 
-Each plot takes and returns an \texttt{Axes}, so two runs go side by side in one
-figure. A complete annotated walkthrough ships with the package under
-\texttt{examples/eigenanalysis/}.
+A complete notebook, with its data files, is in
+\href{https://github.com/SPS-L/stepss-python-ui/tree/master/examples/eigenanalysis}{\texttt{examples/eigenanalysis/}}
+of the package repository.
 
-Results made anywhere else are read the same way, including a \texttt{.ssa} archive
-saved from the graphical interface:
+Results on disk, and \texttt{.ssa} archives saved from STEPSS GUI, are read with:
 
 \begin{Verbatim}
-res = ssa.load('run1', 'ssa')                    # three files on disk
+res = ssa.load('run1', 'ssa')                    # results files in the folder run1
 res, manifest = ssa.load_archive('kundur.ssa.zip')
 \end{Verbatim}
 
-\textbf{To drive your own solver instead}, \texttt{getJac()} returns the descriptor-form pair
-as SciPy sparse matrices. This is the route for systems above \texttt{\$EIG\_MAX\_STATES},
-where the engine's dense solve is not practical and sparse shift-invert methods
-are needed:
+\textbf{To use your own solver}, get the matrices of the linearised model with \texttt{getJac()},
+as SciPy sparse matrices. Use this for systems with more states than the
+\hyperref[doc:solver-settings]{\texttt{\$EIG\_MAX\_STATES}}
+limit:
 
 \begin{Verbatim}
 ram = stepss.sim()
+case.addDst('disturb.dst')
 ram.execSim(case, 0.0)
 A, E = ram.getJac()   # scipy.sparse.csc_matrix
 ram.endSim()
 \end{Verbatim}
 
-\begin{docsnote}{Note}
-
-Both reference frames, \texttt{\$OMEGA\_REF\ SYN} and
-\texttt{\$OMEGA\_REF\ COI}, are accepted and give the same spectrum, and the matrices
-\texttt{getJac()} returns carry the centre-of-inertia speed equation of each island as
-their last rows and columns. See \hyperref[doc:eigenanalysis]{Eigenanalysis} and the
+For all functions and arguments, see the
 \hyperref[doc:py-api]{\texttt{stepss.ssa} reference}.
-
-\end{docsnote}
 
 \section{Test System Examples}\label{py-examples:test-system-examples}
 
-The following examples use the ready-to-run test systems. For system descriptions, data files, and disturbance scenarios, see the \hyperref[doc:ts-index]{Test Systems} section.
+For the descriptions and data files of the systems, see \hyperref[doc:ts-index]{Test Systems}.
 
 \subsection{Nordic Test System: Generator Trip}\label{py-examples:nordic-test-system-generator-trip}
 
-Trips generator g7 at \(t = 10\) s on the heavily-stressed Operating Point B and observes the voltage collapse dynamics over 150 seconds. See the \hyperref[doc:ts-nordic]{Nordic Test System} page for full system details and file descriptions.
+Trips generator g7 at \(t = 10\) s at operating point A and simulates until \(t = 150\) s. The voltage at bus 1041 falls from 1.01 to 0.87 pu. See the \hyperref[doc:ts-nordic]{Nordic Test System} page for the system and its files.
 
 \begin{Verbatim}
 import stepss
 import os
 
 case = stepss.cfg()
-case.addData('dyn_B.dat')
-case.addData('volt_rat_B.dat')
+case.addData('lf_A.dat')
+case.addData('dyn_A.dat')
 case.addData('settings1.dat')
 case.addDst('nothing.dst')
 case.addObs('obs.dat')
@@ -362,7 +353,7 @@ ram.contSim(150.0)
 ram.endSim()
 
 ext = stepss.extractor(case.getTrj())
-ext.getSync('g7').S.plot()    # rotor speed
+ext.getSync('g6').S.plot()     # rotor speed
 ext.getBus('1041').mag.plot()  # voltage at central bus
 \end{Verbatim}
 
@@ -397,9 +388,8 @@ ext.getSync('G').P.plot()
 ext.getSync('G').Q.plot()
 \end{Verbatim}
 
-The exciter set point rises by 0.05 pu, so the machine's reactive output is what
-moves: active power holds at its scheduled 450 MW while reactive power climbs
-from 68 to about 120 Mvar in a couple of seconds and settles there.
+The setpoint rises by 0.05 pu. The active power stays at 450 MW, and the reactive
+power rises from 68 to about 120 Mvar:
 
 \begin{figure}[htbp]
 \centering

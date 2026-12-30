@@ -39,7 +39,7 @@ x_j
 
 \textbf{Notes}
 
-\(T = 0\) is not allowed. If \(T\) is too small, the solver may encounter a singularity and the simulation may fail.
+\(T = 0\) is not allowed, and with a very small \(T\) the simulation may fail.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -109,9 +109,9 @@ else:
 
 \textbf{Notes}
 
-The limits are \emph{non-windup}: when the output reaches a limit, integration stops and the limit is enforced as an algebraic constraint. Integration resumes (in the direction away from the limit) once the input drives the output back into the feasible range.
+The limits are \emph{non-windup}: when the output reaches a limit, it is held there and integration stops. Integration resumes as soon as the input drives the output away from the limit.
 
-\(T = 0\) is not allowed. If \(T\) is too small, the solver may encounter a singularity and the simulation may fail.
+\(T = 0\) is not allowed, and with a very small \(T\) the simulation may fail.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -140,7 +140,7 @@ x_j
 
 \textbf{Internal states:} none
 
-\textbf{Additional parameters:} two, \texttt{invlim\textless{}n\textgreater{}x} and \texttt{invlim\textless{}n\textgreater{}z}, where \texttt{\textless{}n\textgreater{}} is the index of the block's discrete variable: the output and the discrete variable at the start of the time step. The block keeps them for itself; they are not data to be set.
+\textbf{Additional parameters:} the block adds two parameters to the model, named \texttt{invlim\textless{}n\textgreater{}x} and \texttt{invlim\textless{}n\textgreater{}z}, where \texttt{\textless{}n\textgreater{}} is a number. RAMSES sets them; do not give them a value in the data record.
 
 \textbf{Discrete variable:} \(z \in \{-3, -2, -1, 0, 1, 2, 3\}\)
 
@@ -197,9 +197,9 @@ else:
 
 \textbf{Notes}
 
-Unlike \textbf{inlim}, the bounds \(x_{min}\) and \(x_{max}\) are model states (variables) that can change during simulation, enabling dynamic limit adjustment.
+Unlike \textbf{inlim}, the limits \(x_{min}\) and \(x_{max}\) are states of the model and can change during the simulation.
 
-The non-windup behaviour is that of \textbf{inlim}: integration halts when a limit is reached and resumes once the input drives the output away from that limit. A limit that moves away from the output held on it releases the output too, as in Figure E.5 of IEEE Std 421.5-2016: the output stays where it was and integrates its input from there, and it is never set to the new value of the limit. If it still passes the limit after the time step is solved again, it is held on the limit again. \(z = \pm 1\) and \(z = \pm 3\) both hold the output on the limit; the hold entered again takes the one of the two the time step did not start with, so the block releases a moving limit at most once per time step.
+As with \textbf{inlim}, integration stops when the output reaches a limit, and resumes when the input drives the output away from it. The output is also released when the limit itself moves away: the output then integrates its input from the value it had, and does not jump to the new limit.
 
 With \(T < 0.005\) the block is a limiter on its input rather than an integrator: \(0 = x_i - x_j\) when \(z = 0\), with the same limits, and a limit is released when \(x_i < x_{max} - tol\) (or \(x_i > x_{min} + tol\)), as in \hyperref[doc:cg-blocks-lim]{\texttt{limvb}}.
 
@@ -214,5 +214,5 @@ With \(T < 0.005\) the block is a limiter on its input rather than an integrator
 \item
   \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, complete models built from these blocks
 \item
-  \hyperref[doc:user-models]{User-Defined Models}, the DSL file format
+  \hyperref[doc:user-models]{User-Defined Models}, the model file format
 \end{itemize}

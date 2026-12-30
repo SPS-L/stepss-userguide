@@ -6,7 +6,7 @@
 
 The simplest excitation model: a constant field voltage.
 
-The \texttt{EXC} sub-record these models are entered with, and the table of IEEE model variants, are on the \hyperref[doc:model-exc]{Exciter Models} page.
+It is entered on the \texttt{EXC} line of the \hyperref[doc:dyn-records]{\texttt{SYNC\_MACH} record}.
 
 \section{CONSTANT}\label{model-exc-basic:constant}
 
@@ -16,27 +16,20 @@ The \texttt{CONSTANT} model provides a \textbf{constant field voltage} source. T
 
 \[V_f(t) = V_{f0} \quad \forall t\]
 
-This model is useful for open-loop tests, for machines that are not equipped with a voltage regulator, or as a placeholder during model development.
+Use it for a machine without a voltage regulator or in manual excitation mode.
 
 \textbf{Observables:} \texttt{vf}, \texttt{if}.
 
 \subsection{Parameters}\label{model-exc-basic:parameters}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2550}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7450}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Parameter
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Parameter & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\emph{(none)} & No user-supplied data parameters. The field voltage is taken from the initialisation (load-flow) value automatically. \\
+\emph{(none)} & The field voltage is taken from the initial power flow. \\
 \end{longtable}\end{small}
 
 \subsection{Usage Example}\label{model-exc-basic:usage-example}
@@ -55,7 +48,7 @@ SYNC_MACH  GEN1  BUS1
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       0.95
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -91,13 +84,3 @@ EXC  CONSTANT
 TOR  CONSTANT
 ;
 \end{Verbatim}
-
-\textbf{Notes}
-
-\begin{itemize}
-\tightlist
-\item
-  No parameters need to be supplied; the model self-initialises to the load-flow \(V_f\) value.
-\item
-  Useful for simulation of machines operating in manual excitation mode.
-\end{itemize}

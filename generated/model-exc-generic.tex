@@ -4,16 +4,16 @@
 
 \chapter{Generic exciters}\label{doc:model-exc-generic}
 
-Generic voltage regulators with optional stabilizer and limiter stages, \texttt{GENERIC1} and \texttt{GENERIC2}, and the regulator of a diesel generator, \texttt{AVR\_DG}.
+Generic voltage regulators with optional stabilizer and limiter stages, \texttt{GENERIC1} and \texttt{GENERIC2}, and \texttt{AVR\_DG}, a regulator for dispersed generation that also controls the reactive power.
 
-The \texttt{EXC} sub-record these models are entered with is on the \hyperref[doc:model-exc]{Exciter Models} page. None of them reads the stabilizer and limiter slots: their stabilizer and limiters are built in.
+They are entered on the \texttt{EXC} line of the \hyperref[doc:dyn-records]{\texttt{SYNC\_MACH} record}. Their stabilizer and limiters are built in, so they ignore the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} and \texttt{SCL} lines.
 
 \section{GENERIC1}\label{model-exc-generic:generic1}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/exc-generic1-light}
-\caption{exc\_generic1 block diagram.}
+\caption{GENERIC1 block diagram.}
 \end{figure}
 
 \subsection{Scientific Description}\label{model-exc-generic:scientific-description}
@@ -114,7 +114,7 @@ SYNC_MACH  GEN1  BUS1
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       0.95
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -155,7 +155,7 @@ EXC  GENERIC1
       0.5
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       0.0
-      # K1: Not used by the code
+      # K1: Not used
       1.0
       # K2: OEL gain on (if - IFLIM), negative so that the OEL lowers excitation (pu/pu)
       -1.0
@@ -204,35 +204,29 @@ TOR  CONSTANT
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/exc-avr-dg-light}
-\caption{exc\_AVR\_DG block diagram.}
+\caption{AVR\_DG block diagram.}
 \end{figure}
 
 \subsection{Scientific Description}\label{model-exc-generic:scientific-description-1}
 
-An AVR for \textbf{dispersed generation}: the \hyperref[model-exc-generic:generic1]{\texttt{GENERIC1}} excitation
-system, OEL and PSS, plus a \textbf{reactive-power PI controller} that trims the voltage
-reference so the unit holds a reactive-power setpoint.
+An AVR for \textbf{dispersed generation}: the regulator, stabilizer and overexcitation limiter of \hyperref[model-exc-generic:generic1]{\texttt{GENERIC1}}, plus a \textbf{reactive-power PI controller} that adjusts the voltage reference so that the unit holds its initial reactive power.
 
-Parameters 1 to 23 are those of \texttt{GENERIC1}, in the same positions and with the same
-meanings, and the AVR, PSS and OEL behave identically. Only the summing junction changes,
-gaining a third contribution:
+The regulator error of \texttt{GENERIC1} has one more term, \(\Delta V_Q\):
 
-\[e = V_{ref} - V + \Delta V_{PSS} + \Delta V_{Q}\]
+\[e = V_0 - V + \Delta V_{PSS} + \Delta V_{Q}\]
 
 \textbf{Reactive-power regulator:}
 
-The error is the deviation from the setpoint captured at initialisation:
+The setpoint \(Q^{*}\) is the initial reactive power:
 
 \[\dot{x}_{Q} = K_{QI} \left(Q^{*} - Q\right), \qquad
 \Delta V_{Q} = K_{QP} \left(Q^{*} - Q\right) + x_{Q}\]
 
-clamped to \([L_5,\, L_6]\); the integrator \(x_Q\) itself is not limited. Setting \(K_{QP} = K_{QI} = 0\) leaves the loop dormant and the
-model reduces to \texttt{GENERIC1}.
+\(\Delta V_Q\) is limited to \([L_5,\, L_6]\); the integrator \(x_Q\) itself is not limited. With \(K_{QP} = K_{QI} = 0\) the model is the same as \texttt{GENERIC1}.
 
 \textbf{Parameters:}
 
-Indices 1 to 23 are exactly those of \hyperref[model-exc-generic:generic1]{\texttt{GENERIC1}}. The four that
-follow are new:
+Fields 1 to 23 are those of \hyperref[model-exc-generic:generic1]{\texttt{GENERIC1}}. They are followed by:
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -267,7 +261,7 @@ SYNC_MACH  G4  N4
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       1.9333
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -308,7 +302,7 @@ EXC  AVR_DG
       0.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       1.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on field current error if minus IFLIM (pu/pu)
       -1.
@@ -375,17 +369,11 @@ TOR  HYDRO_DG
 \begin{itemize}
 \tightlist
 \item
-  The setpoint is \textbf{not} a parameter. \texttt{Qset} is captured from the power-flow solution at
-  initialisation, so the unit holds whatever reactive power it was dispatched at.
+  The reactive power setpoint is not entered: it is the initial reactive power of the unit.
 \item
-  With \texttt{KQP} and \texttt{KQI} non-zero the unit regulates reactive power rather than terminal
-  voltage, which is the usual arrangement for dispersed generation connected to a
-  distribution network under a connection agreement.
+  With \texttt{KQP} or \texttt{KQI} nonzero, the unit regulates its reactive power and not its terminal voltage.
 \item
-  \texttt{KPSS\ =\ 0} disables the stabiliser.
-\item
-  Pair it with \hyperref[doc:model-tor-generic]{\texttt{HYDRO\_DG}} for a unit that
-  regulates both its active and reactive power and provides no primary frequency response.
+  Use it with \hyperref[doc:model-tor-generic]{\texttt{HYDRO\_DG}} for a unit that holds both its active and its reactive power.
 \end{itemize}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -395,7 +383,7 @@ TOR  HYDRO_DG
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/exc-generic2-light}
-\caption{exc\_generic2 block diagram.}
+\caption{GENERIC2 block diagram.}
 \end{figure}
 
 \subsection{Scientific Description}\label{model-exc-generic:scientific-description-2}
@@ -425,7 +413,7 @@ The selector \texttt{G}, which must be 0 or 1, decides whether a rotating excite
 
 \[T_E\, \frac{d V_E}{dt} = V_R - \left(K_E + B\,\max(0,\, V_E - A)^2\right) V_E\]
 
-The saturation is quadratic: \(A\) and \(B\) are computed from the two points \((E_1, S_{eE1})\) and \((E_2, S_{eE2})\), which must satisfy \(0 < E_1 < E_2\) and \(0 < S_{eE1} < S_{eE2}\), or both factors be zero, which removes it. \(T_E\) must be nonzero. The saturation data are checked again whenever a \texttt{CHGPRM} changes them during a simulation, and a change that breaks these conditions, even for a moment, stops the run with a message naming the machine and the four values. Two of them that must move together, such as \(E_1\) and \(E_2\), are therefore changed at the same instant, with the same duration if they are ramped.
+The saturation is quadratic: \(A\) and \(B\) are computed from the two points \((E_1, S_{eE1})\) and \((E_2, S_{eE2})\), which must satisfy \(0 < E_1 < E_2\) and \(0 < S_{eE1} < S_{eE2}\), or both factors be zero, which removes it. \(T_E\) must be nonzero. If a \texttt{CHGPRM} breaks these conditions during a simulation, even for a moment, the run stops with a message. To change two of these values together, such as \(E_1\) and \(E_2\), give both changes the same time and the same duration.
 
 \textbf{Field voltage limits and limiters:}
 
@@ -521,7 +509,7 @@ SYNC_MACH  GEN1  BUS1
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       0.95
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT

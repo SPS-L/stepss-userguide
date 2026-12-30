@@ -4,12 +4,9 @@
 
 \chapter{Protection and control controllers}\label{doc:model-dctl-prot}
 
-The \texttt{DCTL} record these models are entered with, and the rules on model names, are on the \hyperref[doc:model-dctl]{Discrete Controller Models} page.
+These models are entered in the dynamic data file as \hyperref[doc:dyn-records]{\texttt{DCTL} records}.
 
-The protection and ride-through models share a definite-time sequence: the
-monitored quantity crosses a threshold, a timer runs, and the trip is issued only
-if the quantity is still beyond the threshold when the timer expires. A quantity
-that recovers first resets the timer, so a transient dip passes without action.
+\texttt{UVPROT}, \texttt{injprot} and \texttt{LOSPROT} act after a definite time: a timer starts when the monitored quantity crosses its threshold, and the trip is issued if the quantity is still beyond the threshold when the delay expires. If the quantity recovers first, the timer resets.
 
 \begin{figure}[htbp]
 \centering
@@ -21,18 +18,13 @@ that recovers first resets the timer, so a transient dip passes without action.
 
 \subsection{Description}\label{model-dctl-prot:description}
 
-Trips a \textbf{generator or injector} when the voltage at a monitored bus falls below a threshold for a sustained time delay. This models definite-time under-voltage protection relays.
+Trips a \textbf{synchronous machine} when the voltage at a monitored bus stays below a threshold for a given time.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description}
 
-The relay monitors voltage \(V_{meas}\) at a specified bus:
+The timer starts when the voltage of the monitored bus falls below \texttt{Vmin} and resets when it recovers. When the timer reaches \texttt{T\_delay}, the machine is tripped. The controller acts once.
 
-\[\text{if } V_{meas} < V_{\min}: \quad \text{start timer}\]
-\[\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1 \text{ (latched)}\]
-
-Once tripped, the controller is permanently latched and takes no further action.
-
-After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+After a trip, equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service. If no energised island is left, the run stops with a message that names the controller.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters}
 
@@ -45,8 +37,8 @@ Field & Description \\
 \endlastfoot
 \texttt{bus\_name} & Monitored bus name \\
 \texttt{gen\_name} & Synchronous machine to trip \\
-\texttt{Vmin} & Under-voltage pickup threshold (pu) \\
-\texttt{T\_delay} & Time delay before tripping (s) \\
+\texttt{Vmin} & Voltage threshold, \(0 < V_{min} \le 1\) (pu) \\
+\texttt{T\_delay} & Time delay before tripping, \textgreater{} 0 (s) \\
 \end{longtable}\end{small}
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example}
@@ -70,43 +62,50 @@ DCTL  UVPROT  UV_GEN1
 
 \subsection{Description}\label{model-dctl-prot:description-1}
 
-Sheds load in \textbf{multiple steps} in response to sustained voltage depression. The controller integrates the area between the measured voltage and a threshold (energy integral criterion) and triggers load shedding when the area exceeds a limit \(C\). This prevents unnecessary shedding for short transient dips.
-
-After each shedding step, the controller resets the integral and waits a minimum delay before the next step.
+Sheds load in \textbf{steps} when the voltage of a monitored bus stays low. The size of each step depends on how deep the voltage drop is.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-1}
 
-Area integral (trapezoidal):
+The time \(\Delta t\) is counted from the instant when the voltage \(V\) falls below the threshold \(V_{th}\), or from the last shedding step. Over this time, the controller integrates the voltage deficit:
 
-\[A(t) = \int_{t_{start}}^{t} \max(V_{th} - V_{meas}, 0) \, dt'\]
+\[A = \int (V_{th} - V) \, dt\]
 
-Shedding condition:
+A step is shed when
 
-\[\text{if } A \ge C \text{ and } (t - t_{last}) \ge T_{\min}: \quad \text{shed load step}\]
+\[(A \ge C \;\text{ or }\; \Delta t \ge T_{max}) \quad \text{and} \quad \Delta t \ge T_{min}\]
 
-Amount shed per step (bounded):
+The active power shed is proportional to the mean voltage deficit, within limits:
 
-\[\Delta P_{shed} = \text{clip}\left(K \cdot A, \; P_{\min,step}, \; P_{\max,step}\right)\]
+\[\Delta P = \min\left(\max\left(K \, \frac{A}{\Delta t}, \; P_{min,step}\right), \; P_{max,step}\right)\]
 
-Controller terminates when total shedding reaches the fraction \texttt{frac\_load} of initial load or when \texttt{max\_steps} is exhausted.
+The reactive power is reduced in the same proportion, so the power factor of the load does not change. \(A\) and \(\Delta t\) restart from zero after each step and when the voltage recovers above \(V_{th}\).
+
+The controller stops when the total load shed reaches \texttt{frac\_load} times the initial load, or after \texttt{max\_steps} steps.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2904}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7096}}
+@{}}
 \toprule\noalign{}
-Field & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{bus\_name} & Monitored bus \\
-\texttt{load\_name} & Controlled load (injector) \\
+\texttt{load\_name} & Load that is shed: an injector whose model has the parameters \texttt{P0} and \texttt{Q0} \\
 \texttt{V\_th} & Voltage threshold (pu) \\
-\texttt{C} & Maximum area \(\int(V_{th}-V) \, dt\) before shedding (pu\ensuremath{\cdot}s) \\
-\texttt{T\_min} & Minimum delay between steps (s) \\
-\texttt{T\_max} & Maximum delay between steps (s) \\
-\texttt{frac\_load} & Maximum fraction of load that may be shed \\
-\texttt{K} & Gain: area \ensuremath{\rightarrow} shed amount \\
+\texttt{C} & Area \(A\) that triggers a step (pu\ensuremath{\cdot}s) \\
+\texttt{T\_min} & Minimum delay before a step (s) \\
+\texttt{T\_max} & Delay after which a step is shed even if \(A < C\) (s) \\
+\texttt{frac\_load} & Maximum fraction of the initial load that may be shed, capped at 1 \\
+\texttt{K} & Load shed per unit of mean voltage deficit (MW/pu) \\
 \texttt{P\_min\_step} & Minimum load shedding per step (MW) \\
 \texttt{P\_max\_step} & Maximum load shedding per step (MW) \\
 \texttt{max\_steps} & Maximum number of shedding steps \\
@@ -169,7 +168,7 @@ Condition & Action \\
 \(V > V_{al4}\) & Clear both timers \\
 \end{longtable}\end{small}
 
-Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only \(V_{al1}\) and \(V_{al2}\) can trip the unit until the voltage rises above \(V_{al4}\) and both timers are cleared. The thresholds must satisfy \(V_{al3} < V_{al4}\). The trip is latched.
+Timer 2 is checked only while timer 1 is not running. Once timer 1 has started, only \(V_{al1}\) and \(V_{al2}\) can trip the unit until the voltage rises above \(V_{al4}\) and both timers are cleared. The thresholds must satisfy \(V_{al3} < V_{al4}\). The controller acts once.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-2}
 
@@ -196,8 +195,6 @@ Description
 \texttt{t3} & Time on timer 2 after which the unit trips if the voltage is still below \texttt{Val4} (s) \\
 \texttt{Val4} & Voltage below which timer 2 starts; both timers clear above it (pu) \\
 \end{longtable}\end{small}
-
-8 fields required. Field 1 is the injector name, fields 2--8 map to \texttt{Val1,\ t1,\ Val2,\ t2,\ Val3,\ t3,\ Val4}.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-2}
 
@@ -228,46 +225,29 @@ DCTL  FRT  FRT_WTG1
 
 \subsection{Description}\label{model-dctl-prot:description-3}
 
-A \textbf{generic injector protection} relay that monitors any observable variable of an injector (e.g., current magnitude, active power, reactive power) and trips the injector if the variable goes outside prescribed bounds for a sustained time.
-
-The controller identifies the variable to monitor by name from the injector's observable list, making it flexible and applicable to any injector model.
+Trips an injector when one of its observables stays outside given bounds for a given time. Any observable of the injector's model can be monitored, for example a current, a voltage or a power.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-3}
 
-\[\text{if } x_{obs} < L_{lower} \text{ or } x_{obs} > L_{upper}: \quad \text{start timer}\]
-\[\text{if timer} \ge T_{trip}: \quad \text{trip injector}, \quad \text{state} \leftarrow -1\]
+The timer starts when the observable \(x\) leaves the bounds, \(x < L_{lower}\) or \(x > L_{upper}\), and resets when it returns within them. When the timer reaches \texttt{T\_trip}, the injector is tripped. The controller acts once.
 
-The controller latches once tripped and cannot reset. Its state is:
-- \texttt{1} = active (monitoring)
-- \texttt{0} = idle (within bounds)
-- \texttt{\ensuremath{-}1} = already tripped
-
-After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+After a trip, equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service. If no energised island is left, the run stops with a message that names the controller.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-3}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6672}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{inj\_name} & Monitored/controlled injector name \\
-\texttt{var\_name} & Observable variable name (from injector's observable list) \\
-\texttt{lower\_bound} & Lower bound for the variable \\
-\texttt{upper\_bound} & Upper bound for the variable \\
+\texttt{var\_name} & Name of an observable of the injector's model \\
+\texttt{lower\_bound} & Lower bound \(L_{lower}\), below \texttt{upper\_bound} \\
+\texttt{upper\_bound} & Upper bound \(L_{upper}\) \\
 \texttt{T\_trip} & Time out-of-bounds before tripping (s) \\
 \end{longtable}\end{small}
-
-5 fields required.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-3}
 
@@ -292,16 +272,13 @@ DCTL  injprot  PROT_WTG1
 
 \subsection{Description}\label{model-dctl-prot:description-4}
 
-Trips a \textbf{synchronous generator} when its rotor speed exceeds a maximum threshold for a sustained time, detecting loss of synchronism (pole slipping). The controller monitors the machine's per-unit rotor speed \(\omega\) and triggers disconnection when \(\omega > \omega_{max}\) for longer than the specified time delay.
+Trips a \textbf{synchronous machine} when its rotor speed stays above a threshold for a given time.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-4}
 
-\[\text{if } \omega > \omega_{max}: \quad \text{start timer}\]
-\[\text{if timer} \ge T_{delay}: \quad \text{trip generator}, \quad \text{state} \leftarrow -1\]
+The timer starts when the rotor speed exceeds \texttt{omega\_max} and resets when it returns below. When the timer reaches \texttt{T\_delay}, the machine is tripped. The controller acts once.
 
-The timer resets if the speed returns within bounds. The controller latches permanently after tripping.
-
-After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+After a trip, equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service. If no energised island is left, the run stops with a message that names the controller.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-4}
 
@@ -312,12 +289,10 @@ Field & Description \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{gen\_name} & Controlled synchronous generator name \\
+\texttt{gen\_name} & Synchronous machine to trip \\
 \texttt{omega\_max} & Maximum rotor speed threshold (pu) \\
 \texttt{T\_delay} & Time delay before tripping (s) \\
 \end{longtable}\end{small}
-
-3 fields required.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-4}
 
@@ -338,25 +313,29 @@ DCTL  LOSPROT  LOS_GEN2
 
 \subsection{Description}\label{model-dctl-prot:description-5}
 
-Monitors the \textbf{apparent power flow on a set of lines} and trips them if they exceed their thermal rating (with a configurable oversize factor). It is designed to protect multiple lines simultaneously and disconnects any line whose flow exceeds \texttt{oversize\_factor\ \ensuremath{\times}\ S\_max}.
-
-The controller compares each line's apparent power flow with the branch rating \texttt{SNOM} given in the network data.
+Opens any line of a given set whose \textbf{apparent power flow} exceeds its rating multiplied by a factor.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-5}
 
-For each monitored branch \(k\):
+The apparent power is checked separately at the two ends of each line. An end is opened when
 
-\[\text{if } |S_k| > \text{oversize\_factor} \times S_{max,k}: \quad \text{disconnect branch } k\]
+\[|S| > \text{oversize\_factor} \times S_{nom}\]
 
-The action is immediate (no time delay); the oversize factor allows temporary overloads.
+where \(S_{nom}\) is the rating \texttt{SNOM} of the line in the network data. The action is immediate, without delay.
 
-After a trip the electrical islands are determined again. Equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service, and the run stops with a message that names the controller when no such island is left.
+\begin{docsnote}{Caution}
+
+Give every protected line a nonzero \texttt{SNOM}. A line with \texttt{SNOM} = 0 is opened as soon as it carries power.
+
+\end{docsnote}
+
+After a trip, equipment on a bus that is no longer connected to a synchronous machine, a Th\'evenin equivalent (\texttt{THEVEQ}) or a DC bus is taken out of service. If no energised island is left, the run stops with a message that names the controller.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-5}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3325}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6675}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3207}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6793}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -368,7 +347,7 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{oversize\_factor} & Allowed overload factor (e.g., 1.05 = 5\% overload permitted) \\
+\texttt{oversize\_factor} & Opening threshold as a multiple of the rating (1.05 = 5\% overload permitted) \\
 \texttt{nb\_lines} & Number of protected lines \\
 \texttt{line\_1}, \ldots{} & Names of protected branches (space-separated) \\
 \end{longtable}\end{small}
@@ -394,22 +373,21 @@ DCTL  line_prot  LINEPROT1
 
 \subsection{Description}\label{model-dctl-prot:description-6}
 
-Controls the phase angle of a phase-shifting transformer (PST) to hold the \textbf{active power flow} on a monitored branch, which may be the PST itself or another branch. It is structurally identical to \texttt{LTC} but acts on the PST angle rather than on voltage: the deadband is in MW (or pu power), and the controller moves the tap to keep active power within a band around the setpoint.
+Moves the phase angle of a phase-shifting transformer (PST) to hold the \textbf{active power flow} of a monitored branch, which may be the PST itself or another branch. The setpoint is the initial power flow.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-6}
 
-Let \(P_{meas}\) be the active power flow on the monitored branch and \(P_{set}\) the setpoint (initialised at \(t=0\)):
+Let \(P\) be the active power entering the monitored branch at its first end, \(P_{set}\) its initial value and \(\delta P\) the half-deadband. The phase angle moves by one position when
 
-\[\text{if } |P_{meas} - P_{set}| > \delta P: \quad \text{start timer}\]
-\[\text{if timer} \ge \tau_{delay}: \quad \text{advance/retard PST angle by } \Delta\phi\]
+\[|P - P_{set}| > \delta P\]
 
-The direction parameter defines whether increasing the tap increases or decreases power flow.
+has lasted for \texttt{delay\_first}, and then every \texttt{delay\_next} until the power is back within the deadband. The phase angle always stays between \texttt{phase\_min} and \texttt{phase\_max}.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-6}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3755}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6245}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3464}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6536}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -423,16 +401,14 @@ Description
 \endlastfoot
 \texttt{pst\_branch} & PST branch name (must be type \texttt{trfo}) \\
 \texttt{mon\_branch} & Branch whose active power flow is held at the setpoint \\
-\texttt{direction} & Sign convention for power vs.~Angle \\
-\texttt{ratio\_min} & Minimum PST ratio (pu) \\
-\texttt{ratio\_max} & Maximum PST ratio (pu) \\
+\texttt{direction} & \textgreater0: increasing the phase angle raises the power; \textless0: decreasing it raises the power; 0 is refused \\
+\texttt{phase\_min} & Minimum phase angle (degrees) \\
+\texttt{phase\_max} & Maximum phase angle (degrees) \\
 \texttt{nb\_positions} & Number of positions \\
-\texttt{half\_deadband} & Power half-deadband (pu) \\
+\texttt{half\_deadband} & Power half-deadband \(\delta P\) (pu) \\
 \texttt{delay\_first} & First change delay (s) \\
 \texttt{delay\_next} & Subsequent change delay (s) \\
 \end{longtable}\end{small}
-
-9 fields required.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-6}
 
@@ -465,7 +441,7 @@ DCTL  PST  PST_L1
 
 \subsection{Description}\label{model-dctl-prot:description-7}
 
-Switches shunt compensation at one bus in steps to keep its voltage within limits, in the manner of the automatic shunt reactor switching scheme used by Hydro-Qu\'ebec. Low voltage increases the shunt susceptance (reactors out), high voltage decreases it (reactors in). The bus needs at least one in-service \texttt{SHUNT}, and the steps are applied to its susceptance.
+Switches shunt compensation at one bus in steps to keep its voltage within limits. Low voltage increases the shunt susceptance (reactors out), high voltage decreases it (reactors in). The bus needs at least one in-service \texttt{SHUNT}, and the steps are applied to its susceptance.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-7}
 
@@ -500,8 +476,8 @@ Each test acts at most once. After a step, the timers of the other tests that ar
 \subsection{Parameters}\label{model-dctl-prot:parameters-7}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3132}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6868}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3106}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6894}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -517,15 +493,15 @@ Description
 \texttt{SO1}, \texttt{TC1}, \texttt{PXL1} & First undervoltage test: threshold (pu), delay (s), step (Mvar, \(\ge 0\)) \\
 \texttt{SO2}, \texttt{TC2}, \texttt{PXL2} & Second undervoltage test: threshold (pu), delay (s), step (Mvar, \(\ge 0\)) \\
 \texttt{SH1}, \texttt{TC3}, \texttt{PXL3} & First voltage-drop test: drop from the initial voltage (pu), delay (s), step (Mvar, \(\ge 0\)) \\
-\texttt{SH2}, \texttt{TC4}, \texttt{PXL4} & Second voltage-drop test, as above \\
-\texttt{SH3}, \texttt{TC5}, \texttt{PXL5} & Third voltage-drop test, as above \\
+\texttt{SH2}, \texttt{TC4}, \texttt{PXL4} & Second voltage-drop test: same three data \\
+\texttt{SH3}, \texttt{TC5}, \texttt{PXL5} & Third voltage-drop test: same three data \\
 \texttt{SU1}, \texttt{TC6}, \texttt{PXL6} & First overvoltage test: threshold (pu), delay (s), step (Mvar, \(\le 0\)) \\
 \texttt{SU2}, \texttt{TC7}, \texttt{PXL7} & Second overvoltage test: threshold (pu), delay (s), step (Mvar, \(\le 0\)) \\
 \texttt{LMLN} & Maximum total increase of the susceptance (Mvar, \(\ge 0\)) \\
 \texttt{LMLP} & Maximum total decrease of the susceptance (Mvar, \(\le 0\)) \\
 \end{longtable}\end{small}
 
-24 fields required. Steps and limits are reactive powers at nominal voltage, as \texttt{QNOM} of a \hyperref[doc:network]{\texttt{SHUNT}}. A test is effectively disabled by a very long delay.
+Steps and limits are reactive powers at nominal voltage, as \texttt{QNOM} of a \hyperref[doc:network]{\texttt{SHUNT}}. To disable a test, give it a very long delay.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-7}
 
@@ -558,15 +534,15 @@ DCTL  MAIS  MAIS701
 
 \subsection{Description}\label{model-dctl-prot:description-8}
 
-Forces the RAMSES simulation to track \textbf{wall-clock time} at a configurable ratio, enabling hardware-in-the-loop (HIL) or real-time simulation testing. A ratio of 1.0 means the simulation runs in exact real time; a ratio of 2.0 allows the simulation to run up to twice as fast as real time (useful for digital twin applications).
+Makes the simulation follow \textbf{wall-clock time} at a given ratio, for example for hardware-in-the-loop testing. With a ratio of 1, one second of simulated time takes one second; with a ratio of 2, the simulation runs at most twice as fast as real time.
 
-At each time step, simulated time \(t\) is due at wall-clock time \((t - \text{lead\_time})/\text{ratio}\) after the start of the run. When the simulation is ahead of that, RAMSES sleeps until it is due, so the wait takes no CPU. When the simulation falls behind, it carries on at full speed; nothing stops the run. The optional \texttt{lead\_time} lets simulated time run that far ahead of scaled wall-clock time.
+When the simulation is ahead of the wall clock, RAMSES waits. When it falls behind, it runs at full speed until it catches up; the run does not stop. The optional \texttt{lead\_time} lets the simulated time run ahead by that amount.
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-8}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2651}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7349}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2846}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7154}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -579,12 +555,12 @@ Description
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{ratio} & Ratio to real time (1.0 = real time, \textgreater1 = faster) \\
-\texttt{lead\_time} & How far simulated time may run ahead of scaled wall-clock time (s), optional, default 0 \\
+\texttt{lead\_time} & How far simulated time may run ahead (s), optional, default 0 \\
 \end{longtable}\end{small}
 
-1 or 2 fields. Only one \texttt{DCTL\ RT} controller may be active per simulation.
+Only one \texttt{RT} controller may exist per simulation.
 
-Observable: \texttt{elapsed} (wall-clock elapsed time in seconds).
+Observable: \texttt{elapsed} (elapsed wall-clock time, in s).
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-8}
 
@@ -603,28 +579,62 @@ DCTL  RT  RT_CTL
 
 \subsection{Description}\label{model-dctl-prot:description-9}
 
-A discrete controller that \textbf{supervises and adjusts an LCC-HVDC link} (\texttt{HVDC\_LCC}) by:
-- Moving rectifier and inverter transformer tap changers to maintain firing and extinction angles within desired ranges
-- Triggering reduced-current or blocked operation when AC voltages are too low for normal commutation
-- Setting the \texttt{alphamin}, \texttt{gammamin}, and \texttt{Idred} parameters of the HVDC model
-
-It interacts directly with the HVDC two-port model's internal parameters.
+Supervises an LCC-HVDC link modelled with \hyperref[doc:model-twop]{\texttt{HVDC\_LCC}}. It moves the tap changers of the converter transformers, applies the lower limits on the firing and extinction angles, and shuts the link down when the AC voltage drops too much.
 
 \subsection{Logic Description}\label{model-dctl-prot:logic-description-8}
 
-\textbf{Rectifier tap changer}: if \(\alpha\) is outside \([\alpha_{min,des}, \alpha_{max,des}]\) for longer than \texttt{delay\_rect}, move rectifier transformer tap.
+The control modes \texttt{rec\_ctl} and \texttt{inv\_ctl} are those of the \texttt{HVDC\_LCC} model. \(\alpha\) is the firing angle of the rectifier and \(\gamma\) the extinction angle of the inverter.
 
-\textbf{Inverter tap changer}: if \(\gamma\) is outside \([\gamma_{min,des}, \gamma_{max,des}]\) for longer than \texttt{delay\_inv}, move inverter transformer tap.
+\textbf{Tap changers}: a transformer ratio moves by one step when the controlled quantity has been outside its band for the delay of that converter, and again after each further delay. The ratio decreases when the quantity is below the band and increases when it is above.
 
-\textbf{Reduced-current control}: when \(V_{dc}\) falls below \(V_{min,des}\) or \(V_{max,des}\) the controller switches the inverter to reduced-current mode (\texttt{inv\_ctl\ =\ -1}) and sets \(I_{red}\).
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2122}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2721}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1871}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3287}}
+@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tap changer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Control mode
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Controlled quantity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Band
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Rectifier & \texttt{rec\_ctl} = 1 or 2 & \(\alpha\) & \texttt{alpha\_min\_des} to \texttt{alpha\_max\_des} \\
+Rectifier & \texttt{rec\_ctl} = \ensuremath{-}1 & \(V_{dr}\) & \texttt{V\_min\_des} to \texttt{V\_max\_des} \\
+Inverter & \texttt{inv\_ctl} = 1 or \ensuremath{-}1 & \(\gamma\) & \texttt{gamma\_min\_des} to \texttt{gamma\_max\_des} \\
+Inverter & \texttt{inv\_ctl} = 2 or \ensuremath{-}2 & \(V_{di}\) & \texttt{V\_min\_des} to \texttt{V\_max\_des} \\
+\end{longtable}\end{small}
 
-\textbf{Blocked operation}: if conditions are unrecoverable (very low AC voltage), the HVDC is blocked (\texttt{rec\_ctl\ =\ 3}, \texttt{inv\_ctl\ =\ 3}).
+\textbf{Minimum firing angle}: when \(\alpha\) falls below \texttt{alphamin} with \texttt{rec\_ctl} = 1 or 2, the rectifier holds \(\alpha\) at \texttt{alphamin} (\texttt{rec\_ctl} = \ensuremath{-}1) and the inverter takes over the current control (\texttt{inv\_ctl} = \ensuremath{-}1). The current is then held at its value at that instant minus \texttt{deltaI}.
+
+\textbf{Minimum extinction angle}: when \(\gamma\) falls below \texttt{gammamin} with \texttt{inv\_ctl} = 1, the inverter holds \(\gamma\) at \texttt{gammamin} (\texttt{inv\_ctl} = \ensuremath{-}2).
+
+\textbf{Shutdown}: the link is shut down (\texttt{rec\_ctl} = 3, \texttt{inv\_ctl} = 3) after a sudden voltage dip at either end, when
+
+\[V_1 \le V_{1d} \cos\alpha \quad \text{or} \quad V_2 \le V_{2d} \cos\gamma\]
+
+where \(V_1\), \(V_2\) are the AC voltages and \(V_{1d}\), \(V_{2d}\) the same voltages delayed by a time constant of 0.02 s. The link returns to operation when both AC voltages exceed the values that \(V_{1d}\) and \(V_{2d}\) had at the shutdown. The rectifier then takes back its previous control mode, and the inverter controls the voltage (\texttt{inv\_ctl} = 1).
 
 \subsection{Parameters}\label{model-dctl-prot:parameters-9}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3284}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6716}}
+@{}}
 \toprule\noalign{}
-Field & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -642,14 +652,12 @@ Field & Description \\
 \texttt{gamma\_max\_des} & Desired maximum extinction angle (degrees) \\
 \texttt{V\_min\_des} & Minimum desired DC voltage (kV) \\
 \texttt{V\_max\_des} & Maximum desired DC voltage (kV) \\
-\texttt{delay\_rect} & Delay between rectifier tap changes (s) \\
-\texttt{delay\_inv} & Delay between inverter tap changes (s) \\
+\texttt{delay\_rect} & Delay before each rectifier tap change (s) \\
+\texttt{delay\_inv} & Delay before each inverter tap change (s) \\
 \texttt{alphamin} & Minimum firing angle limit (degrees) \\
-\texttt{Idred} & Reduced DC current (kA) \\
+\texttt{deltaI} & Reduction of the DC current when the inverter takes over the current control (kA) \\
 \texttt{gammamin} & Minimum extinction angle (degrees) \\
 \end{longtable}\end{small}
-
-18 fields required.
 
 \subsection{Usage Example}\label{model-dctl-prot:usage-example-9}
 

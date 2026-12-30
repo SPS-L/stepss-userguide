@@ -4,7 +4,9 @@
 
 \chapter{CODEGEN Studio}\label{doc:cg-studio}
 
-CODEGEN Studio is a browser-based visual editor for assembling \hyperref[doc:user-models]{User-Defined Models} using the \hyperref[doc:cg-blocks]{CODEGEN block library}. Instead of writing DSL files by hand, you drag blocks onto a canvas, connect them, fill in metadata, and export a valid \texttt{.txt} file ready for CODEGEN.
+CODEGEN Studio is a browser-based visual editor for assembling \hyperref[doc:user-models]{User-Defined Models} using the \hyperref[doc:cg-blocks]{CODEGEN block library}. Instead of writing the model file by hand, you drag blocks onto a canvas, connect them, fill in the data, parameters and states, and export a \texttt{.txt} model file. The editor calls the language of this file the DSL.
+
+The editor builds \texttt{exc}, \texttt{tor}, \texttt{inj} and \texttt{twop} models. Write stabilizer and limiter models (\texttt{pss}, \texttt{oel}, \texttt{uel}, \texttt{scl}) by hand.
 
 \section{Installation}\label{cg-studio:installation}
 
@@ -42,9 +44,9 @@ cg-studio --no-browser      # start server without opening browser
 The interface has three columns:
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2287}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2450}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5263}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2472}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5221}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -58,11 +60,11 @@ Purpose
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Block palette} & Left sidebar & Searchable catalogue of all CODEGEN blocks, grouped by category \\
+\textbf{Block palette} & Left sidebar & Searchable list of the available CODEGEN blocks, grouped by category \\
 \textbf{Canvas} & Center & Drag-and-drop block diagram with connection wires \\
 \textbf{Metadata tabs} & Below canvas & Editable tables for \texttt{\%data}, \texttt{\%parameters}, \texttt{\%states}, \texttt{\%observables} \\
 \textbf{Block inspector} & Right panel (top) & Edit output signal names and block arguments for the selected block \\
-\textbf{DSL preview} & Right panel (bottom) & Live syntax-highlighted preview of the generated DSL code \\
+\textbf{DSL preview} & Right panel (bottom) & Live preview of the generated model file \\
 \textbf{Topbar} & Top & Model type/name selectors, file operations, and settings \\
 \end{longtable}\end{small}
 
@@ -87,8 +89,7 @@ Type & Description & Mandatory outputs & Colour theme \\
 \textbf{TWOP} & Two-port device & \texttt{ix1}, \texttt{iy1}, \texttt{ix2}, \texttt{iy2} & Purple \\
 \end{longtable}\end{small}
 
-\textbf{New} in the topbar asks for the type before it clears the canvas, so a fresh
-model starts with the right RAMSES inputs and outputs already seeded.
+\textbf{New} in the topbar asks for the type, clears the canvas and places the inputs and outputs of that type on it.
 
 \begin{figure}[htbp]
 \centering
@@ -96,11 +97,11 @@ model starts with the right RAMSES inputs and outputs already seeded.
 \caption{The New Model dialog over the editor.}
 \end{figure}
 
-The UI accent colour changes to reflect the active model type. Type the model name (max 20 characters, the limit CODEGEN itself enforces) in the \textbf{Name} field next to the dropdown.
+The colour of the editor follows the model type. Type the model name (max 20 characters) in the \textbf{Name} field next to the dropdown.
 
 \begin{docsnote}{Model type determines available inputs}
 
-Each model type exposes a different set of RAMSES input variables in the palette's \textbf{I/O (\texttt{modelType})} category:
+The \textbf{I/O} category of the palette holds the inputs and outputs of the selected model type:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2068}}
@@ -125,13 +126,13 @@ Mandatory outputs
 \texttt{twop} & \texttt{vx1}, \texttt{vy1}, \texttt{vx2}, \texttt{vy2}, \texttt{omega1}, \texttt{omega2} & \texttt{ix1}, \texttt{iy1}, \texttt{ix2}, \texttt{iy2} \\
 \end{longtable}\end{small}
 
-The \texttt{exc} type also reserves \texttt{if} as a RAMSES name (usable in DSL expressions such as \texttt{{[}if{]}}) but it is not a palette input. See \hyperref[doc:user-models]{User-Defined Models} for the complete list of reserved names.
+In an \texttt{exc} model the field current is not in the palette, but you can write \texttt{{[}if{]}} in an expression. See \hyperref[doc:user-models]{User-Defined Models} for the complete list of reserved names.
 
 \end{docsnote}
 
 \subsection{2. Add Blocks to the Canvas}\label{cg-studio:2-add-blocks-to-the-canvas}
 
-The left palette lists all available blocks from the \hyperref[doc:cg-blocks]{CODEGEN Blocks} reference, organised by category (Transfer Functions, Limiters, Controllers, etc.).
+The left palette lists the blocks by category (Transfer Functions, Limiters, Controllers, etc.). \hyperref[doc:cg-blocks]{CODEGEN Blocks} describes each one. The blocks \texttt{backlash}, \texttt{pidlim}, \texttt{pidlim2}, \texttt{pwlin7} to \texttt{pwlin10}, \texttt{tf1p1zlim} and \texttt{washout} are not in the palette: add them by hand to the exported file.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -148,7 +149,7 @@ Each block appears as a node with input ports on the left and output ports on th
 
 \subsection{3. Connect Blocks}\label{cg-studio:3-connect-blocks}
 
-Click and drag from an \textbf{output port} (right side) of one block to an \textbf{input port} (left side) of another. A wire appears showing the signal flow. The connection assigns a signal name that links the two blocks in the generated DSL.
+Click and drag from an \textbf{output port} (right side) of one block to an \textbf{input port} (left side) of another. A wire appears showing the signal flow. The two blocks then share the signal name of the output port.
 
 \begin{itemize}
 \tightlist
@@ -157,7 +158,7 @@ Click and drag from an \textbf{output port} (right side) of one block to an \tex
 \item
   Each output port can fan out to multiple inputs
 \item
-  The status bar below the canvas toolbar shows the current block and wire count
+  The canvas toolbar shows the number of blocks and wires
 \end{itemize}
 
 \subsection{4. Edit Block Properties}\label{cg-studio:4-edit-block-properties}
@@ -167,7 +168,7 @@ Click a block on the canvas to select it. The \textbf{Block Inspector} (right pa
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Output signal names}: one editable field per output port. The default auto-generated name (e.g., \texttt{tf11}, \texttt{int2}) can be renamed to any valid identifier. This is the state name that appears in the DSL.
+  \textbf{Output signal names}: one editable field per output port. You can replace the default name (e.g., \texttt{tf11}, \texttt{int2}). This is the state name in the model file.
 \item
   \textbf{Arguments}: block-specific parameters such as gain \texttt{K}, time constant \texttt{T}, or limiter bounds. Values can be:
 
@@ -178,11 +179,19 @@ Click a block on the canvas to select it. The \textbf{Block Inspector} (right pa
   \item
     A data reference: \texttt{\{KA\}} (refers to an entry in \texttt{\%data})
   \item
-    A Fortran expression: \texttt{\{1/\{omegac\}\}}
+    An expression: \texttt{1/\{omegac\}}
   \end{itemize}
 \end{itemize}
 
-The \texttt{algeq} (algebraic equation) block has a special \textbf{Expression} field for the equation set to zero.
+The \texttt{algeq} (algebraic equation) block has two fields of its own:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Expression}: the expression that the block sets to zero. Each state written in brackets, such as \texttt{{[}v{]}}, gets an input port
+\item
+  \textbf{Output states}: the states of the expression that the block passes to other blocks, separated by commas. Each one gets an output port instead of an input port
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
@@ -192,7 +201,7 @@ The \texttt{algeq} (algebraic equation) block has a special \textbf{Expression} 
 
 \subsection{5. Fill in the Metadata Tables}\label{cg-studio:5-fill-in-the-metadata-tables}
 
-The four tabs below the canvas correspond to the four metadata sections of a CODEGEN DSL file:
+The four tabs below the canvas correspond to the four sections of a \hyperref[doc:user-models]{model file} that come before the blocks:
 
 \begin{figure}[htbp]
 \centering
@@ -202,17 +211,27 @@ The four tabs below the canvas correspond to the four metadata sections of a COD
 
 \textbf{\%data}
 
-\textbf{Purpose:} Declare named constants whose values are read from the RAMSES data record at runtime.
+\textbf{Purpose:} Name the data of the model. Their values come from the record in the simulation data file.
 
-\begin{small}\begin{longtable}[]{@{}lll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2349}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5301}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2349}}
+@{}}
 \toprule\noalign{}
-Column & Description & Example \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Example
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 Name & Identifier (max 20 chars) & \texttt{KA} \\
-Value & Optional default & \texttt{200.0} \\
+Value & Optional note for yourself. It is not written to the exported file & \texttt{200.0} \\
 Comment & Annotation & \texttt{AVR\ gain} \\
 \end{longtable}\end{small}
 
@@ -220,7 +239,7 @@ In block arguments and expressions, reference data values with braces: \texttt{\
 
 \textbf{\%parameters}
 
-\textbf{Purpose:} Define derived quantities computed once at initialisation from data and initial state values.
+\textbf{Purpose:} Define quantities computed once at initialization from the data and the initial values of the input and output states.
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -229,16 +248,16 @@ Column & Description & Example \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Name & Identifier & \texttt{Vo} \\
-Expr & Fortran expression & \texttt{{[}vf{]}/\{KE\}+{[}vf{]}/\{KA\}} \\
-Comment & Annotation & \texttt{initial\ voltage} \\
+Name & Identifier & \texttt{VREF} \\
+Expr & Expression & \texttt{{[}v{]}+{[}vf{]}/\{KA\}} \\
+Comment & Annotation & \texttt{voltage\ setpoint} \\
 \end{longtable}\end{small}
 
-Use \texttt{{[}name{]}} to reference state/input variables and \texttt{\{name\}} to reference data constants. Multi-line expressions are supported with the \texttt{\&} continuation marker.
+Write input and output states as \texttt{{[}name{]}}, and data and parameters as \texttt{\{name\}}. Write each expression on one line.
 
 \textbf{\%states}
 
-\textbf{Purpose:} Declare the internal state variables of the model and their initial-condition expressions.
+\textbf{Purpose:} Give the initial value of each internal state of the model.
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -247,16 +266,16 @@ Column & Description & Example \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Name & State identifier & \texttt{avr1} \\
-Init & Initial value expression & \texttt{vf/\{KE\}} \\
-Comment & Annotation & \texttt{AVR\ integrator} \\
+Name & State identifier & \texttt{dv} \\
+Init & Initial value expression & \texttt{{[}vf{]}/\{KA\}} \\
+Comment & Annotation & \texttt{voltage\ error} \\
 \end{longtable}\end{small}
 
-Every block output signal that represents a dynamic state should have a corresponding entry here. The mandatory output states for the selected model type (e.g., \texttt{vf} for EXC) must appear either as block outputs or in \texttt{\%states}.
+Add a row for every signal that joins two blocks. Do not add the inputs and outputs of the model type (e.g., \texttt{v} and \texttt{vf} for EXC): their initial values come from the power flow.
 
 \textbf{\%observables}
 
-\textbf{Purpose:} List variables to be recorded during simulation. These are typically the states you want to monitor.
+\textbf{Purpose:} List the quantities that can be plotted after a simulation.
 
 \begin{small}\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
@@ -268,13 +287,13 @@ Column & Description & Example \\
 Name & Observable name & \texttt{vf} \\
 \end{longtable}\end{small}
 
-Observables do not need expressions. They refer to state names already defined elsewhere in the model.
+Write the name of a state, a data value or a parameter of the model, without brackets or braces.
 
-Click \textbf{``+ Add row''} to append a row. Click the \textbf{x} button on a row to remove it. All edits update the DSL preview in real time.
+Click \textbf{``+ Add row''} to append a row. Click the \textbf{x} button on a row to remove it. The preview follows every edit.
 
 \subsection{6. Review the DSL Preview}\label{cg-studio:6-review-the-dsl-preview}
 
-The bottom-right panel shows a \textbf{live syntax-highlighted preview} of the generated DSL code. It updates automatically (with a 600 ms debounce) after every change. The preview uses colour coding:
+The bottom-right panel shows the model file as it will be exported, updated after every change. The colours mean:
 
 \begin{small}\begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3914}}
@@ -298,7 +317,7 @@ Violet & State/input references (\texttt{{[}omega{]}}) \\
 Indigo & Everything else: names, block headers, operators \\
 \end{longtable}\end{small}
 
-Click the \textbf{copy button} in the preview header to copy the DSL text to your clipboard.
+Click the \textbf{copy button} in the preview header to copy the text to your clipboard.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -306,7 +325,7 @@ Click the \textbf{copy button} in the preview header to copy the DSL text to you
 
 Click \textbf{``Save Project''} in the topbar (or press \textbf{Ctrl+S} / \textbf{Cmd+S}).
 
-The browser downloads a \texttt{.json} file named after your model (e.g., \texttt{simple\_avr.json}) containing the complete project state:
+The browser downloads a \texttt{.json} file named after your model (e.g., \texttt{simple\_avr.json}) containing the complete project:
 
 \begin{itemize}
 \tightlist
@@ -317,10 +336,10 @@ The browser downloads a \texttt{.json} file named after your model (e.g., \textt
 \item
   All wire connections
 \item
-  All metadata (data, parameters, states, observables)
+  All data, parameters, states and observables
 \end{itemize}
 
-This is a \textbf{lossless format}, every aspect of your canvas layout and configuration is preserved. Use this format for work-in-progress models that you intend to continue editing.
+Use this format for models that you intend to continue editing.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -328,18 +347,11 @@ This is a \textbf{lossless format}, every aspect of your canvas layout and confi
 
 Click \textbf{``Load Project''} in the topbar and select a previously saved \texttt{.json} file.
 
-The editor restores the full project state:
-- Canvas blocks appear at their saved positions
-- All wires are reconnected
-- Metadata tables repopulate
-- The model type and name update in the topbar
-- The colour theme switches to match the model type
-
-A toast notification confirms the load with the model name.
+The editor restores the blocks at their saved positions, the wires, the four tables, and the model type and name.
 
 \begin{docsnote}{New vs. Load}
 
-Clicking \textbf{``New''} resets the editor to a blank state. A confirmation dialog (``Discard current model?'') prevents accidental loss of work. If you want to keep your current model, save it first.
+\textbf{``New''} discards the current model, after asking you to confirm. To keep your current model, save it first.
 
 \end{docsnote}
 
@@ -349,43 +361,29 @@ Clicking \textbf{``New''} resets the editor to a blank state. A confirmation dia
 
 Click \textbf{``Load DSL''} and select a \texttt{.txt} file written in the \hyperref[doc:user-models]{CODEGEN DSL format}.
 
-The backend parser extracts all sections and blocks from the file, and the editor reconstructs the canvas:
+Each block of the file becomes a node on the canvas, placed automatically from left to right, and the wires are drawn from the state names. The four tables are filled from the other sections of the file.
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Each \texttt{\&\ blockname} in \texttt{\%models} becomes a node on the canvas
-\item
-  Signal references are resolved into wire connections
-\item
-  Metadata sections populate the corresponding tabs
-\item
-  A \textbf{Sugiyama auto-layout} algorithm assigns node positions automatically:
-
-  \begin{itemize}
-  \tightlist
-  \item
-    Blocks are arranged left-to-right by dependency order
-  \item
-    A three-pass crossing-reduction minimises wire overlaps
-  \item
-    Feedback loops are detected and handled gracefully
-  \end{itemize}
-\end{enumerate}
-
-This lets you visually inspect and edit any existing CODEGEN model, including the \hyperref[doc:codegen-examples]{example models}.
+You can open any existing \texttt{exc}, \texttt{tor}, \texttt{inj} or \texttt{twop} model file in this way, including the \hyperref[doc:codegen-examples]{example models}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{Checking the Model}\label{cg-studio:checking-the-model}
 
-The \textbf{yes} button on the canvas toolbar runs every structural check at
-once, without waiting for an export. Its findings go to the \textbf{Issues} panel in
-the right sidebar, which stays there rather than appearing as a dialog, so the
-list can be worked through while the canvas is edited. A model with nothing
-wrong reports that too, which is the useful half: it is the confirmation that
-the two export gates below will not stop you.
+Press the \textbf{yes} button on the canvas toolbar to check the model at any time. The \textbf{Issues} panel in the right sidebar then lists what it found, or reports that there are no issues:
+
+\begin{itemize}
+\tightlist
+\item
+  missing inputs or outputs of the model type
+\item
+  ports that are not connected
+\item
+  data, parameters or states that are used but not declared
+\item
+  parameters or states without an initial value
+\end{itemize}
+
+Click an issue that concerns a block to show the properties of that block.
 
 \begin{figure}[htbp]
 \centering
@@ -397,52 +395,19 @@ the two export gates below will not stop you.
 
 \section{Exporting a DSL File}\label{cg-studio:exporting-a-dsl-file}
 
-Click \textbf{``Export DSL''} to download the generated \texttt{.txt} file.
+Click \textbf{``Export DSL''} to download the generated \texttt{.txt} file. To build the model into the simulator, load this file on the Codegen tab of STEPSS GUI and press \textbf{Compile}; see \hyperref[doc:user-models]{Building User Models}.
 
-Export runs two checks, in order. Each raises a dialog you can override with
-\textbf{``Export Anyway''} or abandon with \textbf{``Cancel''}.
+Export runs two checks. If one finds a problem, a dialog lets you continue with \textbf{``Export Anyway''} or stop with \textbf{``Cancel''}.
 
-\textbf{Mandatory outputs.} That every mandatory output state for the selected model
-type is produced by at least one block on the canvas:
+\textbf{Missing Mandatory Outputs.} An output that the model type requires, such as \texttt{vf} for \texttt{exc}, is not produced by any block. CODEGEN will reject the model. Add the block that computes the output, or give the output signal of a block that name.
 
-\begin{quote}
-\textbf{Missing Mandatory Outputs}
+\textbf{Floating State Connectors.} Several blocks use the same state, but no wire joins them on the canvas. Usually a connection was forgotten. Draw the missing wire before exporting.
 
-Missing mandatory outputs for \textbf{exc}: \texttt{vf}
+\textbf{Run Codegen} makes only the first of these checks.
 
-The codegen binary will reject this model.
-\end{quote}
+\begin{docsnote}{Blocks the editor does not know}
 
-\textbf{Floating state connectors.} That no state is referenced by several blocks
-without a wire joining them. A state literal sitting on one block's port while the
-same name appears elsewhere in the project usually means a connection was left
-undrawn on the canvas:
-
-\begin{quote}
-\textbf{Floating State Connectors}
-
-The following states are referenced by multiple blocks but the connections are
-not wired on the canvas:
-
-\begin{itemize}
-\tightlist
-\item
-  \texttt{Vc} referenced by 2 blocks without a shared wire
-\end{itemize}
-
-The emitted DSL may not compile. Wire the connectors up before exporting.
-\end{quote}
-
-Note that \textbf{Run Codegen} applies only the first of the two. A model that exports
-with a floating-state warning will be sent to the codegen binary without one.
-
-The exported file follows the \hyperref[doc:user-models]{strict DSL section order}: model type, model name, \texttt{\%data}, \texttt{\%parameters}, \texttt{\%states}, \texttt{\%observables}, \texttt{\%models}. Blocks are emitted in the order they were loaded or added to the canvas.
-
-\begin{docsnote}{Round-trip fidelity}
-
-You can import an exported DSL file back into the editor. Unknown block types (not
-in the catalogue) are preserved through \texttt{rawArgLines} and re-emitted verbatim, so
-the structure survives a round trip even for custom or future blocks.
+Blocks of a loaded file that are not in the palette are kept and written back unchanged on export.
 
 \end{docsnote}
 
@@ -452,34 +417,19 @@ the structure survives a round trip even for custom or future blocks.
 
 Click \textbf{``Run Codegen''} (the accent-coloured button with the play icon) to translate the model with CODEGEN.
 
-The same mandatory-output validation runs first. If validation passes:
+If a mandatory output is missing, a dialog tells you first. On \textbf{success}, a window displays the generated \texttt{.f90} source code, with the buttons \textbf{``Download .f90''} and \textbf{``Close''}. On \textbf{failure}, it shows the error message from CODEGEN.
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  The editor generates the DSL text
-\item
-  CODEGEN translates it
-\item
-  On \textbf{success}, a modal displays the generated \texttt{.f90} source code with options to \textbf{``Download .f90''} or \textbf{``Close''}
-\item
-  On \textbf{failure}, a modal shows the error output from CODEGEN
-\end{enumerate}
-
-The downloaded \texttt{.f90} file follows the naming convention \texttt{exc\_simple\_avr.f90} (type prefix + model name) and is ready to compile and link with RAMSES.
-
-Settings shows which CODEGEN release the editor runs.
+Use this to check that CODEGEN accepts the model. To simulate with it, export the \texttt{.txt} file and compile it in \hyperref[doc:user-models]{STEPSS GUI}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{File Formats Summary}\label{cg-studio:file-formats-summary}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1671}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1634}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2894}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3801}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1774}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1735}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3225}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3267}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -489,15 +439,15 @@ Extension
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Use case
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Lossless?
+Can be loaded again
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Project} & \texttt{.json} & Save/resume editing & Yes, includes canvas positions, all metadata \\
-\textbf{DSL} & \texttt{.txt} & Input to \texttt{codegen} binary & Structure only, no canvas layout \\
-\textbf{Fortran} & \texttt{.f90} & Output from \texttt{codegen} & Export only, cannot be re-imported \\
+\textbf{Project} & \texttt{.json} & Continue editing later & Yes, with the canvas layout \\
+\textbf{DSL} & \texttt{.txt} & Model file for STEPSS GUI & Yes, without the canvas layout \\
+\textbf{Fortran} & \texttt{.f90} & Output of \textbf{Run Codegen} & No \\
 \end{longtable}\end{small}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -515,7 +465,7 @@ Shortcut & Action \\
 \texttt{Ctrl+Z} / \texttt{Cmd+Z} & Undo \\
 \texttt{Ctrl+Y} / \texttt{Cmd+Shift+Z} & Redo \\
 \texttt{Delete} / \texttt{Backspace} & Delete selected block \\
-\texttt{Escape} & Close any open modal \\
+\texttt{Escape} & Close any open dialog \\
 \end{longtable}\end{small}
 
 Shortcuts are disabled while typing in text fields.
@@ -533,9 +483,9 @@ Click the \textbf{gear icon} in the topbar to configure:
 \end{figure}
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2475}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2244}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5282}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2270}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2058}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5672}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -549,17 +499,17 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Bundled CODEGEN} & (read-only) & Which CODEGEN release this install runs \\
+\textbf{Bundled CODEGEN} & (read-only) & The CODEGEN version that the editor runs \\
 \textbf{Theme} & System & System follows the light or dark setting of your computer; Light or Dark pins the editor to one \\
-\textbf{Server host} & \texttt{127.0.0.1} & Bind address (change to \texttt{0.0.0.0} for network access) \\
-\textbf{Server port} & \texttt{8765} & HTTP port \\
+\textbf{Server host} & \texttt{127.0.0.1} & Address the editor listens on. \texttt{0.0.0.0} makes it reachable, with no password, by anyone on your network \\
+\textbf{Server port} & \texttt{8765} & Port in the address of the editor \\
 \end{longtable}\end{small}
 
-Changes to host and port require a server restart.
+After a change of host or port, stop \texttt{cg-studio} and start it again.
 
-The CODEGEN release is fixed by the package version: \texttt{stepss-cg-studio} 5.3.0 and 5.3.1 both run CODEGEN 5.3. To use another CODEGEN release, install the matching \texttt{stepss-cg-studio}.
+To use another CODEGEN version, install the \texttt{stepss-cg-studio} version with the same first two numbers.
 
-Settings are stored in a platform-specific config file:
+The settings are stored in:
 
 \begin{itemize}
 \tightlist
@@ -568,8 +518,6 @@ Settings are stored in a platform-specific config file:
 \item
   \textbf{Linux/macOS:} \texttt{\textasciitilde{}/.config/cg-studio/config.json}
 \end{itemize}
-
-They can also be edited via the REST API at \texttt{/docs} (Swagger UI).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -588,7 +536,7 @@ This walkthrough creates a simplified Automatic Voltage Regulator (AVR) as an EX
   Type \texttt{simple\_avr} in the Name field
 \end{enumerate}
 
-\subsection{Step 2: Add data constants}\label{cg-studio:step-2-add-data-constants}
+\subsection{Step 2: Add data and the setpoint}\label{cg-studio:step-2-add-data-and-the-setpoint}
 
 Switch to the \textbf{\%data} tab and add rows:
 
@@ -601,7 +549,18 @@ Name & Value & Comment \\
 \endlastfoot
 \texttt{KA} & & AVR gain \\
 \texttt{TA} & & AVR time constant \\
-\texttt{VREF} & & Reference voltage \\
+\end{longtable}\end{small}
+
+Switch to the \textbf{\%parameters} tab and add the voltage setpoint, computed so that the model starts in steady state:
+
+\begin{small}\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Name & Expr & Comment \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{VREF} & \texttt{{[}v{]}+{[}vf{]}/\{KA\}} & Voltage setpoint \\
 \end{longtable}\end{small}
 
 \subsection{Step 3: Place blocks}\label{cg-studio:step-3-place-blocks}
@@ -614,7 +573,7 @@ Drag the following blocks from the palette onto the canvas:
 \item
   \texttt{algeq}, to compute the voltage error
 \item
-  \texttt{tf1p}. a first-order transfer function for the AVR
+  \texttt{tf1p}, a first-order transfer function for the AVR
 \end{enumerate}
 
 \subsection{Step 4: Connect and configure}\label{cg-studio:step-4-connect-and-configure}
@@ -623,9 +582,7 @@ Drag the following blocks from the palette onto the canvas:
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Connect the \texttt{algeq} output to the \texttt{tf1p} input
-\item
-  Select the \texttt{algeq} block and set its \textbf{Expression} to \texttt{\{VREF\}-{[}v{]}-avr1}
+  Select the \texttt{algeq} block. Set its \textbf{Expression} to \texttt{\{VREF\}-{[}v{]}-{[}dv{]}} and its \textbf{Output states} to \texttt{dv}
 \item
   Select the \texttt{tf1p} block and:
 
@@ -636,6 +593,8 @@ Drag the following blocks from the palette onto the canvas:
   \item
     Set \textbf{K} to \texttt{\{KA\}} and \textbf{T} to \texttt{\{TA\}}
   \end{itemize}
+\item
+  Connect the input \texttt{v} to the \texttt{algeq} block, the \texttt{dv} output of \texttt{algeq} to the input of \texttt{tf1p}, and the output of \texttt{tf1p} to the output \texttt{vf}
 \end{enumerate}
 
 \subsection{Step 5: Define states}\label{cg-studio:step-5-define-states}
@@ -649,7 +608,7 @@ Name & Init & Comment \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{avr1} & \texttt{vf/\{KA\}} & AVR integrator state \\
+\texttt{dv} & \texttt{{[}vf{]}/\{KA\}} & Voltage error \\
 \end{longtable}\end{small}
 
 \subsection{Step 6: Add observables}\label{cg-studio:step-6-add-observables}
@@ -662,11 +621,11 @@ Switch to the \textbf{\%observables} tab and add \texttt{vf}.
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Click \textbf{``Export DSL''}, validation passes because \texttt{vf} is produced by the \texttt{tf1p} block
+  Click \textbf{``Run Codegen''} to check that CODEGEN accepts the model
 \item
-  The downloaded \texttt{simple\_avr.txt} is ready for \texttt{codegen\ -tsimple\_avr.txt}
+  Click \textbf{``Export DSL''} to download \texttt{simple\_avr.txt}
 \item
-  Or click \textbf{``Run Codegen''} to generate \texttt{exc\_simple\_avr.f90} directly
+  Load \texttt{simple\_avr.txt} on the Codegen tab of STEPSS GUI and \hyperref[doc:user-models]{compile it}
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -676,9 +635,9 @@ Switch to the \textbf{\%observables} tab and add \texttt{vf}.
 \begin{itemize}
 \tightlist
 \item
-  \hyperref[doc:user-models]{User-Defined Models}, DSL file format and model framework
+  \hyperref[doc:user-models]{User-Defined Models}, model file format and model structure
 \item
   \hyperref[doc:cg-blocks]{CODEGEN Blocks}, complete block reference
 \item
-  \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, annotated model files for all four types
+  \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, complete model files for each of these types
 \end{itemize}

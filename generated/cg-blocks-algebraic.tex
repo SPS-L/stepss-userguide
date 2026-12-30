@@ -42,12 +42,14 @@ x_j + x_i & \text{if } z = -1
 
 \textbf{Discrete transitions}
 
+\texttt{tol} is the second value of \hyperref[doc:solver-settings]{\texttt{\$NEWTON\_TOLER}} (default \texttt{5e-04}).
+
 \begin{Verbatim}
 if z = 1:
-    if x_i < 0:
+    if x_i < -tol:
         z <- -1
 else:  # z = -1
-    if x_i > 0:
+    if x_i > tol:
         z <- 1
 \end{Verbatim}
 
@@ -57,12 +59,8 @@ else:  # z = -1
 if x_i > 0:
     z <- 1
 else:
-    z <- 0
+    z <- -1
 \end{Verbatim}
-
-\textbf{Notes}
-
-The model has a discontinuous derivative at \(x_i = 0\). It is implemented internally with a small hysteresis; see the \textbf{hyst} block with \(x_I = \epsilon\), \(y_{IB} = -\epsilon\), \(y_{IA} = \epsilon\), \(x_D = -\epsilon\), \(y_{DB} = -\epsilon\), \(y_{DA} = \epsilon\), where \(\epsilon\) is the absolute accuracy used to solve the algebraic equations in RAMSES.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -83,7 +81,7 @@ math expression
 
 \textbf{Description}
 
-This block forces an algebraic constraint (or equation) involving one or several states:
+This block sets a mathematical expression of one or several states to zero:
 
 \[f(x_1, x_2, \ldots, x_n) = 0\]
 
@@ -91,7 +89,7 @@ where \(n\) is the number of states (\(n \ge 1\)).
 
 \textbf{Notes}
 
-This block does not have distinct ``inputs'' and ``outputs''. Those roles emerge from the rest of the model that incorporates the algebraic constraint.
+Write the expression on one line, with states in brackets and data and parameters in braces, for example \texttt{\{Vo\}-{[}v{]}-{[}dv{]}}. The block has no separate input and output: it adds one equation, from which one of the states is computed.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -137,7 +135,7 @@ if z = 1:
     if x_i > C:
         z <- 2
 else:  # z = 2
-    if x_i <= C:
+    if x_i < C:
         z <- 1
 \end{Verbatim}
 
@@ -194,7 +192,7 @@ if z = 1:
     if x_i < x_j:
         z <- 2
 else:  # z = 2
-    if x_j <= x_i:
+    if x_j < x_i:
         z <- 1
 \end{Verbatim}
 
@@ -251,7 +249,7 @@ if z = 1:
     if x_i > C:
         z <- 2
 else:  # z = 2
-    if x_i <= C:
+    if x_i < C:
         z <- 1
 \end{Verbatim}
 
@@ -308,7 +306,7 @@ if z = 1:
     if x_i > x_j:
         z <- 2
 else:  # z = 2
-    if x_j >= x_i:
+    if x_j > x_i:
         z <- 1
 \end{Verbatim}
 
@@ -403,7 +401,7 @@ data/parameter/expression for v_x(3)
 data/parameter/expression for v_y(3)
 \end{Verbatim}
 
-For \texttt{pwlin4} to \texttt{pwlin10}, append additional \((v_x(k), v_y(k))\) pairs up to \(k = 4\) to \(10\) respectively. The blocks of 7 to 10 points serve the valve and gate characteristics of IEEE PES-TR1, such as the six-point characteristic of IEEEG1 with its origin.
+For \texttt{pwlin4} to \texttt{pwlin10}, append additional \((v_x(k), v_y(k))\) pairs up to \(k = 4\) to \(10\) respectively.
 
 \textbf{Internal States}
 
@@ -455,5 +453,5 @@ Same logic as discrete transitions.
 \item
   \hyperref[doc:codegen-examples]{CODEGEN Model Examples}, complete models built from these blocks
 \item
-  \hyperref[doc:user-models]{User-Defined Models}, the DSL file format
+  \hyperref[doc:user-models]{User-Defined Models}, the model file format
 \end{itemize}

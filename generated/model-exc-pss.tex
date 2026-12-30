@@ -9,7 +9,9 @@ The power system stabilizers, overexcitation limiters, underexcitation limiters 
 \begin{itemize}
 \tightlist
 \item
-  Each is a model of its own, entered in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} or \texttt{SCL} slot of a \texttt{SYNC\_MACH} record; the exciter decides where its output enters, through its location selectors (see \hyperref[doc:model-exc]{Exciter Models}).
+  Enter each model in the \texttt{PSS}, \texttt{OEL}, \texttt{UEL} or \texttt{SCL} slot of a \texttt{SYNC\_MACH} record. The data \texttt{PSS\_LOC}, \texttt{OEL\_LOC}, \texttt{UEL\_LOC} and \texttt{SCL\_LOC} of the exciter choose where its output enters (see \hyperref[doc:model-exc]{Exciter Models}).
+\item
+  VT is the terminal voltage, IT the stator current, and P and Q the active and reactive power of the generator, in pu on the machine rating.
 \item
   The sample data of IEEE Std 421.5-2016 are an example of one application, not typical values.
 \end{itemize}
@@ -51,10 +53,10 @@ Type PSS1A single-input power system stabilizer. Source: IEEE Std 421.5-2016, Fi
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss1a-light}
-\caption{PSS1A block diagram, drawn from the RAMSES model source.}
+\caption{PSS1A block diagram.}
 \end{figure}
 
-Input chosen by \texttt{IC}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal. \texttt{T5} = 0 bypasses the washout.
+\texttt{IC} chooses the input: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal. \texttt{T5} = 0 bypasses the washout.
 
 \subsection{Record}\label{model-exc-pss:record}
 
@@ -89,7 +91,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source}
 
-Model description: download \texttt{pss\_PSS1A.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS1A.txt}.
 
 \section{PSS2C}\label{model-exc-pss:pss2c}
 
@@ -98,19 +100,19 @@ Type PSS2C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss2c-light}
-\caption{PSS2C block diagram, drawn from the RAMSES model source.}
+\caption{PSS2C block diagram.}
 \end{figure}
 
-Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+\texttt{IC1} and \texttt{IC2} choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
 \begin{itemize}
 \tightlist
 \item
-  Ramp-tracking filter {[}(1 + sT8)/(1 + sT9)\^{}M{]}\^{}N, \texttt{M} from 1 to 5, \texttt{N} from 0 to 4 (\texttt{N} = 0 bypasses it).
+  Ramp-tracking filter: {[}(1 + sT8)/(1 + sT9)\^{}M{]}\^{}N, with \texttt{M} from 1 to 5 and \texttt{N} from 0 to 4. \texttt{N} = 0 bypasses it.
 \item
   A washout time constant of 0 (\texttt{TW1} to \texttt{TW4}) bypasses that washout.
 \item
-  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff}. \texttt{PPSSoff} must be below \texttt{PPSSon}. \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps the output on at any power.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-1}
@@ -180,11 +182,11 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{PSS2B data}\label{model-exc-pss:pss2b-data}
 
-PSS2C supersedes PSS2B. Data written for PSS2B are entered as PSS2C with the fourth lead-lag removed, T12 = T13 = 0, and the output logic off, PPSSon = PPSSoff = 0.
+PSS2C replaces PSS2B. To use PSS2B data, enter PSS2C with no fourth lead-lag (T12 = T13 = 0) and the output always on (PPSSon = PPSSoff = 0).
 
 \subsection{Source}\label{model-exc-pss:source-1}
 
-Model description: download \texttt{pss\_PSS2C.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS2C.txt}.
 
 \section{PSS3C}\label{model-exc-pss:pss3c}
 
@@ -193,17 +195,17 @@ Type PSS3C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss3c-light}
-\caption{PSS3C block diagram, drawn from the RAMSES model source.}
+\caption{PSS3C block diagram.}
 \end{figure}
 
-Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+\texttt{IC1} and \texttt{IC2} choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
 \begin{itemize}
 \tightlist
 \item
   A washout time constant of 0 (\texttt{TW1} to \texttt{TW3}) bypasses that washout.
 \item
-  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff}. \texttt{PPSSoff} must be below \texttt{PPSSon}. \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps the output on at any power.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-2}
@@ -262,11 +264,11 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{PSS3B data}\label{model-exc-pss:pss3b-data}
 
-PSS3C supersedes PSS3B. Data written for PSS3B are entered as PSS3C with the output logic off, PPSSon = PPSSoff = 0.
+PSS3C replaces PSS3B. To use PSS3B data, enter PSS3C with the output always on (PPSSon = PPSSoff = 0).
 
 \subsection{Source}\label{model-exc-pss:source-2}
 
-Model description: download \texttt{pss\_PSS3C.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS3C.txt}.
 
 \section{PSS4C}\label{model-exc-pss:pss4c}
 
@@ -275,17 +277,19 @@ Type PSS4C multi-band power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss4c-light}
-\caption{PSS4C block diagram, drawn from the RAMSES model source.}
+\caption{PSS4C block diagram.}
 \end{figure}
 
-Four bands, each the difference of two branches, act on the rotor speed deviation: the very low, low and intermediate bands through the speed transducer, the high band through the electrical power transducer, with a negative sign. Each transducer is followed by the same two optional notch filters.
+The stabilizer adds the outputs of four frequency bands, each the difference of two branches. The very low, low and intermediate bands use the rotor speed deviation \ensuremath{\Delta}\ensuremath{\omega} (pu). The high band uses the electrical power PE (pu on the machine rating), with a negative sign.
 
 \begin{itemize}
 \tightlist
 \item
-  \ensuremath{\Delta}\ensuremath{\omega}: rotor speed deviation (pu); PE: electrical power (pu). The two transducers give \ensuremath{\omega}LI and \ensuremath{\omega}H.
+  Each input passes through a fixed transducer and the same two optional notch filters.
 \item
-  Each notch filter is (s\ensuremath{^2} + WN\ensuremath{^2}) / (s\ensuremath{^2} + BW\ensuremath{\cdot}s + WN\ensuremath{^2}), WN and BW in rad/s; WN = 0 removes it.
+  The transducer of the speed deviation \ensuremath{\Delta}\ensuremath{\omega} gives \ensuremath{\omega}LI, and that of the electrical power PE gives \ensuremath{\omega}H.
+\item
+  Each notch filter is (s\ensuremath{^2} + WN\ensuremath{^2}) / (s\ensuremath{^2} + BW\ensuremath{\cdot}s + WN\ensuremath{^2}), with its own WN and BW in rad/s. WN = 0 removes it.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-3}
@@ -410,11 +414,11 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{PSS4B data}\label{model-exc-pss:pss4b-data}
 
-PSS4C supersedes PSS4B. Data written for PSS4B are entered as PSS4C with the very low-frequency band removed, KVL = 0.
+PSS4C replaces PSS4B. To use PSS4B data, enter PSS4C with no very low-frequency band (KVL = 0).
 
 \subsection{Source}\label{model-exc-pss:source-3}
 
-Model description: download \texttt{pss\_PSS4C.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS4C.txt}.
 
 \section{PSS5C}\label{model-exc-pss:pss5c}
 
@@ -423,15 +427,15 @@ Type PSS5C multi-band power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss5c-light}
-\caption{PSS5C block diagram, drawn from the RAMSES model source.}
+\caption{PSS5C block diagram.}
 \end{figure}
 
-A single input, the rotor speed deviation, reaches the four bands through the two transducers and the gain 66. Each band is set by its centre frequency and gain only.
+The only input is the rotor speed deviation. It passes through two fixed transducers and a gain of 66 to four frequency bands. The data of each band are its centre frequency, gain and output limits.
 
 \begin{itemize}
 \tightlist
 \item
-  Band with centre frequency F: G1 = (1 + s/(k3\ensuremath{\cdot}F)) / (1 + s/(k2\ensuremath{\cdot}F)), G2 = (1 + s/(k2\ensuremath{\cdot}F)) / (1 + s/(k1\ensuremath{\cdot}F)), k1 = 2pi/\ensuremath{\surd}1.2, k2 = 2pi\ensuremath{\cdot}\ensuremath{\surd}1.2, k3 = 2pi\ensuremath{\cdot}1.2\ensuremath{\cdot}\ensuremath{\surd}1.2.
+  For a band with centre frequency F, the two branches are G1 = (1 + s/(k3\ensuremath{\cdot}F)) / (1 + s/(k2\ensuremath{\cdot}F)) and G2 = (1 + s/(k2\ensuremath{\cdot}F)) / (1 + s/(k1\ensuremath{\cdot}F)), where k1 = 2pi/\ensuremath{\surd}1.2, k2 = 2pi\ensuremath{\cdot}\ensuremath{\surd}1.2 and k3 = 2pi\ensuremath{\cdot}1.2\ensuremath{\cdot}\ensuremath{\surd}1.2.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-4}
@@ -487,7 +491,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-4}
 
-Model description: download \texttt{pss\_PSS5C.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS5C.txt}.
 
 \section{PSS6C}\label{model-exc-pss:pss6c}
 
@@ -496,10 +500,10 @@ Type PSS6C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss6c-light}
-\caption{PSS6C block diagram, drawn from the RAMSES model source.}
+\caption{PSS6C block diagram.}
 \end{figure}
 
-Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+\texttt{IC1} and \texttt{IC2} choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
 \begin{itemize}
 \tightlist
@@ -508,9 +512,9 @@ Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 
 \item
   \texttt{T4} = 0 removes the derivative path of input 2.
 \item
-  Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) fed back through their sum. \texttt{Ki3}, \texttt{Ki4} = 1 keeps that integrator, 0 removes it; \texttt{Ki4} must be 0 when \texttt{Ki3} is.
+  Phase compensation: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3) and Ki4/(sTi4) in series, with the sum of their outputs fed back. \texttt{Ki3} and \texttt{Ki4} are 1 to keep the integrator and 0 to remove it. \texttt{Ki4} must be 0 when \texttt{Ki3} is 0.
 \item
-  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff}. \texttt{PPSSoff} must be below \texttt{PPSSon}. \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps the output on at any power.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-5}
@@ -579,7 +583,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-5}
 
-Model description: download \texttt{pss\_PSS6C.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS6C.txt}.
 
 \section{PSS7C}\label{model-exc-pss:pss7c}
 
@@ -588,21 +592,21 @@ Type PSS7C dual-input power system stabilizer. Source: IEEE Std 421.5-2016, Figu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/pss-pss7c-light}
-\caption{PSS7C block diagram, drawn from the RAMSES model source.}
+\caption{PSS7C block diagram.}
 \end{figure}
 
-Inputs chosen by \texttt{IC1} and \texttt{IC2}: 1 rotor speed deviation (pu), 2 electrical power PT (pu on the machine rating), any other value no signal.
+\texttt{IC1} and \texttt{IC2} choose the two inputs: 1 = rotor speed deviation (pu), 2 = electrical power PT (pu on the machine rating), any other value = no signal.
 
 \begin{itemize}
 \tightlist
 \item
-  Ramp-tracking filter {[}(1 + sT8)/(1 + sT9)\^{}M{]}\^{}N, \texttt{M} from 1 to 5, \texttt{N} from 0 to 4 (\texttt{N} = 0 bypasses it).
+  Ramp-tracking filter: {[}(1 + sT8)/(1 + sT9)\^{}M{]}\^{}N, with \texttt{M} from 1 to 5 and \texttt{N} from 0 to 4. \texttt{N} = 0 bypasses it.
 \item
   A washout time constant of 0 (\texttt{TW1} to \texttt{TW4}) bypasses that washout.
 \item
-  Phase compensation in canonical form: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3), Ki4/(sTi4) fed back through their sum. \texttt{Ki3}, \texttt{Ki4} = 1 keeps that integrator, 0 removes it; \texttt{Ki4} must be 0 when \texttt{Ki3} is.
+  Phase compensation: four integrators 1/(sTi1), 1/(sTi2), Ki3/(sTi3) and Ki4/(sTi4) in series, with the sum of their outputs fed back. \texttt{Ki3} and \texttt{Ki4} are 1 to keep the integrator and 0 to remove it. \texttt{Ki4} must be 0 when \texttt{Ki3} is 0.
 \item
-  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff} (\texttt{PPSSoff} \textless{} \texttt{PPSSon}). \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps it on at any power.
+  Output switch: the output turns on when PT rises above \texttt{PPSSon} and off when it falls below \texttt{PPSSoff}. \texttt{PPSSoff} must be below \texttt{PPSSon}. \texttt{PPSSon} = \texttt{PPSSoff} = 0 keeps the output on at any power.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-6}
@@ -675,7 +679,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-6}
 
-Model description: download \texttt{pss\_PSS7C.txt}.
+CODEGEN description of the model: download \texttt{pss\_PSS7C.txt}.
 
 \section{OEL2C}\label{model-exc-pss:oel2c}
 
@@ -684,29 +688,33 @@ Type OEL2C takeover or summation point overexcitation limiter. Source: IEEE Std 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/oel-oel2c-light}
-\caption{OEL2C block diagram, drawn from the RAMSES model source.}
+\caption{OEL2C block diagram.}
 \end{figure}
 
-The limiter lets the field current (or voltage) exceed its continuous rating \texttt{ITFpu} for a time that shortens as the overload grows, then ramps its reference down to the continuous value. Terr is the time left before it acts.
+The limiter lets the field current (or voltage) exceed its rated value \texttt{ITFpu} for a time that shortens as the overload grows. It then ramps its reference down from the instantaneous limit \texttt{Iinst} to the thermal limit \texttt{Ilim}.
 
 \begin{itemize}
 \tightlist
 \item
-  Input chosen by \texttt{IN}: 1 field current, 2 field voltage, in the exciter's per unit. A negative input counts as zero in the inverse-time terms.
+  \texttt{IN} chooses the input: 1 = field current, 2 = field voltage, in the per unit system of the exciter. \texttt{KSCALE} converts it to per unit of its rated value.
 \item
-  Summation point use: \texttt{VOELmax1} = 0 and \texttt{VOELmin1} \textless{} 0. Take-over use: \texttt{VOELmax1} above the exciter signal it competes with at the LV gate.
+  For a summation point of the exciter, set \texttt{VOELmax1} = 0 and \texttt{VOELmin1} \textless{} 0. For a take-over gate, set \texttt{VOELmax1} above the exciter signal at that gate.
 \item
-  \texttt{Fixedrd} \textless{} 0 runs the timer back while the input is below \texttt{ITFpu}. \texttt{Ten} = 0 enables the limiter at once.
+  With \texttt{Fixedrd} \textless{} 0 the timer runs back while the input is below \texttt{ITFpu}. With \texttt{Ten} = 0 the limiter acts as soon as Iact exceeds Iref.
 \item
-  Timer logic: the timer integrates W = Fixedrd + IERRinv2 while Ipu \ensuremath{\le} ITFpu and W = Fixedru + IERRinv2 above, less KFB times the timer. Terr = TFCL \ensuremath{-} timer.
+  Signals: Ipu is the input after KSCALE and the filter TRoel, Iact = Kact\ensuremath{\cdot}Ipu, and Iref is the reference.
+\item
+  Timer logic: the timer integrates W \ensuremath{-} KFB\ensuremath{\cdot}timer, where W = Fixedrd + IERRinv2 while Ipu \ensuremath{\le} ITFpu and W = Fixedru + IERRinv2 above ITFpu.
+\item
+  Terr = TFCL \ensuremath{-} timer is the margin left before the limiter acts.
 \item
   IERRinv1 = K1\ensuremath{\cdot}((Ipu/ITFpu)\^{}c1 \ensuremath{-} 1) and IERRinv2 = K2\ensuremath{\cdot}((Ipu/ITFpu)\^{}c2 \ensuremath{-} 1), the latter limited to {[}VINVmin, VINVmax{]}.
 \item
-  Ramp rate logic: Iref rises at KRU (SW1 = 0) or IERRinv1 while Terr \ensuremath{\ge} KZRU\ensuremath{\cdot}TFCL, falls at KRD or IERRinv1 while Terr \ensuremath{\le} 0, and holds in between.
+  Ramp rate logic: Iref rises while Terr \ensuremath{\ge} KZRU\ensuremath{\cdot}TFCL, falls while Terr \ensuremath{\le} 0, and holds in between. The rates are KRU and KRD with SW1 = 0, and IERRinv1 otherwise.
 \item
   Activation logic: Ibias = 0 (enabled) once Terr \ensuremath{\le} 0 or Iact \textgreater{} Iref has lasted Ten; Ibias = Ireset (reset) once Iref = Iinst and Iref \ensuremath{-} Iact \textgreater{} ITHoff have lasted Toff.
 \item
-  PID: KPoel + KIoel/s + s\ensuremath{\cdot}KDoel / (1 + s\ensuremath{\cdot}TDoel), its output held within the limits shown.
+  PID: KPoel + KIoel/s + s\ensuremath{\cdot}KDoel / (1 + s\ensuremath{\cdot}TDoel), with the output limits shown in the diagram.
 \item
   Initial operating point: the input must be below \texttt{ITFpu}.
 \end{itemize}
@@ -806,7 +814,7 @@ The sample sets come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-7}
 
-Model description: download \texttt{oel\_OEL2C.txt}.
+CODEGEN description of the model: download \texttt{oel\_OEL2C.txt}.
 
 \section{OEL3C}\label{model-exc-pss:oel3c}
 
@@ -815,13 +823,13 @@ Type OEL3C summation point overexcitation limiter. Source: IEEE Std 421.5-2016, 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/oel-oel3c-light}
-\caption{OEL3C block diagram, drawn from the RAMSES model source.}
+\caption{OEL3C block diagram.}
 \end{figure}
 
 \begin{itemize}
 \tightlist
 \item
-  Input chosen by \texttt{IN}: 1 field current, 2 field voltage, in the exciter's per unit; \texttt{KSCALE} converts it to per unit of its rated value.
+  \texttt{IN} chooses the input: 1 = field current, 2 = field voltage, in the per unit system of the exciter. \texttt{KSCALE} converts it to per unit of its rated value.
 \item
   \texttt{K1} = 1 gives a linear characteristic, \texttt{K1} = 2 a quadratic one.
 \item
@@ -877,7 +885,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-8}
 
-Model description: download \texttt{oel\_OEL3C.txt}.
+CODEGEN description of the model: download \texttt{oel\_OEL3C.txt}.
 
 \section{OEL4C}\label{model-exc-pss:oel4c}
 
@@ -886,10 +894,10 @@ Type OEL4C summation point overexcitation limiter. Source: IEEE Std 421.5-2016, 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/oel-oel4c-light}
-\caption{OEL4C block diagram, drawn from the RAMSES model source.}
+\caption{OEL4C block diagram.}
 \end{figure}
 
-The limiter acts on the reactive power QT (pu on the machine rating). It passes the error \texttt{QREF} \ensuremath{-} QT at once when positive; when negative, only after QT has stayed above \texttt{QREF} for \texttt{Tdelay}, the count restarting whenever QT drops below \texttt{QREF}. The PI output stays within {[}\texttt{Vmin}, 0{]}.
+The limiter acts on the reactive power QT (pu on the machine rating). When QT has stayed above \texttt{QREF} for \texttt{Tdelay}, a PI controller acts on the error \texttt{QREF} \ensuremath{-} QT. The delay restarts whenever QT drops below \texttt{QREF}. While QT is below \texttt{QREF}, the error passes without delay. The output stays within {[}\texttt{Vmin}, 0{]}.
 
 \begin{itemize}
 \tightlist
@@ -923,7 +931,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-9}
 
-Model description: download \texttt{oel\_OEL4C.txt}.
+CODEGEN description of the model: download \texttt{oel\_OEL4C.txt}.
 
 \section{UEL1}\label{model-exc-pss:uel1}
 
@@ -932,19 +940,21 @@ Type UEL1 circular characteristic underexcitation limiter. Source: IEEE Std 421.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/uel-uel1-light}
-\caption{UEL1 block diagram, drawn from the RAMSES model source.}
+\caption{UEL1 block diagram.}
 \end{figure}
 
-The limit is a circle in the P--Q plane: \textbar{}\texttt{KUC}\ensuremath{\cdot}VT \ensuremath{-} j\ensuremath{\cdot}IT\textbar{} = \ensuremath{\surd}((\texttt{KUC}\ensuremath{\cdot}VT \ensuremath{-} Q/VT)\ensuremath{^2} + (P/VT)\ensuremath{^2}), compared with the radius \texttt{KUR}\ensuremath{\cdot}VT, all in pu on the machine rating. The two sides are capped at \texttt{VUCmax} and \texttt{VURmax}.
+The limit is a circle in the P--Q plane. \texttt{KUC} sets its centre and \texttt{KUR} its radius. The limiter acts on the difference between \textbar{}\texttt{KUC}\ensuremath{\cdot}VT \ensuremath{-} j\ensuremath{\cdot}IT\textbar{} = \ensuremath{\surd}((\texttt{KUC}\ensuremath{\cdot}VT \ensuremath{-} Q/VT)\ensuremath{^2} + (P/VT)\ensuremath{^2}), capped at \texttt{VUCmax}, and the radius \texttt{KUR}\ensuremath{\cdot}VT, capped at \texttt{VURmax}.
 
 \begin{itemize}
 \tightlist
 \item
-  The \texttt{KUF} path of the standard, fed by the voltage regulator's stabilizing signal, is not represented.
+  With \texttt{KUI} = 0 the PI controller is the gain \texttt{KUL}.
 \item
-  IT = (P \ensuremath{-} jQ) / VT, with P and Q in per unit on the machine rating.
+  The input of the standard from the voltage regulator, with gain KUF, is not represented.
 \item
-  Initial operating point: inside the limit. With \texttt{KUI} = 0 the PI reduces to the gain \texttt{KUL}.
+  IT = (P \ensuremath{-} jQ) / VT, with P and Q in pu on the machine rating.
+\item
+  Initial operating point: it must be inside the limit.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-10}
@@ -983,7 +993,7 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-10}
 
-Model description: download \texttt{uel\_UEL1.txt}.
+CODEGEN description of the model: download \texttt{uel\_UEL1.txt}.
 
 \section{UEL2C}\label{model-exc-pss:uel2c}
 
@@ -992,25 +1002,25 @@ Type UEL2C underexcitation limiter. Source: IEEE Std 421.5-2016, Figure 47.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/uel-uel2c-light}
-\caption{UEL2C block diagram, drawn from the RAMSES model source.}
+\caption{UEL2C block diagram.}
 \end{figure}
 
-The limit curve Q'(P') passes through the seven points (\texttt{P0}, \texttt{Q0}) to (\texttt{P6}, \texttt{Q6}), given in increasing P for VT = 1 pu, and continues straight beyond the first and last points. A curve with fewer segments places its spare points on the extension of its last segment.
+The limit curve Q'(P') passes through the seven points (\texttt{P0}, \texttt{Q0}) to (\texttt{P6}, \texttt{Q6}). Enter them in increasing P, for VT = 1 pu. The curve continues straight beyond the first and last points. If it needs fewer points, place the spare ones on the extension of its last segment.
 
 \begin{itemize}
 \tightlist
 \item
-  \texttt{Vbias} = 1 makes the voltage bias u equal to VTF.
+  \texttt{SW1} = 0 uses the fixed gain \texttt{Kfix}, any other value the adaptive gain Kadj. \texttt{XQ} is used only for Kadj but must be positive in both cases.
 \item
-  \texttt{SW1} = 0 uses the fixed gain \texttt{Kfix}; any other value the adaptive gain Kadj, limited to {[}0.1, 1{]}. \texttt{XQ} (quadrature-axis synchronous reactance, pu) is used only for Kadj but must be positive in both cases.
+  With \texttt{KUI} = 0 the PI controller is the gain \texttt{KUL}.
 \item
-  The \texttt{KUF} and \texttt{KFB} paths of the standard are not represented.
+  The inputs of the standard from the voltage regulator, with gains KUF and KFB, are not represented.
 \item
-  u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV).
+  The voltage bias is u = max(VTF, min(1, VTF/Vbias)), with VTF = VT / (1 + sTUV). Vbias = 1 gives u = VTF.
 \item
-  Kadj = (VT\ensuremath{^2}/XQ + Q) / \textbar VT\ensuremath{^2}/XQ + Q + jP\textbar, through 1/(1 + sTadj) limited to {[}0.1, 1{]}.
+  Kadj = (VT\ensuremath{^2}/XQ + Q) / \textbar VT\ensuremath{^2}/XQ + Q + jP\textbar, filtered by 1/(1 + sTadj) and limited to {[}0.1, 1{]}.
 \item
-  Initial operating point: inside the limit. With \texttt{KUI} = 0 the PI reduces to the gain \texttt{KUL}.
+  Initial operating point: it must be inside the limit.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-11}
@@ -1086,11 +1096,11 @@ The sample data come from IEEE Std 421.5-2016.
 
 \subsection{UEL2 data}\label{model-exc-pss:uel2-data}
 
-UEL2C supersedes UEL2. Data written for UEL2 are entered as UEL2C with Vbias = 1, TQref = 0, VUELmax2 = 99, VUELmin2 = -99, SW1 = 0 (position A) and Kfix = 1.
+UEL2C replaces UEL2. To use UEL2 data, enter UEL2C with Vbias = 1, TQref = 0, VUELmax2 = 99, VUELmin2 = -99, SW1 = 0 and Kfix = 1.
 
 \subsection{Source}\label{model-exc-pss:source-11}
 
-Model description: download \texttt{uel\_UEL2C.txt}.
+CODEGEN description of the model: download \texttt{uel\_UEL2C.txt}.
 
 \section{SCL1C}\label{model-exc-pss:scl1c}
 
@@ -1099,17 +1109,21 @@ Type SCL1C stator current limiter. Source: IEEE Std 421.5-2016, Figure 51.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/scl-scl1c-light}
-\caption{SCL1C block diagram, drawn from the RAMSES model source.}
+\caption{SCL1C block diagram.}
 \end{figure}
+
+The limiter acts when the stator current exceeds \texttt{ISCLlim}. It has one channel for overexcited and one for underexcited operation.
 
 \begin{itemize}
 \tightlist
 \item
-  \texttt{SW1} = 0 decides overexcited or underexcited from the reactive current; any other value from the reactive power, with the dead band \texttt{VSCLdb}.
+  \texttt{SW1} = 0 chooses the channel from the reactive current, with the dead band \texttt{IQmin}. Any other value chooses it from the reactive power, with the dead band \texttt{VSCLdb}.
 \item
-  IT = \ensuremath{\surd}(P\ensuremath{^2} + Q\ensuremath{^2}) / VT and IQ = Q/VT; IQ\^{}K keeps the sign of IQ, after 1/(1 + sTQSCL).
+  Set \texttt{SCL\_LOC} = 1 in the exciter: this limiter acts only at a summation point.
 \item
-  Pickup (SW1 \ensuremath{\ne} 0): ISCLerr above zero for TDSCL (SW2 = 0), or the inverse-time signal IT/(1 + sTINV) \ensuremath{-} ISCLlim above zero (SW2 \ensuremath{\ne} 0). VSCL enters the summation point (a) of the exciter.
+  IT = \ensuremath{\surd}(P\ensuremath{^2} + Q\ensuremath{^2}) / VT is the stator current and IQ = Q/VT the reactive current, filtered by 1/(1 + sTQSCL). IQ\^{}K keeps the sign of IQ.
+\item
+  Pickup, used only with SW1 \ensuremath{\ne} 0: with SW2 = 0 the limiter acts once ISCLerr has been above zero for TDSCL. With SW2 \ensuremath{\ne} 0 it acts while the inverse-time signal IT/(1 + sTINV) \ensuremath{-} ISCLlim is above zero.
 \item
   Initial operating point: IT must be below \texttt{ISCLlim}.
 \end{itemize}
@@ -1181,7 +1195,7 @@ The sample sets come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-12}
 
-Model description: download \texttt{scl\_SCL1C.txt}.
+CODEGEN description of the model: download \texttt{scl\_SCL1C.txt}.
 
 \section{SCL2C}\label{model-exc-pss:scl2c}
 
@@ -1190,33 +1204,33 @@ Type SCL2C stator current limiter. Source: IEEE Std 421.5-2016, Figure 52.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/scl-scl2c-light}
-\caption{SCL2C block diagram, drawn from the RAMSES model source.}
+\caption{SCL2C block diagram.}
 \end{figure}
 
-The limiter has an overexcited (OEL) and an underexcited (UEL) channel acting on the stator current. Its timer, ramp and inverse-time logic are those of OEL2C.
+The limiter has an overexcited (OEL) and an underexcited (UEL) channel, both acting on the stator current. Its timer, ramp and inverse-time logic are those of \hyperref[model-exc-pss:oel2c]{OEL2C}.
 
 \begin{itemize}
 \tightlist
 \item
-  Set each channel's limits for the location the exciter uses it at.
+  Choose the output limits of each channel for the input location \texttt{SCL\_LOC} of the exciter. In the sample data, sets 1 and 2 are for take-over gates and set 3 for a summation point.
 \item
-  A delay of 0 means no delay.
+  IP = P/VT, IQ = Q/VT and IT = \ensuremath{\surd}(P\ensuremath{^2} + Q\ensuremath{^2}) / VT are the active, reactive and total stator currents. VTfilt is the filtered terminal voltage. YO and YU are the scaled and filtered reactive currents of the OEL and UEL channels.
 \item
-  IP = P/VT, IQ = Q/VT, IT = \ensuremath{\surd}(P\ensuremath{^2} + Q\ensuremath{^2}) / VT. YO and YU are the filtered reactive currents of each channel.
-\item
-  Timer and ramp rate logic as for OEL2C, with TSCL in place of TFCL; I\ensuremath{'}ref also falls while VTfilt \textless{} VTreset.
+  The timer and ramp rate logic is that of OEL2C, with TSCL in place of TFCL. The reference I\ensuremath{'}ref also falls while VTfilt \textless{} VTreset.
 \item
   Reference logic: Iref = \ensuremath{\surd}(I\ensuremath{'}ref\ensuremath{^2} \ensuremath{-} IPref\ensuremath{^2}) when KPref \textgreater{} 0 and \textbar I\ensuremath{'}ref\textbar{} \textgreater{} \textbar IPref\textbar, Iref = I\ensuremath{'}ref otherwise, with IPref = KPref times the filtered active current of the OEL channel.
 \item
-  IOELbias = 0 (enabled) once VTfilt \textgreater{} VTmin and either Terr \ensuremath{\le} 0 or IACToel \textgreater{} IrefOEL has lasted TenOEL; Ireset once VTfilt \textless{} VTreset, or once I\ensuremath{'}ref = Iinst and IrefOEL \ensuremath{-} IACToel \textgreater{} ITHoff have lasted Toff. IUELbias alike, with TenUEL and IrefUEL = IinstUEL, without the voltage conditions.
+  OEL activation: IOELbias = 0 (enabled) once VTfilt \textgreater{} VTmin and either Terr \ensuremath{\le} 0 or IACToel \textgreater{} IrefOEL has lasted TenOEL. IOELbias = Ireset (reset) once VTfilt \textless{} VTreset, or once I\ensuremath{'}ref = Iinst and IrefOEL \ensuremath{-} IACToel \textgreater{} ITHoff have lasted Toff.
 \item
-  VSCLoel goes to the LV gate and VSCLuel to the HV gate of a take-over exciter; their sum goes to the summation point.
+  UEL activation: IUELbias = 0 once Terr \ensuremath{\le} 0 or IACTuel \textgreater{} IrefUEL has lasted TenUEL. IUELbias = Ireset once IrefUEL = IinstUEL and IrefUEL \ensuremath{-} IACTuel \textgreater{} ITHoff have lasted Toff.
 \item
-  PID: KPoel + KIoel/s + s\ensuremath{\cdot}KDoel / (1 + s\ensuremath{\cdot}TDoel), its output held within the limits shown.
+  At a take-over location of the exciter, VSCLoel enters the LV gate and VSCLuel the HV gate. At a summation point, their sum enters.
+\item
+  PID: KPoel + KIoel/s + s\ensuremath{\cdot}KDoel / (1 + s\ensuremath{\cdot}TDoel), with the output limits shown in the diagram.
 \item
   The UEL PID is the same with KPuel, KIuel, KDuel and TDuel.
 \item
-  Initial operating point: IT below \texttt{ITFpu} and the terminal voltage above \texttt{VTmin}.
+  Initial operating point: IT must be below \texttt{ITFpu} and the terminal voltage above \texttt{VTmin}.
 \end{itemize}
 
 \subsection{Record}\label{model-exc-pss:record-13}
@@ -1344,4 +1358,4 @@ The sample sets come from IEEE Std 421.5-2016.
 
 \subsection{Source}\label{model-exc-pss:source-13}
 
-Model description: download \texttt{scl\_SCL2C.txt}.
+CODEGEN description of the model: download \texttt{scl\_SCL2C.txt}.

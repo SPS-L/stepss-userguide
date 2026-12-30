@@ -4,50 +4,34 @@
 
 \chapter{The scenario file}\label{doc:gui-scenario}
 
-A scenario file records \textbf{which files a case is made of}, not what is in them.
-STEPSS GUI writes one with \textbf{File \textgreater{} Save configuration} and reads it back with
-\textbf{Load configuration}, so a case set up once reopens in two clicks. It is a
-plain text file and is meant to be writable by hand or by a script.
+A scenario file lists the files and settings of a case, so you can open the case again in one step. In STEPSS GUI, \textbf{File}, then \textbf{Save configuration} writes one, and \textbf{Load configuration} opens it. It is a plain text file with the extension \texttt{.cfg}, which you can also write by hand or with a script.
 
-It carries the ten system data rows, the disturbance file, the one-line diagram, the observables file, the three run-time observable rows, and the four recording checkboxes.
+It holds the ten system data files, the disturbance file, the one-line diagram, the observables file, the three runtime observables, and what to save during the run. It holds the names of these files, not their contents.
 
 \subsection{Syntax}\label{gui-scenario:syntax}
 
-\texttt{key\ =\ value}, one per line, UTF-8, with \texttt{\#} starting a comment line. Blank
-lines are ignored. A key that appears twice keeps the last value.
-
-A hand-written file has three rules to respect:
+Write one \texttt{key\ =\ value} per line, in UTF-8.
 
 \begin{itemize}
 \tightlist
 \item
-  \texttt{=} and \texttt{:} both separate a key from its value. A key containing either must
-  escape it; no key defined below does.
+  A line that starts with \texttt{\#} or \texttt{!} is a comment. Blank lines are ignored.
 \item
-  \texttt{\#} and \texttt{!} start a comment only at the beginning of a line.
+  If a key appears twice, the last value is used.
 \item
-  A backslash escapes: write \texttt{\textbackslash{}\textbackslash{}} for a literal backslash, and \texttt{\textbackslash{}t}, \texttt{\textbackslash{}n},
-  \texttt{\textbackslash{}r}, \texttt{\textbackslash{}f} for the control characters. A \textbf{leading} space in a value must
-  be written \texttt{\textbackslash{}}; spaces anywhere else are literal, which is why
-  \texttt{runtime.1.type\ =\ Bus\ Voltage} needs no quoting.
+  A backslash is a special character, so write Windows paths as \texttt{C:/cases/lf.dat} or \texttt{C:\textbackslash{}\textbackslash{}cases\textbackslash{}\textbackslash{}lf.dat}, never \texttt{C:\textbackslash{}cases\textbackslash{}lf.dat}.
+\item
+  Values can contain spaces without quotes, as in \texttt{runtime.1.type\ =\ Bus\ Voltage}. If a value starts with a space, write that space as a backslash followed by a space.
 \end{itemize}
-
-Windows paths are the case that bites: write \texttt{C:/cases/lf.dat} or
-\texttt{C:\textbackslash{}\textbackslash{}cases\textbackslash{}\textbackslash{}lf.dat}, never \texttt{C:\textbackslash{}cases\textbackslash{}lf.dat}.
 
 \subsection{Keys}\label{gui-scenario:keys}
 
-\textbf{\texttt{stepss.format} is the only mandatory key.} Without it the file is refused
-outright, and no other key in it is read. Every other key is optional \emph{to the
-loader}: an absent key means an empty field or a cleared tick, and the load
-still succeeds. Whether the scenario that comes back can be \textbf{run} is a
-separate question, answered under \hyperref[gui-scenario:what-a-runnable-scenario-needs]{What a runnable scenario
-needs}.
+Only \texttt{stepss.format} is needed to load the file. A missing key leaves its field empty or its box unticked. To run the case you need more: see \hyperref[gui-scenario:what-a-runnable-scenario-needs]{What a runnable scenario needs}.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3159}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1721}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5120}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3221}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1880}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4899}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -61,79 +45,54 @@ Value
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{stepss.format} & \textbf{Yes} & Format number. \textbf{\texttt{1}} today \\
-\texttt{data.1} \ldots{} \texttt{data.10} & To run & The ten system data rows, in order. Empty rows are not written \\
-\texttt{disturbance} & To simulate & The disturbance \texttt{.dst} \\
-\texttt{observables.file} & If recording & The \hyperref[doc:files]{observables file} \\
-\texttt{diagram} & No & The annotated one-line diagram SVG \\
-\texttt{runtime.1.type} \ldots{} \texttt{runtime.3.type} & No & Run-time plot row: the observable type, \textbf{by its label} (see below) \\
-\texttt{runtime.1.name} \ldots{} \texttt{runtime.3.name} & No & Run-time plot row: the bus, machine, branch or injector name \\
+\texttt{stepss.format} & \textbf{Yes} & Always \texttt{1} \\
+\texttt{data.1} \ldots{} \texttt{data.10} & To run & The ten rows of system data files \\
+\texttt{disturbance} & To simulate & The \hyperref[doc:disturbances]{disturbance file} (\texttt{.dst}) \\
+\texttt{observables.file} & To save a trajectory & The \hyperref[doc:files]{observables file} \\
+\texttt{diagram} & No & The \hyperref[doc:power-flow]{one-line diagram} (\texttt{.svg}) \\
+\texttt{runtime.1.type} \ldots{} \texttt{runtime.3.type} & No & Runtime observable: the quantity to plot, one of the labels below \\
+\texttt{runtime.1.name} \ldots{} \texttt{runtime.3.name} & No & Runtime observable: the name of the equipment \\
 \texttt{record.trajectory} & No & \texttt{true} to write the output trajectory (\texttt{output.trj}) \\
 \texttt{record.continuous} & No & \texttt{true} to write the continuous trace (\texttt{cont.trace}) \\
 \texttt{record.discrete} & No & \texttt{true} to write the discrete trace (\texttt{disc.trace}) \\
 \texttt{record.init} & No & \texttt{true} to write the initialisation trace (\texttt{init.trace}) \\
 \end{longtable}\end{small}
 
-The four \texttt{record.*} keys default to \texttt{false}, so a file that omits them loads
-with all four ticks cleared and the run writes nothing but its log. The three
-\texttt{runtime.N} rows default to empty, which is a row that plots nothing; a type
-with no name, or a name with no type, is an incomplete row rather than an
-error, and it is simply not plotted.
+The \texttt{record.*} keys are \texttt{true} or \texttt{false}, and \texttt{false} when missing.
 
-Booleans are \texttt{true} or \texttt{false}. Anything else is reported and the field is left
-at its default.
-
-\texttt{runtime.N.type} stores the \textbf{label} shown in the dropdown, not a code: one of
-\texttt{Bus\ Voltage}, \texttt{Machine\ Speed}, \texttt{Omega-delta\ of\ machine}, \texttt{Active\ power-delta\ of\ machine}, \texttt{Center\ of\ Inertia}, \texttt{Wall\ Time}, \texttt{Injector\ solutions},
-\texttt{Latency}, \texttt{Branch\ Active\ Power\ Origin}, \texttt{Branch\ Active\ Power\ Extremity}, \texttt{Branch\ Reactive\ Power\ Origin}, \texttt{Branch\ Reactive\ Power\ Extremity},
-\texttt{Injector\ Observable}, \texttt{Two-port\ injector\ Observable}. A label this build does
-not know is reported and that row is left empty.
+The values of \texttt{runtime.N.type} are \texttt{Bus\ Voltage}, \texttt{Machine\ Speed}, \texttt{Omega-delta\ of\ machine}, \texttt{Active\ power-delta\ of\ machine}, \texttt{Center\ of\ Inertia}, \texttt{Wall\ Time}, \texttt{Injector\ solutions}, \texttt{Latency}, \texttt{Branch\ Active\ Power\ Origin}, \texttt{Branch\ Active\ Power\ Extremity}, \texttt{Branch\ Reactive\ Power\ Origin}, \texttt{Branch\ Reactive\ Power\ Extremity}, \texttt{Injector\ Observable} and \texttt{Two-port\ injector\ Observable}. \texttt{Wall\ Time} and \texttt{Injector\ solutions} need no name. Any other row without a name is not plotted. \hyperref[doc:gui-interface]{Runtime observables} explains each quantity and the name it takes.
 
 \subsection{What a runnable scenario needs}\label{gui-scenario:what-a-runnable-scenario-needs}
 
-Loading is tolerant; running is not. These are checked when you press \textbf{Run},
-not when the file is loaded, so a \texttt{.cfg} missing one of them loads without a
-word and then refuses to start:
+STEPSS checks these when you start a run, not when you load the file:
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{At least one \texttt{data.N}.} Both the dynamic simulation and the power flow
-  refuse a case with no system data at all.
+  \textbf{At least one \texttt{data.N}}, for the power flow and for the dynamic simulation.
 \item
-  \textbf{\texttt{disturbance}, to simulate.} A dynamic run needs one; a power flow does
-  not. The \texttt{.dst} must also end in a \texttt{STOP} record, which is checked when the
-  run starts rather than when the path is set, because the file can be edited
-  in between.
+  \textbf{\texttt{disturbance}}, for the dynamic simulation. The disturbance file must have a \texttt{STOP} record.
 \item
-  \textbf{\texttt{observables.file}, whenever \texttt{record.trajectory} is \texttt{true}.} The
-  trajectory needs something to say which quantities it should contain. Setting
-  \texttt{record.trajectory\ =\ true} with no observables file is the one combination
-  that is refused outright.
+  \textbf{\texttt{observables.file}}, when \texttt{record.trajectory} is \texttt{true}. You can also choose the observables with \textbf{Show observable dialog} on the Observables tab after loading.
+\item
+  If you set \texttt{diagram}, the file must exist, or the power flow does not start.
 \end{itemize}
-
-\texttt{diagram} is needed only by the power flow's one-line diagram output, and only
-when it is set; an unreadable template stops that run, an absent one does not.
 
 \subsection{What the file does not carry}\label{gui-scenario:what-the-file-does-not-carry}
 
 \begin{itemize}
 \tightlist
 \item
-  The Analysis tab's small-signal parameters, the working directory and the window geometry.
+  The settings of the small-signal analysis on the Analysis tab.
 \item
-  \textbf{Show observable dialog} and the picker lists behind it; loading a configuration leaves the tick as you set it.
+  The selections made with \textbf{Show observable dialog} on the Observables tab.
 \end{itemize}
 
 \subsection{Paths}\label{gui-scenario:paths}
 
-\textbf{A path inside the \texttt{.cfg}'s own folder is stored relative to it, with forward
-slashes on every platform.} Anything outside that folder is stored absolute.
-Relative paths are resolved against the \texttt{.cfg}'s directory, never against the
-working directory, and never leave the file: everything downstream of a load
-sees an absolute path.
+Files in the folder of the \texttt{.cfg} file, or in a folder inside it, are saved with a path relative to that folder. All other files are saved with their full path. If you keep the \texttt{.cfg} file in the folder of the data files, you can move, copy or share the whole folder.
 
-Keep the \texttt{.cfg} beside the data it names and the whole folder can be moved, copied or sent to a colleague. A path that would need \texttt{..} to express is stored absolute.
+When you write the file by hand, relative paths start from the folder of the \texttt{.cfg} file. Forward slashes work on every platform.
 
 \subsection{Example}\label{gui-scenario:example}
 
@@ -170,12 +129,9 @@ record.discrete = false
 record.init = false
 \end{Verbatim}
 
-The section comments and the blank lines are for the reader. Nothing depends on
-them and a file without them loads identically.
-
 \subsection{Errors on loading}\label{gui-scenario:errors-on-loading}
 
-A key that is not recognised, a boolean that is not \texttt{true} or \texttt{false}, an unknown observable label or a missing file is reported in one sentence, and the rest of the scenario still loads. The file is refused only when \texttt{stepss.format} is absent, is not a number, or is higher than this release reads; in the last case the message names the version needed.
+STEPSS reports an unknown key, a value other than \texttt{true} or \texttt{false}, an unknown observable label or a missing file, and still loads the rest. It refuses the file only when \texttt{stepss.format} is missing or is not \texttt{1}. To replace a \texttt{.cfg} file in an older format, set the case up again in the GUI and save it.
 
 \section{See Also}\label{gui-scenario:see-also}
 

@@ -4,39 +4,45 @@
 
 \chapter{Monitoring controllers}\label{doc:model-dctl-mon}
 
-The \texttt{DCTL} record these models are entered with, and the rules on model names, are on the \hyperref[doc:model-dctl]{Discrete Controller Models} page.
+These models are entered in the dynamic data file as \hyperref[doc:dyn-records]{\texttt{DCTL} records}.
 
 \section{SIM\_MINMAXSPEED: Speed Monitoring (Min/Max)}\label{model-dctl-mon:sim_minmaxspeed-speed-monitoring-minmax}
 
 \subsection{Description}\label{model-dctl-mon:description}
 
-A \textbf{simulation monitoring} controller that checks whether any synchronous machine speed violates upper or lower bounds. If a violation persists beyond a deadtime, the controller logs a warning or stops the simulation, depending on the \texttt{stop\_sim} flag. It is used to automatically terminate simulations that have become numerically unstable or that have reached an unacceptable operating state.
+Stops the simulation, or logs a warning, when the speed of any synchronous machine in service leaves a given range.
 
 \subsection{Logic Description}\label{model-dctl-mon:logic-description}
 
-At each evaluation, the controller scans all synchronous machines and checks:
+From the time \texttt{start\_time}, the controller acts at the first time step where the speed \(\omega\) of a machine satisfies
 
-\[\text{if } \omega > \omega_{max} \text{ or } \omega < \omega_{min}: \quad \text{record violation time}\]
-\[\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}\]
+\[\omega < \omega_{min} \quad \text{or} \quad \omega > \omega_{max}\]
+
+There is no delay before the action. If \texttt{warn\_only} is not 0, the violations of that time step are logged, the simulation continues and the monitoring ends.
 
 \subsection{Parameters}\label{model-dctl-mon:parameters}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3215}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6785}}
+@{}}
 \toprule\noalign{}
-Field & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{omega\_max} & Upper speed limit (pu) \\
 \texttt{omega\_min} & Lower speed limit (pu) \\
-\texttt{deadtime} & Deadtime before action (s) \\
-\texttt{stop\_sim} & 1 = stop simulation on violation, 0 = warn only \\
+\texttt{omega\_max} & Upper speed limit (pu), not below \texttt{omega\_min} \\
+\texttt{start\_time} & Time at which monitoring starts (s) \\
+\texttt{warn\_only} & 0 = stop the simulation on a violation, any other value = log a warning only \\
 \end{longtable}\end{small}
 
-4 fields required.
-
-Parameter names exported: \texttt{SPEEDMIN}, \texttt{SPEEDMAX}, \texttt{DEADTIME}.
+The first three can be changed during the simulation with \hyperref[doc:disturbances]{\texttt{CHGPRM\ DCTL}}, under the names \texttt{SPEEDMIN}, \texttt{SPEEDMAX} and \texttt{DEADTIME} (the start time).
 
 \subsection{Usage Example}\label{model-dctl-mon:usage-example}
 
@@ -59,31 +65,39 @@ DCTL  SIM_MINMAXSPEED  SPEEDMON
 
 \subsection{Description}\label{model-dctl-mon:description-1}
 
-Analogous to \texttt{SIM\_MINMAXSPEED} but for \textbf{bus voltages}. The controller scans all buses and checks whether any voltage violates the specified bounds. If the violation persists for longer than the deadtime, a warning is logged or the simulation is terminated.
+Stops the simulation, or logs a warning, when the voltage of any energised bus leaves a given range.
 
 \subsection{Logic Description}\label{model-dctl-mon:logic-description-1}
 
-\[\text{if } V > V_{max} \text{ or } V < V_{min}: \quad \text{record violation time}\]
-\[\text{if violation duration} > T_{deadtime}: \quad \text{warn or stop simulation}\]
+From the time \texttt{start\_time}, the controller acts at the first time step where the voltage \(V\) of a bus satisfies
+
+\[V < V_{min} \quad \text{or} \quad V > V_{max}\]
+
+There is no delay before the action. If \texttt{warn\_only} is not 0, the violations of that time step are logged, the simulation continues and the monitoring ends.
 
 \subsection{Parameters}\label{model-dctl-mon:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2989}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7011}}
+@{}}
 \toprule\noalign{}
-Field & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{V\_max} & Upper voltage limit (pu) \\
 \texttt{V\_min} & Lower voltage limit (pu) \\
-\texttt{deadtime} & Deadtime before action (s) \\
-\texttt{stop\_sim} & 1 = stop on violation, 0 = warn only \\
+\texttt{V\_max} & Upper voltage limit (pu), not below \texttt{V\_min} \\
+\texttt{start\_time} & Time at which monitoring starts (s) \\
+\texttt{warn\_only} & 0 = stop the simulation on a violation, any other value = log a warning only \\
 \end{longtable}\end{small}
 
-4 fields required.
-
-Parameter names exported: \texttt{VMIN}, \texttt{VMAX}, \texttt{DEADTIME}.
+The first three can be changed during the simulation with \hyperref[doc:disturbances]{\texttt{CHGPRM\ DCTL}}, under the names \texttt{VMIN}, \texttt{VMAX} and \texttt{DEADTIME} (the start time).
 
 \subsection{Usage Example}\label{model-dctl-mon:usage-example-1}
 
@@ -106,35 +120,32 @@ DCTL  SIM_MINMAXVOLT  VOLTMON
 
 \subsection{Description}\label{model-dctl-mon:description-2}
 
-Computes a \textbf{running Exponential Moving Average (EMA)} of voltage variability (variance) across a list of monitored buses. It is used to assess power quality metrics such as voltage flicker or ramping caused by variable renewable energy sources.
+Ranks the buses by the variability of their voltage. At the end of the simulation, the \texttt{nb\_list} buses with the highest variability are written to the log.
 
-The EMA uses two decay constants (\(\lambda_1\), \(\lambda_2\)) derived from the averaging time window, enabling a computationally efficient recursive estimation:
+\subsection{Logic Description}\label{model-dctl-mon:logic-description-2}
 
-\[\text{EMA}(t) = \lambda_1 \cdot \text{EMA}(t-1) + (1 - \lambda_1) \cdot V(t) + (\lambda_1 - \lambda_2)(V(t) - V(t-1))\]
+At each time step, the average voltage of every bus is updated with an exponential moving average:
 
-The controller accumulates per-bus variances and a system-wide sum.
+\[\bar{V}(t) = \lambda_1 \, \bar{V}(t-h) + (1 - \lambda_1) \, V(t) + (\lambda_1 - \lambda_2)\left(V(t) - V(t-h)\right)\]
+
+\[\lambda_1 = e^{-h/T}, \qquad \lambda_2 = \frac{1 - \lambda_1}{h/T}\]
+
+where \(h\) is the time step and \(T\) the averaging time window. The variance is the same moving average applied to \((V - \bar{V})^2\). The buses are ranked by the sum of their variance over all time steps.
 
 \subsection{Parameters}\label{model-dctl-mon:parameters-2}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3129}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6871}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Field
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Field & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{aver\_time\_window} & Averaging time window (s) for EMA computation \\
-\texttt{nb\_list} & Number of buses to monitor (bus names follow in subsequent RAMSES data records) \\
+\texttt{window} & Averaging time window \(T\) (s) \\
+\texttt{nb\_list} & Number of buses written to the log \\
 \end{longtable}\end{small}
 
-2 fields required. Only one \texttt{VOLT\_VAR} controller may exist per simulation.
+Only one \texttt{VOLT\_VAR} controller may exist per simulation.
 
 \subsection{Usage Example}\label{model-dctl-mon:usage-example-2}
 

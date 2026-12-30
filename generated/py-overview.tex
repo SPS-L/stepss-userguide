@@ -4,11 +4,11 @@
 
 \chapter{STEPSS in Python}\label{doc:py-overview}
 
-\textbf{STEPSS in Python} is the \texttt{stepss} package on PyPI, one of the platform's \hyperref[doc:overview]{two editions}. It scripts the RAMSES dynamic simulator and the Helios power flow, whose binaries it carries, and plots trajectories with Matplotlib.
+\textbf{STEPSS in Python} is the \texttt{stepss} package on PyPI, one of the platform's \hyperref[doc:overview]{two editions}. With it you run RAMSES dynamic simulations and Helios power flows from Python scripts, and plot the results with Matplotlib. RAMSES and Helios are installed with the package.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3506}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6494}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3478}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6522}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -22,7 +22,7 @@ Covers
 \endlastfoot
 \hyperref[doc:py-install]{Installation} & Installing stepss, choosing a version, platform prerequisites \\
 \hyperref[doc:py-examples]{Examples} & Worked simulation scripts \\
-\hyperref[doc:py-api]{API Reference} & Complete reference for \texttt{cfg}, \texttt{sim}, \texttt{extractor} and \texttt{monitor} \\
+\hyperref[doc:py-api]{API Reference} & Complete reference for \texttt{cfg}, \texttt{sim}, \texttt{extractor}, \texttt{monitor} and \texttt{ssa} \\
 \hyperref[doc:py-helios]{Helios Power-Flow API} & Running AC power flows from Python with \texttt{HeliosSession} \\
 \end{longtable}\end{small}
 
@@ -35,9 +35,9 @@ Attribute & Description \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{stepss.\_\_version\_\_} & Current version string \\
-\texttt{stepss.\_\_ramses\_version\_\_} & Version of the bundled RAMSES library \\
-\texttt{stepss.\_\_helios\_version\_\_} & Version of the bundled Helios library \\
+\texttt{stepss.\_\_version\_\_} & Version of the package \\
+\texttt{stepss.\_\_ramses\_version\_\_} & Version of the installed RAMSES \\
+\texttt{stepss.\_\_helios\_version\_\_} & Version of the installed Helios \\
 \texttt{stepss.\_\_url\_\_} & Documentation URL \\
 \end{longtable}\end{small}
 
@@ -57,11 +57,12 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{stepss.cfg} & Defines a test case: data files, disturbance file, output files, observables, and runtime options. \\
-\texttt{stepss.sim} & Runs simulations. Supports start/pause/continue, runtime queries, and disturbance injection. \\
-\texttt{stepss.extractor} & Extracts and visualises time-series results from trajectory files produced by a simulation. \\
+\texttt{stepss.cfg} & Defines a test case: data files, disturbance file, output files, and observables. \\
+\texttt{stepss.sim} & Runs simulations. It can pause and continue a run, read values during it, and add disturbances. \\
+\texttt{stepss.extractor} & Reads and plots the time series saved by a simulation. \\
 \texttt{stepss.monitor} & Plots chosen quantities while a simulation runs, one panel per observable. \\
-\texttt{stepss.helios.HeliosSession} & Runs AC power flows with the Helios engine: load, modify with redispatch, solve, contingency screening, and file exports. \\
+\texttt{stepss.ssa} & Module that runs the small-signal analysis, and reads and plots its results. \\
+\texttt{stepss.helios.HeliosSession} & Runs AC power flows and contingency screening with Helios, and exports the results. \\
 \end{longtable}\end{small}
 
 Source code: \href{https://github.com/SPS-L/stepss-python-ui}{SPS-L/stepss-python-ui}
@@ -77,5 +78,5 @@ Episode 8 of the video series, \emph{Scripting STEPSS in Python}, covers this pa
 \item
   \hyperref[doc:quickstart]{Quick Start}, a first simulation end to end
 \item
-  \hyperref[doc:ts-index]{Test Systems}, ready-to-run networks to try stepss against
+  \hyperref[doc:ts-index]{Test Systems}, ready-to-run networks to try
 \end{itemize}

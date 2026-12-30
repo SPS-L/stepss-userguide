@@ -7,8 +7,8 @@
 The gas turbine and combined-cycle models of IEEE PES-TR1 (2013), ``Dynamic Models for Turbine-Governors in Power System Studies''.
 
 \begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2798}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7202}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2669}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7331}}
 @{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -23,8 +23,8 @@ Description
 \hyperref[model-tor-ieee-gas:gast]{\texttt{GAST}} & Simple gas turbine-governor \\
 \hyperref[model-tor-ieee-gas:ggov1]{\texttt{GGOV1}} & General purpose gas turbine-governor \\
 \hyperref[model-tor-ieee-gas:gt1]{\texttt{GT1}} & Heavy-duty gas turbine with speed/load governor and temperature control \\
-\hyperref[model-tor-ieee-gas:cigre_gt]{\texttt{CIGRE\_GT}} & Heavy-duty gas turbine of CIGRE TB 238 \\
-\hyperref[model-tor-ieee-gas:cigre_ccpp]{\texttt{CIGRE\_CCPP}} & Single-shaft combined-cycle plant of CIGRE TB 238 \\
+\hyperref[model-tor-ieee-gas:cigre_gt]{\texttt{CIGRE\_GT}} & Heavy-duty gas turbine of CIGRE Technical Brochure 238 \\
+\hyperref[model-tor-ieee-gas:cigre_ccpp]{\texttt{CIGRE\_CCPP}} & Single-shaft combined-cycle plant of CIGRE Technical Brochure 238 \\
 \end{longtable}\end{small}
 
 \section{GAST}\label{model-tor-ieee-gas:gast}
@@ -34,17 +34,17 @@ Source: IEEE PES-TR1, Figure 3-4.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-gast-light}
-\caption{GAST block diagram, drawn from the RAMSES model source.}
+\caption{GAST block diagram.}
 \end{figure}
 
 \begin{itemize}
 \tightlist
 \item
-  The load limit AT + KT\ensuremath{\cdot}(AT \ensuremath{-} x), with x the measured turbine power, caps the fuel demand at the LV gate.
+  The fuel demand cannot exceed the load limit AT + KT\ensuremath{\cdot}(AT \ensuremath{-} x), where x is the measured turbine power. The low value (LV) gate passes the lower of the two.
 \item
-  The fuel valve lag has non-windup limits.
+  The fuel valve lag has the non-windup limits VMAX and VMIN.
 \item
-  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+  \ensuremath{\omega} is the rotor speed (pu) and \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 its deviation. The torque applied to the machine is Tm = Pm / \ensuremath{\omega}.
 \end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-gas:record}
@@ -73,11 +73,11 @@ Datum & Description & Unit & Sample \\
 \texttt{DTURB} & Turbine damping coefficient & pu & 0 \\
 \end{longtable}\end{small}
 
-Sample data: Example data from IEEE PES-TR1.
+The sample data are the example data of IEEE PES-TR1.
 
 \subsection{Source}\label{model-tor-ieee-gas:source}
 
-Model description: download \texttt{tor\_GAST.txt}.
+CODEGEN description of the model: download \texttt{tor\_GAST.txt}.
 
 \section{GGOV1}\label{model-tor-ieee-gas:ggov1}
 
@@ -86,35 +86,33 @@ Source: IEEE PES-TR1, Figure 3-5.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-ggov1-light}
-\caption{GGOV1 block diagram, drawn from the RAMSES model source.}
+\caption{GGOV1 block diagram.}
 \end{figure}
+
+The speed governor, the load limiter and the acceleration limiter compete at a low value select. Its output, after the valve limits, is the fuel demand fsr.
 
 \begin{itemize}
 \tightlist
 \item
-  \texttt{flag} = 1 and \texttt{Dm} \textless{} 0 use the speed itself rather than its deviation.
+  With \texttt{Kpgov} = 0 or \texttt{Kpload} = 0, that controller integrates its own error instead of following fsr. With \texttt{Kpload} = 0 the integral of the load limiter starts at its maximum, 1.
 \item
-  A PI with zero proportional gain integrates its error directly rather than following fsr; the load limiter integral then rests at 1, where it starts.
+  The acceleration limiter integrates with gain \texttt{Ka} while it is selected.
 \item
-  The acceleration limiter integrates with gain \texttt{Ka} while selected, through a lag \texttt{Tacc}.
+  The speed error limits \texttt{maxerr} and \texttt{minerr} act after the deadband.
 \item
-  The error limits follow the deadband.
+  The engine delay \texttt{Teng} is represented by a second-order Pad\'e approximation.
 \item
-  \texttt{rup} and \texttt{rdown} limit the rate of the load limiter output, through the lag \texttt{Trl}.
+  The droop r acts on the electrical power PE (rselect = 1), the valve stroke (rselect = \ensuremath{-}1) or the fuel demand fsr (rselect = \ensuremath{-}2). With rselect = 0 the governor is isochronous (no droop).
 \item
-  The engine delay \texttt{Teng} is a second-order Pad\'e approximation.
+  While the governor or the load limiter is not selected, its integral term follows fsr, so that it takes over without a jump.
 \item
-  The governor feeds back r times PE (rselect = 1), the valve stroke (\ensuremath{-}1) or fsr (\ensuremath{-}2); rselect = 0 is isochronous.
+  With Dm \textless{} 0 the load limiter input is wf\ensuremath{\cdot}\ensuremath{\omega}\^{}Dm, which reduces the fuel flow at low speed. With Dm \textgreater{} 0 the damping term Dm\ensuremath{\cdot}\ensuremath{\Delta}\ensuremath{\omega} is subtracted from Pm instead.
 \item
-  While the governor or the load limiter is not selected, its integral term follows the select output fsr.
+  Deadband: the output is zero while the input is within \ensuremath{\pm}db. Outside, it is the input reduced by db in magnitude.
 \item
-  The load limiter input wf\ensuremath{\cdot}\ensuremath{\omega}\^{}Dm reduces the fuel flow at low speed when Dm \textless{} 0; Dm \textgreater{} 0 acts as damping on Pm instead.
+  \ensuremath{\omega} is the rotor speed (pu) and \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 its deviation. The torque applied to the machine is Tm = Pm / \ensuremath{\omega}.
 \item
-  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
-\item
-  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
-\item
-  Every per unit value is on the machine base.
+  Every per unit value is on the turbine rating \texttt{Pnom}.
 \end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-gas:record-1}
@@ -183,11 +181,11 @@ Sample
 \texttt{rdown} & Maximum rate of load limit decrease (pu/s), negative & & -99 \\
 \end{longtable}\end{small}
 
-Sample data: Typical data from IEEE PES-TR1.
+The sample data are typical data from IEEE PES-TR1.
 
 \subsection{Source}\label{model-tor-ieee-gas:source-1}
 
-Model description: download \texttt{tor\_GGOV1.txt}.
+CODEGEN description of the model: download \texttt{tor\_GGOV1.txt}.
 
 \section{GT1}\label{model-tor-ieee-gas:gt1}
 
@@ -196,7 +194,7 @@ Source: IEEE PES-TR1, Figure 3-8; Pourbeik and Modau (2008), Figure 15.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-gt1-light}
-\caption{GT1 block diagram, drawn from the RAMSES model source.}
+\caption{GT1 block diagram.}
 \end{figure}
 
 A speed/load governor and a temperature controller compete at a low value select. Each controller integrates within its own limits.
@@ -204,19 +202,21 @@ A speed/load governor and a temperature controller compete at a low value select
 \begin{itemize}
 \tightlist
 \item
-  \texttt{Lset} makes the governor input zero at the initial point; \texttt{MWset} is the initial electrical power.
+  RAMSES computes two references at the initial operating point: Lset makes the governor input zero and MWset is the initial electrical power.
 \item
-  The governor input is limited to \ensuremath{\pm}lim2 while \textbar \ensuremath{\Delta}\ensuremath{\omega}\textbar{} \textgreater{} del, to \ensuremath{\pm}lim1 otherwise. Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside.
+  The governor input is limited to \ensuremath{\pm}lim2 while \textbar \ensuremath{\Delta}\ensuremath{\omega}\textbar{} \textgreater{} del, to \ensuremath{\pm}lim1 otherwise.
 \item
-  Tlimit = 1/Kt + Wfo, tmax = Tlimit\ensuremath{\cdot}F and gmax = tmax + 0.025; both controllers are limited from below by minf.
+  Deadband: the output is zero while the input is within \ensuremath{\pm}dbd. Outside, it is the input reduced by dbd in magnitude.
 \item
-  F = {[}(a1 \ensuremath{-} a2\ensuremath{\cdot}(Temp \ensuremath{-} To))\ensuremath{\cdot}(1 + a3\ensuremath{\cdot}x + a4\ensuremath{\cdot}x\ensuremath{^2} + a5\ensuremath{\cdot}x\ensuremath{^3})/uo + Kt\ensuremath{\cdot}Wfo{]} / {[}(1 + Kt\ensuremath{\cdot}Wfo)\ensuremath{\cdot}\ensuremath{\omega}{]}, with x = \ensuremath{\omega}\ensuremath{\cdot}\ensuremath{\surd}((273.15 + To)/(273.15 + Temp)) \ensuremath{-} 1 and uo the value of the cubic at \ensuremath{\omega} = 1.
+  The temperature limit is Tlimit = 1/Kt + Wfo. The upper limit of the temperature controller is tmax = Tlimit\ensuremath{\cdot}F and that of the governor gmax = tmax + 0.025. The lower limit of both is minf.
 \item
-  The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+  F = {[}(a1 \ensuremath{-} a2\ensuremath{\cdot}(Temp \ensuremath{-} To))\ensuremath{\cdot}(1 + a3\ensuremath{\cdot}x + a4\ensuremath{\cdot}x\ensuremath{^2} + a5\ensuremath{\cdot}x\ensuremath{^3})/uo + Kt\ensuremath{\cdot}Wfo{]} / {[}(1 + Kt\ensuremath{\cdot}Wfo)\ensuremath{\cdot}\ensuremath{\omega}{]}, with x = \ensuremath{\omega}\ensuremath{\cdot}\ensuremath{\surd}((273.15 + To)/(273.15 + Temp)) \ensuremath{-} 1 and uo the value of the cubic in x at \ensuremath{\omega} = 1.
 \item
-  Initial operating point: the governor is selected, so the power must be below the maximum power.
+  \ensuremath{\omega} is the rotor speed (pu) and \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 its deviation. The torque applied to the machine is Tm = Pm / \ensuremath{\omega}.
 \item
-  Every per unit value is on the machine base.
+  Initial operating point: the power must be below the maximum power, so that the governor is selected.
+\item
+  Every per unit value is on the turbine rating \texttt{Pnom}.
 \end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-gas:record-2}
@@ -287,11 +287,11 @@ Sample
 \texttt{a5} & Power-speed correction, third-order coefficient & & 0 \\
 \end{longtable}\end{small}
 
-Sample data: Data from Pourbeik and Modau (2008), at an ambient temperature of 18 degrees C.
+The sample data come from Pourbeik and Modau (2008), at an ambient temperature of 18 \ensuremath{^\circ}C.
 
 \subsection{Source}\label{model-tor-ieee-gas:source-2}
 
-Model description: download \texttt{tor\_GT1.txt}.
+CODEGEN description of the model: download \texttt{tor\_GT1.txt}.
 
 \section{CIGRE\_GT}\label{model-tor-ieee-gas:cigre_gt}
 
@@ -300,31 +300,31 @@ Source: IEEE PES-TR1, Figure 3-7; CIGRE Technical Brochure 238, Figure 4-1.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-cigre_gt-light}
-\caption{CIGRE\_GT block diagram, drawn from the RAMSES model source.}
+\caption{CIGRE\_GT block diagram.}
 \end{figure}
 
-A speed/load governor, an acceleration controller and a temperature controller compete at a low value select. Each controller output is limited to {[}\texttt{min}, \texttt{max}{]}.
+A speed/load governor, an acceleration controller and a temperature controller compete at a low value select. Each controller output is limited to {[}\texttt{minf}, \texttt{maxf}{]}.
 
 \begin{itemize}
 \tightlist
 \item
-  Low value select: the controller that is not selected follows the selected output, so that it takes over without a jump. A controller with a proportional gain does this through its integral term; one without integrates its error within {[}\texttt{min}, \texttt{max}{]} and rests on \texttt{max}.
+  A controller that is not selected follows the selected output through its integral term, so that it takes over without a jump. If its proportional gain is zero, it integrates its own error instead and waits at \texttt{maxf}.
 \item
-  The heat is divided by F(\ensuremath{\omega}) before the temperature measurement; points with y = 1 leave it out.
+  The heat is divided by F(\ensuremath{\omega}) before the temperature measurement. Set \texttt{y1} to \texttt{y5} to 1 to remove this correction.
 \item
-  \texttt{Fm} = 0 sets the fuel multiplier to 1, \texttt{Fm} = 1 to the speed.
+  The fuel flow is multiplied by 1 with \texttt{Fm} = 0 and by the speed with \texttt{Fm} = 1.
 \item
-  \texttt{Lset} makes the speed error zero at the initial point; \texttt{MWset} is the initial electrical power.
+  RAMSES computes two references at the initial operating point: Lset makes the speed error zero and MWset is the initial electrical power.
 \item
-  F(\ensuremath{\omega}) is a five-point curve of the speed, extended linearly beyond its first and last points; Fm is 0 or 1.
+  F(\ensuremath{\omega}) is a five-point curve of the speed, extended linearly beyond its first and last points.
 \item
-  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside. The error is then limited to \ensuremath{\pm}errlim.
+  Deadband: the output is zero while the input is within \ensuremath{\pm}dbd. Outside, it is the input reduced by dbd in magnitude. The error is then limited to \ensuremath{\pm}errlim.
 \item
-  Pm = Pgt. The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+  Pm = Pgt. \ensuremath{\omega} is the rotor speed (pu) and \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 its deviation. The torque applied to the machine is Tm = Pm / \ensuremath{\omega}.
 \item
-  Initial operating point: the governor is selected, so the power must be below the temperature limit, and \texttt{aset} must be positive.
+  Initial operating point: the power must be below the temperature limit and \texttt{aset} must be positive, so that the governor is selected.
 \item
-  Every per unit value is on the machine base.
+  Every per unit value is on the turbine rating \texttt{Pnom}.
 \end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-gas:record-3}
@@ -404,11 +404,11 @@ Sample
 \texttt{y5} & Curve F: fifth value & & 1 \\
 \end{longtable}\end{small}
 
-Sample data: Data from CIGRE Technical Brochure 238, with the temperature limit at 0.915 pu power.
+The sample data come from CIGRE Technical Brochure 238, with the temperature limit at 0.915 pu power.
 
 \subsection{Source}\label{model-tor-ieee-gas:source-3}
 
-Model description: download \texttt{tor\_CIGRE\_GT.txt}.
+CODEGEN description of the model: download \texttt{tor\_CIGRE\_GT.txt}.
 
 \section{CIGRE\_CCPP}\label{model-tor-ieee-gas:cigre_ccpp}
 
@@ -417,31 +417,33 @@ Source: IEEE PES-TR1, Figures 3-7 and 3-9; CIGRE Technical Brochure 238, Figures
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/tor-cigre_ccpp-light}
-\caption{CIGRE\_CCPP block diagram, drawn from the RAMSES model source.}
+\caption{CIGRE\_CCPP block diagram.}
 \end{figure}
 
-A single-shaft combined-cycle plant: the gas turbine of CIGRE\_GT, a heat recovery steam generator and steam turbine driven by the gas turbine power Pgt, and the shaft power (1 \ensuremath{-} \texttt{KST})\ensuremath{\cdot}Pgt + \texttt{KST}\ensuremath{\cdot}Pst.
+A single-shaft combined-cycle plant. It consists of the gas turbine of \hyperref[model-tor-ieee-gas:cigre_gt]{CIGRE\_GT} and a heat recovery steam generator with a steam turbine, driven by the gas turbine power Pgt.
 
 \begin{itemize}
 \tightlist
 \item
-  Pgt and Pst are per unit of their own turbine rating; \texttt{KST} is the share of the shaft rating from the steam turbine. The shaft power and the electrical power fed back to the gas turbine are on the machine base.
+  Pgt and the steam turbine power Pst are per unit of the rating of their own turbine. \texttt{KST} is the share of the steam turbine in the shaft rating. The shaft power Pm and the electrical power PE are on the turbine rating \texttt{Pnom}.
 \item
-  Gas turbine: as CIGRE\_GT, with the same select logic, deadband, speed function F, \texttt{Fm}, \texttt{Lset} and \texttt{MWset}.
+  The controller selection, \texttt{Fm}, Lset and MWset of the gas turbine work as in \hyperref[model-tor-ieee-gas:cigre_gt]{CIGRE\_GT}.
 \item
-  Steam side: the supplementary firing \texttt{Qs} and the bypass valve opening \texttt{Bv} are constant.
+  The supplementary firing \texttt{Qs} and the bypass valve opening \texttt{Bv} are constant.
 \item
-  The over- and under-frequency controls are not represented, so the steam valve follows the pressure controller. It integrates within {[}0, 1{]}; with the inlet pressure above \texttt{Pref} it rests at 1 and the plant runs in sliding pressure.
+  The pressure controller sets the steam admission valve, between 0 and 1. With the inlet pressure above \texttt{Prefs} the valve stays fully open and the pressure varies with the load (sliding pressure).
 \item
-  F(\ensuremath{\omega}) is a five-point curve of the speed, extended linearly beyond its first and last points; Fm is 0 or 1.
+  The over- and under-frequency controls of the steam turbine are not represented.
 \item
-  Deadband: no output within \ensuremath{\pm}db of zero, the input less \ensuremath{\pm}db outside. The error is then limited to \ensuremath{\pm}errlim.
+  F(\ensuremath{\omega}) is a five-point curve of the speed, extended linearly beyond its first and last points.
 \item
-  Steam: the bypass flow is qb = Bv\ensuremath{\cdot}\ensuremath{\surd}Pt. F(Pgt) is a five-point curve.
+  Deadband: the output is zero while the input is within \ensuremath{\pm}dbd. Outside, it is the input reduced by dbd in magnitude. The error is then limited to \ensuremath{\pm}errlim.
 \item
-  Pm = (1 \ensuremath{-} KST)\ensuremath{\cdot}Pgt + KST\ensuremath{\cdot}Pst. The machine receives the torque Tm = Pm / \ensuremath{\omega}. \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 is the speed deviation.
+  Steam side: Pt is the pressure at the turbine inlet and the bypass flow is qb = Bv\ensuremath{\cdot}\ensuremath{\surd}Pt. The heat F(Pgt) is a five-point curve, extended linearly beyond its first and last points.
 \item
-  Initial operating point: steady state from the shaft power, which sets Pgt; the gas turbine governor is selected, so the power must be below the temperature limit and \texttt{aset} positive.
+  Pm = (1 \ensuremath{-} KST)\ensuremath{\cdot}Pgt + KST\ensuremath{\cdot}Pst. \ensuremath{\omega} is the rotor speed (pu) and \ensuremath{\Delta}\ensuremath{\omega} = \ensuremath{\omega} \ensuremath{-} 1 its deviation. The torque applied to the machine is Tm = Pm / \ensuremath{\omega}.
+\item
+  Initial operating point: the gas turbine power must be below the temperature limit and \texttt{aset} must be positive, so that the governor is selected.
 \end{itemize}
 
 \subsection{Record}\label{model-tor-ieee-gas:record-4}
@@ -544,8 +546,8 @@ Sample
 \texttt{q5} & Curve F(Pgt): fifth heat & pu & 1 \\
 \end{longtable}\end{small}
 
-Sample data: The CIGRE\_GT data above, followed by heat-recovery steam generator data from CIGRE Technical Brochure 238, with a third of the shaft power on the steam turbine and sliding pressure.
+The sample data are those of \hyperref[model-tor-ieee-gas:cigre_gt]{CIGRE\_GT}, followed by steam generator and steam turbine data from CIGRE Technical Brochure 238. The steam turbine has a third of the shaft rating and runs in sliding pressure.
 
 \subsection{Source}\label{model-tor-ieee-gas:source-4}
 
-Model description: download \texttt{tor\_CIGRE\_CCPP.txt}.
+CODEGEN description of the model: download \texttt{tor\_CIGRE\_CCPP.txt}.

@@ -4,9 +4,9 @@
 
 \chapter{Basic and generic turbine governors}\label{doc:model-tor-generic}
 
-This page documents the basic governors \texttt{CONSTANT} and \texttt{1ST\_ORDER}, and the diesel governor \texttt{HYDRO\_DG}.
+The basic governors \texttt{CONSTANT} and \texttt{1ST\_ORDER}, and \texttt{HYDRO\_DG}, a hydraulic turbine governor for dispersed generation.
 
-The \texttt{TOR} sub-record these models are entered with is described on the \hyperref[doc:model-tor]{Governor Models} page.
+They are entered on the \texttt{TOR} line of the \hyperref[doc:dyn-records]{\texttt{SYNC\_MACH} record}.
 
 \section{CONSTANT}\label{model-tor-generic:constant}
 
@@ -16,27 +16,20 @@ The \texttt{CONSTANT} model provides a \textbf{constant mechanical torque} sourc
 
 \[T_m(t) = T_{m0} \quad \forall t\]
 
-The observable output is mechanical power:
+The observable \texttt{Pm} is the mechanical power:
 
 \[P_m = T_m \cdot \omega\]
 
 \subsection{Parameters}\label{model-tor-generic:parameters}
 
-\begin{small}\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2899}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7101}}
-@{}}
+\begin{small}\begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Parameter
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Parameter & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\emph{(none)} & No user-supplied parameters. \(T_{m0}\) is taken from the load-flow initialisation. \\
+\emph{(none)} & \(T_{m0}\) is taken from the initial power flow. \\
 \end{longtable}\end{small}
 
 \subsection{Usage Example}\label{model-tor-generic:usage-example}
@@ -55,7 +48,7 @@ SYNC_MACH  g6  g6
       6.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       2.05
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -96,7 +89,7 @@ EXC  GENERIC1
       1.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       0.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on (if - IFLIM), negative so that the OEL lowers excitation (pu/pu)
       -1.
@@ -138,43 +131,27 @@ TOR  CONSTANT
 ;
 \end{Verbatim}
 
-\textbf{Notes}
-
-\begin{itemize}
-\tightlist
-\item
-  Useful for machines operating at fixed setpoint, for testing generator models in isolation, or as a placeholder.
-\item
-  The mechanical power observable \(P_m = T_m \cdot \omega\) will vary slightly with speed changes.
-\item
-  \texttt{TOR\ CONSTANT} takes no parameters, \(T_{m0}\) is set automatically from the load-flow initialisation.
-\end{itemize}
-
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{1ST\_ORDER}\label{model-tor-generic:1st_order}
 
 \subsection{Scientific Description}\label{model-tor-generic:scientific-description-1}
 
-The \texttt{1ST\_ORDER} model is a \textbf{first-order speed governor} with droop and a two-mass (HP/LP) turbine representation. It captures the primary frequency response through a proportional-droop speed controller with a first-order lag.
+The \texttt{1ST\_ORDER} model is a \textbf{first-order speed governor} with droop. The high-pressure (HP) part of the turbine torque follows the torque setpoint without delay, and the low-pressure (LP) part follows it through a first-order lag.
 
-\textbf{Speed controller with droop \(R\):}
+The torque setpoint depends on the speed \(\omega\) through the droop \(R\):
 
-The mechanical torque setpoint is:
+\[T_{set} = P_0 - \frac{\omega - 1}{R}\]
 
-\[T_{set} = T_{m0} - \frac{\omega - 1}{R}\]
-
-The HP torque tracks \(T_{set}\) through a first-order lag with time constant \(T_2\):
+where \(P_0\) is the initial torque. \(T_{set}\) passes through a lag of time constant \(T_2\):
 
 \[\frac{d x_1}{dt} = \frac{1}{T_2}\left(T_{set} - x_1\right)\]
 
-The LP (shaft) torque is a weighted combination:
+The mechanical torque is the sum of the HP and LP torques:
 
-\[x_2 = (1 - F_{HP}) \cdot x_1 + F_{HP} \cdot T_{set}\]
+\[T_m = \underbrace{F_{HP} \, T_{set}}_{\text{HP}} + \underbrace{(1 - F_{HP}) \, x_1}_{\text{LP}}\]
 
-where \(F_{HP}\) is the fraction of power generated in the HP stage.
-
-The torque setpoint \(T_{set}\) starts at the initial torque \(T_{m0}\).
+where \(F_{HP}\) is the fraction of torque produced by the HP part.
 
 \textbf{Observables:} \texttt{HP\ torque}, \texttt{LP\ torque}.
 
@@ -186,15 +163,22 @@ The torque setpoint \(T_{set}\) starts at the initial torque \(T_{m0}\).
 
 \subsection{Parameters}\label{model-tor-generic:parameters-1}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2581}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7419}}
+@{}}
 \toprule\noalign{}
-Parameter & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Parameter
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{FHP} & Fraction of torque produced by the HP turbine stage (0--1) \\
-\texttt{T2} & Governor/HP turbine time constant (s) \\
+\texttt{FHP} & Fraction of torque produced by the HP part, without lag (0--1) \\
+\texttt{T2} & Time constant of the LP part (s) \\
 \texttt{R} & Speed droop (pu/pu) \\
 \end{longtable}\end{small}
 
@@ -216,7 +200,7 @@ SYNC_MACH  g1  g1
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       0.95
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -257,7 +241,7 @@ EXC  GENERIC1
       0.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       1.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on (if - IFLIM), negative so that the OEL lowers excitation (pu/pu)
       -1.
@@ -312,7 +296,7 @@ TOR  1ST_ORDER
 \item
   \texttt{FHP\ =\ 0} makes the model a pure first-order lag on the total torque.
 \item
-  \texttt{FHP\ =\ 1} bypasses the HP lag entirely; the torque instantly tracks the droop setpoint.
+  \texttt{FHP\ =\ 1} removes the lag: the torque follows the setpoint without delay.
 \item
   Typical primary-frequency response studies use \texttt{R\ =\ 0.04}--\texttt{0.05}.
 \end{itemize}
@@ -326,22 +310,18 @@ TOR  1ST_ORDER
 A hydraulic turbine governor for a \textbf{dispersed generation unit that holds an active-power
 setpoint and does not provide primary frequency response}.
 
-What sets it apart from a speed governor such as \hyperref[doc:model-tor-ieee-hydro]{\texttt{HGOV\_PID}} is the control law: a speed governor's error signal carries a frequency term, so the unit responds to system frequency whether or not that is wanted, while \texttt{HYDRO\_DG} regulates power alone.
-
 \textbf{PI power regulator:}
 
-The error is the deviation from the setpoint captured at initialisation, with no droop term
-and no speed term:
+The setpoint \(P^{*}\) is the initial electrical power. The regulator has no droop and no speed term:
 
 \[e = P^{*} - P\]
 
 \[\dot{x}_{I} = K_i \cdot e, \qquad z_{demand} = K_p \cdot e + x_{I}\]
 
-There is no measurement lag on \(P\), so the regulator acts on the instantaneous electrical
-power. The gate follows through a servo of time constant \(T_{sm}\), rate-limited to
+\(P\) is the electrical power, without measurement lag. The gate opening \(z\) follows \(z_{demand}\) through a servo of time constant \(T_{sm}\), rate-limited to
 \(\pm LIM_{\dot{z}}\) and position-limited to \([0, 1]\).
 
-\textbf{Water column and turbine:}
+\textbf{Water column and turbine}, with \(Q\) the water flow and \(H\) the head:
 
 \[T_W \cdot \frac{dQ}{dt} = 1 - H, \qquad H = \left(\frac{Q}{z}\right)^{2}\]
 
@@ -358,7 +338,7 @@ Parameter & Index & Description \\
 \endlastfoot
 \texttt{Qv} & 1 & No-load water flow fraction (pu) \\
 \texttt{Kp} & 2 & PI proportional gain \\
-\texttt{Ki} & 3 & PI integral gain \\
+\texttt{Ki} & 3 & PI integral gain (1/s) \\
 \texttt{TSM} & 4 & Gate servo time constant (s) \\
 \texttt{LIMZDOT} & 5 & Gate velocity limit (pu/s) \\
 \texttt{TW} & 6 & Water starting time (s) \\
@@ -390,7 +370,7 @@ SYNC_MACH  G4  N4
       3.
       # D: Damping coefficient (usually set to zero when the damper windings are modelled) (pu)
       0.
-      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (see above) (pu)
+      # IBRATIO: Field current base ratio I_fB^mac/I_fB^exc (pu)
       1.9333
       # TYPE_MOD: Parameter format keyword: RL or XT (case-insensitive)
       XT
@@ -431,7 +411,7 @@ EXC  AVR_DG
       0.
       # S: OEL timer charging rate per unit of field overcurrent (1/pu)
       1.
-      # K1: Not used by the code
+      # K1: Not used
       100.
       # K2: OEL gain on field current error if minus IFLIM (pu/pu)
       -1.
@@ -498,15 +478,9 @@ TOR  HYDRO_DG
 \begin{itemize}
 \tightlist
 \item
-  The setpoint is \textbf{not} a parameter. \texttt{Pset} is captured from the power-flow solution at
-  initialisation, so the unit holds whatever it was dispatched to.
+  The power setpoint is not entered: it is the initial power of the unit.
 \item
-  Because there is no frequency term, a system built only of these units has no primary
-  frequency control. That is deliberate for dispersed generation studies, and it is worth
-  being explicit about when interpreting a frequency response.
+  A system with only these units has no primary frequency control.
 \item
-  \texttt{Qv\ =\ 0} assumes no no-load losses.
-\item
-  The head relation divides by the gate position, which is floored at 1e-3 in the
-  implementation so a fully closed gate cannot produce a division by zero.
+  \texttt{Qv\ =\ 0} means no no-load losses.
 \end{itemize}

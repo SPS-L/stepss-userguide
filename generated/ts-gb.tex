@@ -4,7 +4,7 @@
 
 \chapter{The Great Britain network}\label{doc:ts-gb}
 
-The GB Network is a 50 Hz reduced-order representation of the Great Britain transmission grid with 87 buses and 36 synchronous machines (thermal and CCGT units with \texttt{ST1C} exciters and governor models), shunt compensation, and HVDC interconnections modelled as two-port converter injectors. It is used for dynamic simulation and wide-area monitoring/control studies; a one-line diagram is included in the repository.
+The GB Network is a 50 Hz reduced-order representation of the Great Britain transmission grid with 87 buses and 36 synchronous machines (thermal and CCGT units with \texttt{ST1C} exciters and governor models), shunt compensation, and five HVDC links: three with line-commutated converters (LCC) and two with voltage-source converters (VSC). It is used for dynamic simulation and for wide-area monitoring and control studies.
 
 \textbf{Repository:} \href{https://github.com/SPS-L/stepss-GB-Network}{SPS-L/stepss-GB-Network}
 
@@ -25,17 +25,18 @@ import stepss
 
 case = stepss.cfg()
 case.addData('GBdyn.dat')      # dynamic data: machines, exciters, governors, loads
-case.addData('GBhvdc.txt')     # HVDC interconnection two-port models
+case.addData('GBhvdc.txt')     # HVDC links
 case.addData('GBvoltrat.dat')  # power-flow solution
 case.addData('settings.dat')   # solver settings
-case.addDst('disturb.dst')     # 180 s run with commented disturbance templates
+case.addDst('disturb.dst')     # no active disturbance, stops at t = 180 s
 case.addObs('obs.dat')         # observables to record
+case.addTrj('output.trj')      # results file
 
 sim = stepss.sim()
 sim.execSim(case)
 \end{Verbatim}
 
-The disturbance file contains ready-made (commented) templates for line and machine trips, bus faults, and HVDC parameter changes; uncomment and adapt them as needed. The included \texttt{cmd.txt} lists the same files, so \texttt{stepss.cfg(\textquotesingle{}cmd.txt\textquotesingle{})} loads the case in one line, and \texttt{GB-Network.cfg} opens it in STEPSS GUI with \textbf{File \textgreater{} Load configuration}.
+\texttt{disturb.dst} contains examples of line and machine trips, bus faults, and HVDC parameter changes, as comments. To use one, remove the \texttt{\#} and set the names and times. In STEPSS GUI, open the case with \textbf{File \textgreater{} Load configuration} and the file \texttt{GB-Network.cfg}.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -50,7 +51,7 @@ The test system files are available in the \href{https://github.com/SPS-L/stepss
 \item
   \hyperref[doc:ts-index]{Test Systems}, the other benchmark networks
 \item
-  \hyperref[doc:model-twop]{Two-Port Models}, the HVDC converter models used here
+  \hyperref[doc:model-twop]{Two-Port Models}, the models of the HVDC links
 \item
-  \hyperref[doc:disturbances]{Disturbances}, syntax for the commented templates in \texttt{disturb.dst}
+  \hyperref[doc:disturbances]{Disturbances}, the records used in \texttt{disturb.dst}
 \end{itemize}

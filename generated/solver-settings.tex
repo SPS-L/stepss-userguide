@@ -6,9 +6,8 @@
 
 Solver settings control the behavior of the RAMSES simulation engine. They are specified as records starting with \texttt{\$} in the data files.
 
-Every setting starts from its default for each case. A setting written for one
-case does not carry over to the next when several cases run one after another
-in one Python process.
+A setting that is not in the data files has its default value. When you run several
+cases in one Python session, the settings of one case do not affect the next.
 
 \section{Watch it}\label{solver-settings:watch-it}
 
@@ -24,27 +23,32 @@ Sampling time for observed variables:
 $PLOT_STEP time(s) ;
 \end{Verbatim}
 
+Default: 0.01 s.
+
 \subsection{Display Profiling}\label{solver-settings:display-profiling}
 
-Display profiling results after simulation:
+Write to the log, at the end of the simulation, how much computing time each part of it took:
 
 \begin{Verbatim}
 $DISP_PROF T/F ;
 \end{Verbatim}
 
+Default: \texttt{F}.
+
 \subsection{Run-Time Refresh Rate}\label{solver-settings:run-time-refresh-rate}
 
-How often the engine flushes the run-time observable file, in seconds. A reader
-watching that file, such as STEPSS GUI's run-time curve window, polls at this
-rate, so it is also how often those curves advance:
+How often the curves displayed during a simulation are updated, in seconds of real
+time:
 
 \begin{Verbatim}
 $GP_REFRESH_RATE time_interval(s) ;
 \end{Verbatim}
 
+Default: 1 s.
+
 \subsection{Gnuplot Invocation}\label{solver-settings:gnuplot-invocation}
 
-Accepted for compatibility, with no effect: the STEPSS interfaces draw the curves themselves.
+This record has no effect and can be removed from your files.
 
 \begin{Verbatim}
 $CALL_GP T/F ;
@@ -52,8 +56,10 @@ $CALL_GP T/F ;
 
 \subsection{Gnuplot Output Mode}\label{solver-settings:gnuplot-output-mode}
 
-Which terminal the \texttt{.plt} script names, for opening that script in Gnuplot. It
-has no effect on the curves STEPSS draws:
+During a simulation with run-time curves, RAMSES also writes the Gnuplot script
+\texttt{temp\_display.plt}. This record selects whether the script draws on the screen
+(\texttt{term}) or to a PNG file (\texttt{png}). It has no effect on the curves that STEPSS
+displays:
 
 \begin{Verbatim}
 $GP_MODE term/png ;
@@ -63,7 +69,7 @@ Default: \texttt{term}.
 
 \subsection{Observable Buffer Size}\label{solver-settings:observable-buffer-size}
 
-Internal memory reserved for storing observables during simulation:
+Largest amount of memory used to store observables during a simulation:
 
 \begin{Verbatim}
 $OBS_BUFFER_SIZE size(GB) ;
@@ -81,11 +87,15 @@ Sets the global base power of the system:
 $S_BASE BASE(MVA) ;
 \end{Verbatim}
 
+Default: 100 MVA. The power flow has its own record, \hyperref[doc:power-flow]{\texttt{\$SBASE}}.
+
 \subsection{Nominal Frequency}\label{solver-settings:nominal-frequency}
 
 \begin{Verbatim}
 FNOM Frequency(Hz) ;
 \end{Verbatim}
+
+Default: 50 Hz.
 
 \subsection{Reference Frame}\label{solver-settings:reference-frame}
 
@@ -98,7 +108,7 @@ $OMEGA_REF SYN/COI ;
 \item
   \texttt{SYN}: Synchronous reference frame (suitable for short-term simulations)
 \item
-  \texttt{COI}: Center of inertia reference (suitable for long-term simulations)
+  \texttt{COI}: Center of inertia reference (suitable for long-term simulations). This is the default
 \end{itemize}
 
 See \hyperref[doc:ref-init]{Reference Frames} for details.
@@ -106,6 +116,8 @@ See \hyperref[doc:ref-init]{Reference Frames} for details.
 \section{Numerical Parameters}\label{solver-settings:numerical-parameters}
 
 \subsection{Newton Tolerance}\label{solver-settings:newton-tolerance}
+
+Convergence tolerances of the Newton iterations: the largest mismatch of the network equations (pu), and the absolute and relative tolerances of the injectors:
 
 \begin{Verbatim}
 $NEWTON_TOLER NETWORK_TOLERANCE INJ_ABSOLUTE_TOLERANCE INJ_RELATIVE_TOLERANCE ;
@@ -115,33 +127,43 @@ Default values: \texttt{1e-03}, \texttt{5e-04}, \texttt{5e-04}.
 
 \subsection{Finite Difference Values}\label{solver-settings:finite-difference-values}
 
-Values used to compute Jacobian matrices of injectors numerically:
+RAMSES computes the Jacobian matrices of the injectors numerically, by changing each variable \(x\) by a small step. The step is the larger of \texttt{proportional\_value} \(\times\, |x|\) and \texttt{absolute\_value}:
 
 \begin{Verbatim}
 $FIN_DIFFER proportional_value absolute_value ;
 \end{Verbatim}
 
+Default values: \texttt{1e-05}, \texttt{1e-05}.
+
 \subsection{Full Jacobian Update}\label{solver-settings:full-jacobian-update}
 
-Disable partial Jacobian updates (force full update at every step):
+With \texttt{T}, RAMSES updates the whole Jacobian each time an update is needed. With \texttt{F}, it updates only the parts that need it:
 
 \begin{Verbatim}
 $FULL_UPDATE T/F ;
 \end{Verbatim}
 
+Default: \texttt{F}.
+
 \subsection{Skip Converged Blocks}\label{solver-settings:skip-converged-blocks}
 
-Activate/deactivate skipping of converged injectors in Newton iterations:
+With \texttt{T}, injectors that have converged are not solved again in the remaining Newton iterations of the time step:
 
 \begin{Verbatim}
 $SKIP_CONV T/F ;
 \end{Verbatim}
 
+Default: \texttt{F}.
+
 \subsection{Maximum Fault Value}\label{solver-settings:maximum-fault-value}
+
+Largest admittance of a \hyperref[doc:disturbances]{fault}, in pu. A fault with a larger admittance is applied with zero impedance:
 
 \begin{Verbatim}
 $MAX_FAULT value ;
 \end{Verbatim}
+
+Default: \texttt{1e05}.
 
 \subsection{Minimum Branch Impedance}\label{solver-settings:minimum-branch-impedance}
 
@@ -161,42 +183,51 @@ Default: \texttt{1e-05}.
 $SCHEME DE ;
 \end{Verbatim}
 
-RAMSES solves the network and the injectors with the decomposed scheme, which is
-the only one, so this record can be left out. Any other value is refused when the
-settings are read, and the simulation does not start.
+\texttt{DE} is the only value, and this record can be left out. With any other value, the
+simulation does not start.
 
 \subsection{Small-Signal Analysis Size Limit}\label{solver-settings:small-signal-analysis-size-limit}
 
-Largest state count accepted by \hyperref[doc:eigenanalysis]{small-signal analysis}:
+Largest number of states accepted by \hyperref[doc:eigenanalysis]{small-signal analysis}:
 
 \begin{Verbatim}
 $EIG_MAX_STATES Number ;
 \end{Verbatim}
 
-Default: \texttt{5000}. The reduced state matrix is solved densely, so the peak
-workspace is roughly \(10N_x^2\) doubles, about 2.0 GB at the default. Above the
-limit the analysis refuses to run.
+Default: \texttt{5000}. A system with more states is not analysed. The memory needed grows
+with the square of the number of states: about 2 GB for 5000 states, and 8 GB for
+10000.
 
 \subsection{Participation Factor Floor}\label{solver-settings:participation-factor-floor}
 
-Floor below which a participation entry is not written to \texttt{\textless{}name\textgreater{}\_pf.dat} by
-\hyperref[doc:eigenanalysis]{small-signal analysis}:
+\hyperref[doc:eigenanalysis]{Small-signal analysis} writes to
+\texttt{\textless{}name\textgreater{}\_pf.dat} only the participation factors above this value:
 
 \begin{Verbatim}
 $PF_THRES Number ;
 \end{Verbatim}
 
-Default: \texttt{1e-3}. Its effect on the file is described under \hyperref[doc:eigenanalysis]{\texttt{\textless{}name\textgreater{}\_pf.dat}}.
+Default: \texttt{1e-3}.
 
 \subsection{Latency Settings}\label{solver-settings:latency-settings}
+
+With latency, machines and injectors whose power varies very little are not solved at every time step. It is active when the latency tolerance in the \hyperref[doc:disturbances]{\texttt{CONTINUE\ SOLVER}} record is larger than zero.
 
 \begin{Verbatim}
 $LATENCY OBS_TIME_WINDOW(s) EARLY_STOP(T/F) ;
 \end{Verbatim}
 
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OBS\_TIME\_WINDOW}: time window over which the variation of the power is evaluated. Default: 5 s.
+\item
+  \texttt{EARLY\_STOP}: with \texttt{T}, the simulation stops when all equipment is latent. Default: \texttt{F}.
+\end{itemize}
+
 \subsection{Subnetwork Latency}\label{solver-settings:subnetwork-latency}
 
-Apply the latency technique at the subnetwork level: subnetworks whose currents change less than the latency tolerance are not recomputed at each step. Only active when subnetworks exist:
+Apply latency also to the \hyperref[doc:network]{subnetworks} of the case. A subnetwork that varies by less than the latency tolerance is not solved at every time step:
 
 \begin{Verbatim}
 $LAT_SUBNETS T/F ;
@@ -220,7 +251,7 @@ Rescale the network admittances with the frequency of the island they belong to:
 $NET_FREQ_UPD T/F ;
 \end{Verbatim}
 
-Default: \texttt{F}. With \texttt{F}, every admittance is computed once at the nominal frequency \(f_N\), which is the usual quasi-static phasor assumption. With \texttt{T}, each network element is rescaled at every time step with the per-unit center-of-inertia speed of its island,
+Default: \texttt{F}. With \texttt{F}, every admittance is computed once at the nominal frequency \(f_N\). With \texttt{T}, each network element is rescaled at every time step with the per-unit center-of-inertia speed of its island,
 
 \[\nu = \frac{\omega_{COI}}{\omega_N},\]
 
@@ -253,7 +284,7 @@ Reactance of an impedance load (\texttt{IMPLOAD} or \texttt{M\_}), capacitive (\
 
 A series admittance \(g + jb\) is converted to \(R + jX\) with \(R = g/(g^2+b^2)\) and \(X = -b/(g^2+b^2)\), its reactance is rescaled, and the result is converted back, so the resistance of a branch stays at its nominal value. The origin side of a branch uses the speed of the island of its origin bus, and the extremity side that of its extremity bus. All elements of a branch open at one end use the speed of the island of the closed end. A \hyperref[doc:network]{non-reciprocal two-port} (\texttt{NRTP}) keeps its nominal admittances, because its record does not give the resistances, reactances and susceptances behind them.
 
-The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, while the network solution of that step is computed with the speed known before it, so the two differ slightly while the speed changes. The network Jacobian keeps the nominal admittances; this affects the Newton iterations only, not the converged solution.
+The branch flows reported as observables, shown in the run-time display, and read by discrete controllers, and the reported powers of impedance loads, are computed with the same rescaling. They use the island speed at the end of the time step, and the network solution uses the speed at the previous step, so the two differ slightly while the speed changes.
 
 \section{Parallel Computing}\label{solver-settings:parallel-computing}
 
@@ -263,6 +294,8 @@ The branch flows reported as observables, shown in the run-time display, and rea
 $NB_THREADS Number ;
 \end{Verbatim}
 
+Default: \texttt{0}, which uses all the processors of the computer. \texttt{1} switches parallel computing off.
+
 The free version is limited in the number of threads; see \hyperref[doc:license]{License}.
 
 \subsection{Thread Distribution Strategy}\label{solver-settings:thread-distribution-strategy}
@@ -271,19 +304,26 @@ The free version is limited in the number of threads; see \hyperref[doc:license]
 $OMP STA/DYN/GUI chunk ;
 \end{Verbatim}
 
-\begin{small}\begin{longtable}[]{@{}ll@{}}
+\begin{small}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2207}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.7793}}
+@{}}
 \toprule\noalign{}
-Option & Description \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Option
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{STA} & Static assignment (better for NUMA architectures) \\
-\texttt{DYN} & Dynamic assignment (better for UMA architectures) \\
+\texttt{STA} & Static assignment (better for NUMA computers, such as those with several processor sockets) \\
+\texttt{DYN} & Dynamic assignment (better for other computers). This is the default \\
 \texttt{GUI} & Guided assignment \\
 \end{longtable}\end{small}
 
-\texttt{chunk} is the number of consecutive injectors assigned to each thread.
+\texttt{chunk} is the number of consecutive injectors assigned to a thread at a time. With \texttt{0}, RAMSES chooses it.
 
 \section{License}\label{solver-settings:license}
 
